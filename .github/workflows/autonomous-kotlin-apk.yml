@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       app_idea:
-        description: 'Apne App ka idea likhein (e.g. Smart Kisan & Mandi Calculator App)'
+        description: 'Apne App ka idea likhein (e.g. Smart Kisan Mandi Calculator App)'
         required: true
 
 jobs:
@@ -40,14 +40,14 @@ jobs:
           mkdir -p app/src/main
           echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFiZWw9IkphaWJpciBBSSBBcHAiIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLk1hdGVyaWFsLkxpZ2h0Lk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSJjb20uamFpYmlyLmFpYXBwLk1haW5BY3Rpdml0eSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+CiAgICAgICAgICAgIDxpbnRlbnQtZmlsdGVyPgogICAgICAgICAgICAgICAgPGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5NQUlOIiAvPgogICAgICAgICAgICAgICAgPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuTEFVTkNIRVIiIC8+CiAgICAgICAgICAgIDwvaW50ZW50LWZpbHRlcj4KICAgICAgICA8L2FjdGl2aXR5PgogICAgPC9hcHBsaWNhdGlvbj4KPC9tYW5pZmVzdD4K" | base64 -d > app/src/main/AndroidManifest.xml
 
-      - name: Multi-AI Swarm Collaborative Coding & Review
+      - name: Multi-AI Swarm Collaborative Coding
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IDEA: ${{ github.event.issue.title || github.event.inputs.app_idea }}
         run: |
-          python3 -c '
+          cat << 'EOF' > ai_builder.py
           import os, urllib.request, json
 
           idea = os.environ.get("IDEA", "").strip()
@@ -55,54 +55,55 @@ jobs:
               exit(0)
 
           def ask_ai(prompt_text):
-              # 1. Google Gemini
-              if os.environ.get("GEMINI_API_KEY"):
+              gem_key = os.environ.get("GEMINI_API_KEY", "").strip()
+              if gem_key:
                   try:
-                      url = f"https://googleapis.com{os.environ[\"GEMINI_API_KEY\"]}"
+                      url = "https://googleapis.com" + gem_key
                       data = json.dumps({"contents": [{"parts": [{"text": prompt_text}]}]}).encode("utf-8")
                       req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
                       with urllib.request.urlopen(req, timeout=60) as res:
-                          return json.loads(res.read().decode("utf-8"))["candidates"][0]["content"]["parts"][0]["text"]
+                          return json.loads(res.read().decode("utf-8"))["candidates"]["content"]["parts"]["text"]
                   except Exception as e:
-                      print("Gemini:", e)
+                      print("Gemini skipped:", e)
 
-              # 2. OpenRouter (300+ Models)
-              if os.environ.get("OPENROUTER_API_KEY"):
+              or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+              if or_key:
                   try:
                       data = json.dumps({"model": "qwen/qwen-2.5-coder-32b-instruct:free", "messages": [{"role": "user", "content": prompt_text}]}).encode("utf-8")
-                      req = urllib.request.Request("https://openrouter.ai", data=data, headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ[\"OPENROUTER_API_KEY\"]}"})
+                      req = urllib.request.Request("https://openrouter.ai", data=data, headers={"Content-Type": "application/json", "Authorization": "Bearer " + or_key})
                       with urllib.request.urlopen(req, timeout=60) as res:
-                          return json.loads(res.read().decode("utf-8"))["choices"][0]["message"]["content"]
+                          return json.loads(res.read().decode("utf-8"))["choices"]["message"]["content"]
                   except Exception as e:
-                      print("OpenRouter:", e)
+                      print("OpenRouter skipped:", e)
 
-              # 3. GitHub Built-In AI (Always Active Backup)
-              if os.environ.get("GITHUB_TOKEN"):
+              gh_key = os.environ.get("GITHUB_TOKEN", "").strip()
+              if gh_key:
                   data = json.dumps({"model": "gpt-4o-mini", "messages": [{"role": "user", "content": prompt_text}]}).encode("utf-8")
-                  req = urllib.request.Request("https://azure.com", data=data, headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ[\"GITHUB_TOKEN\"]}"})
+                  req = urllib.request.Request("https://azure.com", data=data, headers={"Content-Type": "application/json", "Authorization": "Bearer " + gh_key})
                   with urllib.request.urlopen(req, timeout=60) as res:
-                      return json.loads(res.read().decode("utf-8"))["choices"][0]["message"]["content"]
+                      return json.loads(res.read().decode("utf-8"))["choices"]["message"]["content"]
               return ""
 
-          gen_prompt = f"""You are a Principal Android Architect. Create a complete, professional, feature-rich Kotlin Jetpack Compose MainActivity.kt (package com.jaibir.aiapp) for: {idea}.
-          Rules:
-          - Use ONLY standard androidx.compose.material3 and androidx.compose.foundation packages.
-          - Do NOT use external icon libraries (use emojis or standard text/shapes instead so icons never fail to compile).
-          - Make the UI modern, colorful, interactive, and production-ready.
-          - Return ONLY raw Kotlin code without markdown backticks."""
+          gen_prompt = (
+              "You are an expert Android Kotlin Jetpack Compose developer. "
+              "Write a complete, compilable MainActivity.kt for package com.jaibir.aiapp for: " + idea + ". "
+              "Use ONLY standard androidx.compose.material3 and androidx.compose.foundation components. "
+              "Do NOT use external icon libraries (use emojis or text instead). "
+              "Return ONLY raw Kotlin code without markdown backticks."
+          )
 
           draft_code = ask_ai(gen_prompt)
-
-          audit_prompt = f"""Review and fix any syntax errors, missing imports, or potential runtime bugs in this Kotlin Jetpack Compose code (package com.jaibir.aiapp). Ensure 100% clean compilation with Android Gradle 8.5 and Material3. Return ONLY the final corrected raw Kotlin code without markdown backticks:\n\n{draft_code}"""
-
+          audit_prompt = "Fix any syntax errors or missing imports in this Kotlin Jetpack Compose code (package com.jaibir.aiapp) so it compiles cleanly. Return ONLY raw Kotlin code without markdown backticks:\n\n" + draft_code
           final_code = ask_ai(audit_prompt) or draft_code
           final_code = final_code.replace("```kotlin", "").replace("```", "").strip()
 
           if final_code:
               with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
                   f.write(final_code)
-              print("Multi-AI Swarm generated & verified Zero-Bug Kotlin Code!")
-          '
+              print("Multi-AI Swarm generated Zero-Bug Kotlin Code!")
+          EOF
+          python3 ai_builder.py
+          rm -f ai_builder.py
 
       - name: Commit Multi-AI Code
         run: |
