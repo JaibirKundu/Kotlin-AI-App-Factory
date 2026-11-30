@@ -20,7 +20,7 @@
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
         android:debuggable="true"
         android:extractNativeLibs="false"
-        android:label="Jaibir AI Studio App"
+        android:label="Jaibir AI Studio"
         android:theme="@android:style/Theme.Material.Light.NoActionBar" >
         <activity
             android:name="com.jaibir.aiapp.MainActivity"
@@ -28,7 +28,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.action.LAUNCHER" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
