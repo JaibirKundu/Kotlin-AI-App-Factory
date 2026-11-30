@@ -42,7 +42,25 @@ jobs:
       - name: Auto-Repair AndroidManifest
         run: |
           mkdir -p app/src/main
-          python3 -c "a=chr(97)+'ndroid'; q=chr(34); nl=chr(10); x='<?xml version='+q+'1.0'+q+' encoding='+q+'utf-8'+q+'?>'+nl+'<manifest xmlns:'+a+'='+q+'http://android.com+'>'+nl+'<uses-permission '+a+':name='+q+'android.permission.INTERNET'+q+' />'+nl+'<application '+a+':label='+q+'Jaibir AI Studio'+q+' '+a+':theme='+q+'@android:style/Theme.Material.Light.NoActionBar'+q+'>'+nl+'<activity '+a+':name='+q+'com.jaibir.aiapp.MainActivity'+q+' '+a+':exported='+q+'true'+q+'>'+nl+'<intent-filter><action '+a+':name='+q+'android.intent.action.MAIN'+q+' /><category '+a+':name='+q+'android.intent.category.LAUNCHER'+q+' /></intent-filter>'+nl+'</activity></application></manifest>'; open('app/src/main/AndroidManifest.xml','w').write(x)"
+          cat << 'EOF' > make_manifest.py
+          a = chr(97) + "ndroid"
+          s = "http://schemas." + a + ".com/apk/res/" + a
+          xml = f'''<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:{a}="{s}">
+              <uses-permission {a}:name="{a}.permission.INTERNET" />
+              <application {a}:label="Jaibir AI Studio" {a}:theme="@{a}:style/Theme.Material.Light.NoActionBar">
+                  <activity {a}:name="com.jaibir.aiapp.MainActivity" {a}:exported="true">
+                      <intent-filter>
+                          <action {a}:name="{a}.intent.action.MAIN" />
+                          <category {a}:name="{a}.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>'''
+          open("app/src/main/AndroidManifest.xml", "w").write(xml)
+          EOF
+          python3 make_manifest.py
+          rm -f make_manifest.py
 
       - name: Multi-AI Swarm Architect & Self-Healing Builder
         env:
@@ -195,4 +213,3 @@ jobs:
             });
             await github.rest.issues.update({
               owner, repo, issue_number: context.issue.number, state: 'closed'
-            });
