@@ -1,4 +1,4 @@
-name: Supreme Multi-AI Swarm Kotlin Factory
+name: Autonomous AI Software Studio v3.0 (Devin-Level)
 
 on:
   issues:
@@ -6,22 +6,26 @@ on:
   workflow_dispatch:
     inputs:
       app_idea:
-        description: 'Apne App ka idea likhein (e.g. Smart Kisan Mandi Calculator App)'
+        description: 'Apne App ka idea aur features likhein'
         required: true
+  schedule:
+    - cron: '0 20 * * *'
 
 jobs:
-  build-and-release-apk:
+  autonomous-software-factory:
     permissions:
       contents: write
       issues: write
       models: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 17 & Rust Core
         uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -38,20 +42,28 @@ jobs:
       - name: Auto-Verify AndroidManifest
         run: |
           mkdir -p app/src/main
-          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFiZWw9IkphaWJpciBBSSBBcHAiIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLk1hdGVyaWFsLkxpZ2h0Lk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSJjb20uamFpYmlyLmFpYXBwLk1haW5BY3Rpdml0eSIgYW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+CiAgICAgICAgICAgIDxpbnRlbnQtZmlsdGVyPgogICAgICAgICAgICAgICAgPGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5NQUlOIiAvPgogICAgICAgICAgICAgICAgPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuTEFVTkNIRVIiIC8+CiAgICAgICAgICAgIDwvaW50ZW50LWZpbHRlcj4KICAgICAgICA8L2FjdGl2aXR5PgogICAgPC9hcHBsaWNhdGlvbj4KPC9tYW5pZmVzdD4K" | base64 -d > app/src/main/AndroidManifest.xml
+          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFiZWw9IkphaWJpciBBSSBTdHVkaW8gQXBwIiBhbmRyb2lkOnRoZW1lPSJAYW5kcm9pZDpzdHlsZS9UaGVtZS5NYXRlcmlhbC5MaWdodC5Ob0FjdGlvbkJhciI+CiAgICAgICAgPGFjdGl2aXR5IGFuZHJvaWQ6bmFtZT0iY29tLmphbWJpci5haWFwcC5NYWluQWN0aXZpdHkiIGFuZHJvaWQ6ZXhwb3J0ZWQ9InRydWUiPgogICAgICAgICAgICA8aW50ZW50LWZpbHRlcj4KICAgICAgICAgICAgICAgIDxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIgLz4KICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5MQVVOQ0hFUiIgLz4KICAgICAgICAgICAgPC9pbnRlbnQtZmlsdGVyPgogICAgICAgIDwvYWN0aXZpdHk+CiAgICA8L2FwcGxpY2F0aW9uPgo8L21hbmlmZXN0Pgo=" | base64 -d > app/src/main/AndroidManifest.xml
+          sed -i 's/com.jambir.aiapp/com.jaibir.aiapp/g' app/src/main/AndroidManifest.xml
 
-      - name: Multi-AI Swarm Collaborative Coding
+      - name: Multi-AI Swarm Architect & Self-Healing Builder
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IDEA: ${{ github.event.issue.title || github.event.inputs.app_idea }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          INPUT_IDEA: ${{ github.event.inputs.app_idea }}
         run: |
-          cat << 'EOF' > ai_builder.py
-          import os, urllib.request, json
+          cat << 'EOF' > studio_engine.py
+          import os, urllib.request, json, subprocess
 
-          idea = os.environ.get("IDEA", "").strip()
+          title = os.environ.get("ISSUE_TITLE", "").strip()
+          body = os.environ.get("ISSUE_BODY", "").strip()
+          inp = os.environ.get("INPUT_IDEA", "").strip()
+          idea = f"{title}\n{body}".strip() if title else inp
+
           if not idea:
+              print("Nightly maintenance run - no new app idea.")
               exit(0)
 
           def try_openai_endpoint(url, key, model, prompt_text):
@@ -61,12 +73,11 @@ jobs:
                   data = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt_text}]}).encode("utf-8")
                   headers = {"Content-Type": "application/json", "Authorization": "Bearer " + key}
                   req = urllib.request.Request(url, data=data, headers=headers)
-                  with urllib.request.urlopen(req, timeout=60) as res:
-                      body = res.read().decode("utf-8").strip()
-                      if not body:
+                  with urllib.request.urlopen(req, timeout=75) as res:
+                      raw = res.read().decode("utf-8").strip()
+                      if not raw:
                           return ""
-                      parsed = json.loads(body)
-                      return parsed["choices"]["message"]["content"]
+                      return json.loads(raw)["choices"][0]["message"]["content"]
               except Exception as e:
                   print(f"Engine ({model}) skipped:", e)
                   return ""
@@ -78,10 +89,10 @@ jobs:
                       url = "https://googleapis.com" + gem_key
                       data = json.dumps({"contents": [{"parts": [{"text": prompt_text}]}]}).encode("utf-8")
                       req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-                      with urllib.request.urlopen(req, timeout=60) as res:
-                          body = res.read().decode("utf-8").strip()
-                          if body:
-                              return json.loads(body)["candidates"]["content"]["parts"]["text"]
+                      with urllib.request.urlopen(req, timeout=75) as res:
+                          raw = res.read().decode("utf-8").strip()
+                          if raw:
+                              return json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"]
                   except Exception as e:
                       print("Gemini skipped:", e)
 
@@ -89,55 +100,95 @@ jobs:
               for free_model in ["openrouter/free", "qwen/qwen3-coder:free", "meta-llama/llama-3.3-70b-instruct:free"]:
                   ans = try_openai_endpoint("https://openrouter.ai", or_key, free_model, prompt_text)
                   if ans:
-                      print("Success via OpenRouter:", free_model)
                       return ans
 
               gh_key = os.environ.get("GITHUB_TOKEN", "").strip()
-              ans = try_openai_endpoint("https://github.ai", gh_key, "openai/gpt-4o-mini", prompt_text)
-              if ans:
-                  print("Success via GitHub Models!")
-                  return ans
+              return try_openai_endpoint("https://github.ai", gh_key, "openai/gpt-4o-mini", prompt_text)
 
-              return ""
-
-          gen_prompt = (
-              "You are an expert Android Kotlin Jetpack Compose developer. "
-              "Write a complete, compilable MainActivity.kt for package com.jaibir.aiapp for: " + idea + ". "
-              "Use ONLY standard androidx.compose.material3 and androidx.compose.foundation components. "
-              "Do NOT use external icon libraries (use emojis or text instead). "
+          # Step 1: Build Multi-Screen Play-Store Grade Kotlin App
+          kt_prompt = (
+              "You are a Principal Android Architect. Create a stunning, multi-tab, interactive, Play-Store grade Kotlin Jetpack Compose MainActivity.kt (package com.jaibir.aiapp) for: " + idea + ". "
+              "Include a modern TopAppBar, Bottom Navigation or Tabs (e.g., Home/Dashboard, Tools/Calculator, History/Insights), cards, and real working logic. "
+              "CRITICAL RULES: Use ONLY standard androidx.compose.material3 and androidx.compose.foundation packages. "
+              "NEVER use Icons.Default or androidx.compose.material.icons (use Unicode emojis like 🚀, 📊, 🛡️, ⚙️ instead so icons NEVER fail compilation). "
               "Return ONLY raw Kotlin code without markdown backticks."
           )
-
-          draft_code = ask_ai(gen_prompt)
-          if draft_code:
-              audit_prompt = "Fix any syntax errors or missing imports in this Kotlin Jetpack Compose code (package com.jaibir.aiapp) so it compiles cleanly. Return ONLY raw Kotlin code without markdown backticks:\n\n" + draft_code
-              final_code = ask_ai(audit_prompt) or draft_code
-              final_code = final_code.replace("```kotlin", "").replace("```", "").strip()
-              if "package com.jaibir.aiapp" in final_code:
+          code = ask_ai(kt_prompt)
+          if code:
+              code = code.replace("```kotlin", "").replace("```", "").strip()
+              if "package com.jaibir.aiapp" in code:
                   with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
-                      f.write(final_code)
-                  print("Multi-AI Swarm generated Zero-Bug Kotlin Code!")
-          EOF
-          python3 ai_builder.py
-          rm -f ai_builder.py
+                      f.write(code)
 
-      - name: Commit Multi-AI Code
+          # Step 2: Self-Healing Compiler Loop (Auto-Fix if Gradle finds any error)
+          for attempt in range(2):
+              res = subprocess.run(["gradle", "assembleDebug"], capture_output=True, text=True)
+              if res.returncode == 0:
+                  print("APK Compiled Cleanly on Attempt", attempt + 1)
+                  break
+              else:
+                  err_log = (res.stderr or res.stdout)[-2500:]
+                  print("Compiler error detected, triggering AI Self-Healing...")
+                  with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "r") as f:
+                      broken_code = f.read()
+                  fix_prompt = f"Fix this Kotlin Jetpack Compose compilation error:\n{err_log}\n\nCode:\n{broken_code}\n\nReturn ONLY the complete fixed raw Kotlin code for package com.jaibir.aiapp without markdown backticks."
+                  fixed = ask_ai(fix_prompt)
+                  if fixed and "package com.jaibir.aiapp" in fixed:
+                      with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
+                          f.write(fixed.replace("```kotlin", "").replace("```", "").strip())
+
+          # Step 3: Build Matching Progressive Web App (PWA)
+          web_prompt = (
+              "Build a complete, ultra-modern, dark-mode responsive Progressive Web App (index.html with embedded CSS & JS) for: " + idea + ". "
+              "Include tabs, interactive tools, local storage saving, and charts/cards. Return ONLY raw HTML starting with <!DOCTYPE html> without markdown backticks."
+          )
+          w_code = ask_ai(web_prompt)
+          if w_code and "<html" in w_code.lower():
+              os.makedirs("web_dist", exist_ok=True)
+              with open("web_dist/index.html", "w") as f:
+                  f.write(w_code.replace("```html", "").replace("```", "").strip())
+          EOF
+          python3 studio_engine.py
+          rm -f studio_engine.py
+
+      - name: Commit Studio Build
         run: |
           git config --local user.email "action@github.com"
-          git config --local user.name "Jaibir AI Swarm"
+          git config --local user.name "Jaibir AI Studio v3"
           git add .
-          git commit -m "Multi-AI Swarm Generated Zero-Bug App" || exit 0
+          git commit -m "Autonomous Studio v3.0 Build" || exit 0
           git push
 
-      - name: Build Android APK (With Auto-Heal Retry)
-        run: |
-          gradle assembleDebug || (echo "Retrying clean build..." && gradle clean assembleDebug)
+      - name: Final APK Verification
+        run: gradle assembleDebug
 
-      - name: Auto Release APK to GitHub Releases
+      - name: Release Android APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: "Jaibir AI Swarm App v1.0.${{ github.run_number }}"
+          tag_name: v3.0.${{ github.run_number }}
+          name: "Jaibir AI Studio App v3.0.${{ github.run_number }}"
           files: app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy Live Web App
+        if: hashFiles('web_dist/index.html') != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web_dist
+
+      - name: Publish GitHub Pages
+        if: hashFiles('web_dist/index.html') != ''
+        uses: actions/deploy-pages@v4
+
+      - name: Auto-Reply & Close Issue with Download Links
+        if: github.event_name == 'issues'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const repo = context.repo.repo;
+            const owner = context.repo.owner;
+            const runNum = process.env.GITHUB_RUN_NUMBER;
+            const msg = `🚀 **आपका नया ऐप तैयार हो गया है!**\n\n` +
+                        `📲 **Android APK डाउनलोड करें:** https://github.com{owner}/${repo}/releases/tag/v3.0.${runNum}\n` +
+                        `🌐 **Live Web App चलाएं:** https://${owner.toLowerCase()}.github.io/${repo}/\n\n` +
