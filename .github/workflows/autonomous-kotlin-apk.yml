@@ -25,7 +25,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17 & Rust Core
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -42,8 +42,7 @@ jobs:
       - name: Auto-Verify AndroidManifest
         run: |
           mkdir -p app/src/main
-          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFiZWw9IkphaWJpciBBSSBTdHVkaW8gQXBwIiBhbmRyb2lkOnRoZW1lPSJAYW5kcm9pZDpzdHlsZS9UaGVtZS5NYXRlcmlhbC5MaWdodC5Ob0FjdGlvbkJhciI+CiAgICAgICAgPGFjdGl2aXR5IGFuZHJvaWQ6bmFtZT0iY29tLmphbWJpci5haWFwcC5NYWluQWN0aXZpdHkiIGFuZHJvaWQ6ZXhwb3J0ZWQ9InRydWUiPgogICAgICAgICAgICA8aW50ZW50LWZpbHRlcj4KICAgICAgICAgICAgICAgIDxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIgLz4KICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmFjdGlvbi5MQVVOQ0hFUiIgLz4KICAgICAgICAgICAgPC9pbnRlbnQtZmlsdGVyPgogICAgICAgIDwvYWN0aXZpdHk+CiAgICA8L2FwcGxpY2F0aW9uPgo8L21hbmlmZXN0Pgo=" | base64 -d > app/src/main/AndroidManifest.xml
-          sed -i 's/com.jambir.aiapp/com.jaibir.aiapp/g' app/src/main/AndroidManifest.xml
+          python3 -c 'import pathlib; pathlib.Path("app/src/main/AndroidManifest.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://android.com">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application android:label="Jaibir AI Studio" android:theme="@android:style/Theme.Material.Light.NoActionBar">\n        <activity android:name="com.jaibir.aiapp.MainActivity" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>""")'
 
       - name: Multi-AI Swarm Architect & Self-Healing Builder
         env:
@@ -77,7 +76,7 @@ jobs:
                       raw = res.read().decode("utf-8").strip()
                       if not raw:
                           return ""
-                      return json.loads(raw)["choices"][0]["message"]["content"]
+                      return json.loads(raw)["choices"]["message"]["content"]
               except Exception as e:
                   print(f"Engine ({model}) skipped:", e)
                   return ""
@@ -92,7 +91,7 @@ jobs:
                       with urllib.request.urlopen(req, timeout=75) as res:
                           raw = res.read().decode("utf-8").strip()
                           if raw:
-                              return json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"]
+                              return json.loads(raw)["candidates"]["content"]["parts"]["text"]
                   except Exception as e:
                       print("Gemini skipped:", e)
 
@@ -105,10 +104,9 @@ jobs:
               gh_key = os.environ.get("GITHUB_TOKEN", "").strip()
               return try_openai_endpoint("https://github.ai", gh_key, "openai/gpt-4o-mini", prompt_text)
 
-          # Step 1: Build Multi-Screen Play-Store Grade Kotlin App
           kt_prompt = (
               "You are a Principal Android Architect. Create a stunning, multi-tab, interactive, Play-Store grade Kotlin Jetpack Compose MainActivity.kt (package com.jaibir.aiapp) for: " + idea + ". "
-              "Include a modern TopAppBar, Bottom Navigation or Tabs (e.g., Home/Dashboard, Tools/Calculator, History/Insights), cards, and real working logic. "
+              "Include a modern TopAppBar, Bottom Navigation or Tabs, cards, and real working logic. "
               "CRITICAL RULES: Use ONLY standard androidx.compose.material3 and androidx.compose.foundation packages. "
               "NEVER use Icons.Default or androidx.compose.material.icons (use Unicode emojis like 🚀, 📊, 🛡️, ⚙️ instead so icons NEVER fail compilation). "
               "Return ONLY raw Kotlin code without markdown backticks."
@@ -120,7 +118,6 @@ jobs:
                   with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
                       f.write(code)
 
-          # Step 2: Self-Healing Compiler Loop (Auto-Fix if Gradle finds any error)
           for attempt in range(2):
               res = subprocess.run(["gradle", "assembleDebug"], capture_output=True, text=True)
               if res.returncode == 0:
@@ -137,7 +134,6 @@ jobs:
                       with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
                           f.write(fixed.replace("```kotlin", "").replace("```", "").strip())
 
-          # Step 3: Build Matching Progressive Web App (PWA)
           web_prompt = (
               "Build a complete, ultra-modern, dark-mode responsive Progressive Web App (index.html with embedded CSS & JS) for: " + idea + ". "
               "Include tabs, interactive tools, local storage saving, and charts/cards. Return ONLY raw HTML starting with <!DOCTYPE html> without markdown backticks."
@@ -192,3 +188,10 @@ jobs:
             const msg = `🚀 **आपका नया ऐप तैयार हो गया है!**\n\n` +
                         `📲 **Android APK डाउनलोड करें:** https://github.com{owner}/${repo}/releases/tag/v3.0.${runNum}\n` +
                         `🌐 **Live Web App चलाएं:** https://${owner.toLowerCase()}.github.io/${repo}/\n\n` +
+                        `*(AI ने मल्टी-स्क्रीन UI, कोड ऑडिट और कम्पाइलर वेरिफ़िकेशन पूरा कर लिया है।)*`;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: context.issue.number, body: msg
+            });
+            await github.rest.issues.update({
+              owner, repo, issue_number: context.issue.number, state: 'closed'
+            });
