@@ -54,6 +54,23 @@ jobs:
           if not idea:
               exit(0)
 
+          def try_openai_endpoint(url, key, model, prompt_text):
+              if not key:
+                  return ""
+              try:
+                  data = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt_text}]}).encode("utf-8")
+                  headers = {"Content-Type": "application/json", "Authorization": "Bearer " + key}
+                  req = urllib.request.Request(url, data=data, headers=headers)
+                  with urllib.request.urlopen(req, timeout=60) as res:
+                      body = res.read().decode("utf-8").strip()
+                      if not body:
+                          return ""
+                      parsed = json.loads(body)
+                      return parsed["choices"]["message"]["content"]
+              except Exception as e:
+                  print(f"Engine ({model}) skipped:", e)
+                  return ""
+
           def ask_ai(prompt_text):
               gem_key = os.environ.get("GEMINI_API_KEY", "").strip()
               if gem_key:
@@ -62,26 +79,25 @@ jobs:
                       data = json.dumps({"contents": [{"parts": [{"text": prompt_text}]}]}).encode("utf-8")
                       req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
                       with urllib.request.urlopen(req, timeout=60) as res:
-                          return json.loads(res.read().decode("utf-8"))["candidates"]["content"]["parts"]["text"]
+                          body = res.read().decode("utf-8").strip()
+                          if body:
+                              return json.loads(body)["candidates"]["content"]["parts"]["text"]
                   except Exception as e:
                       print("Gemini skipped:", e)
 
               or_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-              if or_key:
-                  try:
-                      data = json.dumps({"model": "qwen/qwen-2.5-coder-32b-instruct:free", "messages": [{"role": "user", "content": prompt_text}]}).encode("utf-8")
-                      req = urllib.request.Request("https://openrouter.ai", data=data, headers={"Content-Type": "application/json", "Authorization": "Bearer " + or_key})
-                      with urllib.request.urlopen(req, timeout=60) as res:
-                          return json.loads(res.read().decode("utf-8"))["choices"]["message"]["content"]
-                  except Exception as e:
-                      print("OpenRouter skipped:", e)
+              for free_model in ["openrouter/free", "qwen/qwen3-coder:free", "meta-llama/llama-3.3-70b-instruct:free"]:
+                  ans = try_openai_endpoint("https://openrouter.ai", or_key, free_model, prompt_text)
+                  if ans:
+                      print("Success via OpenRouter:", free_model)
+                      return ans
 
               gh_key = os.environ.get("GITHUB_TOKEN", "").strip()
-              if gh_key:
-                  data = json.dumps({"model": "gpt-4o-mini", "messages": [{"role": "user", "content": prompt_text}]}).encode("utf-8")
-                  req = urllib.request.Request("https://azure.com", data=data, headers={"Content-Type": "application/json", "Authorization": "Bearer " + gh_key})
-                  with urllib.request.urlopen(req, timeout=60) as res:
-                      return json.loads(res.read().decode("utf-8"))["choices"]["message"]["content"]
+              ans = try_openai_endpoint("https://github.ai", gh_key, "openai/gpt-4o-mini", prompt_text)
+              if ans:
+                  print("Success via GitHub Models!")
+                  return ans
+
               return ""
 
           gen_prompt = (
@@ -93,14 +109,14 @@ jobs:
           )
 
           draft_code = ask_ai(gen_prompt)
-          audit_prompt = "Fix any syntax errors or missing imports in this Kotlin Jetpack Compose code (package com.jaibir.aiapp) so it compiles cleanly. Return ONLY raw Kotlin code without markdown backticks:\n\n" + draft_code
-          final_code = ask_ai(audit_prompt) or draft_code
-          final_code = final_code.replace("```kotlin", "").replace("```", "").strip()
-
-          if final_code:
-              with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
-                  f.write(final_code)
-              print("Multi-AI Swarm generated Zero-Bug Kotlin Code!")
+          if draft_code:
+              audit_prompt = "Fix any syntax errors or missing imports in this Kotlin Jetpack Compose code (package com.jaibir.aiapp) so it compiles cleanly. Return ONLY raw Kotlin code without markdown backticks:\n\n" + draft_code
+              final_code = ask_ai(audit_prompt) or draft_code
+              final_code = final_code.replace("```kotlin", "").replace("```", "").strip()
+              if "package com.jaibir.aiapp" in final_code:
+                  with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
+                      f.write(final_code)
+                  print("Multi-AI Swarm generated Zero-Bug Kotlin Code!")
           EOF
           python3 ai_builder.py
           rm -f ai_builder.py
