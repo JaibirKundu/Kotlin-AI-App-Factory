@@ -1,0 +1,85 @@
+name: Autonomous Kotlin AI APK Factory
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      app_idea:
+        description: 'App ka idea likhein (Khali chhodne par default app banega)'
+        required: false
+
+jobs:
+  build-and-release-apk:
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Generate Kotlin Code with Gemini AI (If Idea Provided)
+        if: ${{ github.event.issue.title != '' || github.event.inputs.app_idea != '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IDEA: ${{ github.event.issue.title || github.event.inputs.app_idea }}
+        run: |
+          python3 -c '
+          import os, urllib.request, json
+
+          api_key = os.environ.get("GEMINI_API_KEY", "")
+          idea = os.environ.get("IDEA", "")
+          if api_key and idea:
+              url = f"https://googleapis.com{api_key}"
+              prompt = f"""You are an expert Android Kotlin Jetpack Compose developer.
+              Write a complete, compilable MainActivity.kt for package com.jaibir.aiapp for this app idea: {idea}.
+              Use only standard androidx.compose.material3 and androidx.compose.foundation components.
+              Return ONLY raw Kotlin code without markdown backticks."""
+
+              data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+              req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+              with urllib.request.urlopen(req) as res:
+                  result = json.loads(res.read().decode("utf-8"))
+                  code = result["candidates"][0]["content"]["parts"][0]["text"]
+                  code = code.replace("```kotlin", "").replace("```", "").strip()
+
+              with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
+                  f.write(code)
+              print("AI Kotlin Code Updated!")
+          '
+
+      - name: Commit AI Code
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Jaibir AI Bot"
+          git add .
+          git commit -m "AI Auto-Updated Kotlin App" || exit 0
+          git push
+
+      - name: Build Android APK
+        run: gradle assembleDebug
+
+      - name: Auto Release APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: "Jaibir AI App v1.0.${{ github.run_number }}"
+          files: app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
