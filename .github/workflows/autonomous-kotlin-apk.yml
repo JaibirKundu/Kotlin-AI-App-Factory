@@ -39,27 +39,10 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Auto-Repair AndroidManifest (Browser-Proof)
+      - name: Auto-Repair AndroidManifest
         run: |
           mkdir -p app/src/main
-          python3 -c '
-          a = chr(97) + "ndroid"
-          lines = [
-              "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
-              f"<manifest xmlns:{a}=\"http://android.com\">",
-              f"    <uses-permission {a}:name=\"android.permission.INTERNET\" />",
-              f"    <application {a}:label=\"Jaibir AI Studio\" {a}:theme=\"@android:style/Theme.Material.Light.NoActionBar\">",
-              f"        <activity {a}:name=\"com.jaibir.aiapp.MainActivity\" {a}:exported=\"true\">",
-              "            <intent-filter>",
-              f"                <action {a}:name=\"android.intent.action.MAIN\" />",
-              f"                <category {a}:name=\"android.intent.category.LAUNCHER\" />",
-              "            </intent-filter>",
-              "        </activity>",
-              "    </application>",
-              "</manifest>"
-          ]
-          open("app/src/main/AndroidManifest.xml", "w").write("\n".join(lines))
-          '
+          python3 -c "a=chr(97)+'ndroid'; q=chr(34); nl=chr(10); x='<?xml version='+q+'1.0'+q+' encoding='+q+'utf-8'+q+'?>'+nl+'<manifest xmlns:'+a+'='+q+'http://android.com+'>'+nl+'<uses-permission '+a+':name='+q+'android.permission.INTERNET'+q+' />'+nl+'<application '+a+':label='+q+'Jaibir AI Studio'+q+' '+a+':theme='+q+'@android:style/Theme.Material.Light.NoActionBar'+q+'>'+nl+'<activity '+a+':name='+q+'com.jaibir.aiapp.MainActivity'+q+' '+a+':exported='+q+'true'+q+'>'+nl+'<intent-filter><action '+a+':name='+q+'android.intent.action.MAIN'+q+' /><category '+a+':name='+q+'android.intent.category.LAUNCHER'+q+' /></intent-filter>'+nl+'</activity></application></manifest>'; open('app/src/main/AndroidManifest.xml','w').write(x)"
 
       - name: Multi-AI Swarm Architect & Self-Healing Builder
         env:
@@ -76,7 +59,8 @@ jobs:
           title = os.environ.get("ISSUE_TITLE", "").strip()
           body = os.environ.get("ISSUE_BODY", "").strip()
           inp = os.environ.get("INPUT_IDEA", "").strip()
-          idea = f"{title}\n{body}".strip() if title else inp
+          idea = title + "\n" + body if title else inp
+          idea = idea.strip()
 
           if not idea:
               print("Nightly maintenance run - no new app idea.")
@@ -95,7 +79,7 @@ jobs:
                           return ""
                       return json.loads(raw)["choices"]["message"]["content"]
               except Exception as e:
-                  print(f"Engine ({model}) skipped:", e)
+                  print("Engine skipped:", model, e)
                   return ""
 
           def ask_ai(prompt_text):
@@ -145,7 +129,7 @@ jobs:
                   print("Compiler error detected, triggering AI Self-Healing...")
                   with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "r") as f:
                       broken_code = f.read()
-                  fix_prompt = f"Fix this Kotlin Jetpack Compose compilation error:\n{err_log}\n\nCode:\n{broken_code}\n\nReturn ONLY the complete fixed raw Kotlin code for package com.jaibir.aiapp without markdown backticks."
+                  fix_prompt = "Fix this Kotlin Jetpack Compose compilation error:\n" + err_log + "\n\nCode:\n" + broken_code + "\n\nReturn ONLY the complete fixed raw Kotlin code for package com.jaibir.aiapp without markdown backticks."
                   fixed = ask_ai(fix_prompt)
                   if fixed and "package com.jaibir.aiapp" in fixed:
                       with open("app/src/main/java/com/jaibir/aiapp/MainActivity.kt", "w") as f:
@@ -210,3 +194,5 @@ jobs:
               owner, repo, issue_number: context.issue.number, body: msg
             });
             await github.rest.issues.update({
+              owner, repo, issue_number: context.issue.number, state: 'closed'
+            });
