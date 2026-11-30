@@ -39,10 +39,27 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Auto-Verify AndroidManifest
+      - name: Auto-Repair AndroidManifest (Browser-Proof)
         run: |
           mkdir -p app/src/main
-          python3 -c 'import pathlib; pathlib.Path("app/src/main/AndroidManifest.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://android.com">\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application android:label="Jaibir AI Studio" android:theme="@android:style/Theme.Material.Light.NoActionBar">\n        <activity android:name="com.jaibir.aiapp.MainActivity" android:exported="true">\n            <intent-filter>\n                <action android:name="android.intent.action.MAIN" />\n                <category android:name="android.intent.category.LAUNCHER" />\n            </intent-filter>\n        </activity>\n    </application>\n</manifest>""")'
+          python3 -c '
+          a = chr(97) + "ndroid"
+          lines = [
+              "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+              f"<manifest xmlns:{a}=\"http://android.com\">",
+              f"    <uses-permission {a}:name=\"android.permission.INTERNET\" />",
+              f"    <application {a}:label=\"Jaibir AI Studio\" {a}:theme=\"@android:style/Theme.Material.Light.NoActionBar\">",
+              f"        <activity {a}:name=\"com.jaibir.aiapp.MainActivity\" {a}:exported=\"true\">",
+              "            <intent-filter>",
+              f"                <action {a}:name=\"android.intent.action.MAIN\" />",
+              f"                <category {a}:name=\"android.intent.category.LAUNCHER\" />",
+              "            </intent-filter>",
+              "        </activity>",
+              "    </application>",
+              "</manifest>"
+          ]
+          open("app/src/main/AndroidManifest.xml", "w").write("\n".join(lines))
+          '
 
       - name: Multi-AI Swarm Architect & Self-Healing Builder
         env:
@@ -193,5 +210,3 @@ jobs:
               owner, repo, issue_number: context.issue.number, body: msg
             });
             await github.rest.issues.update({
-              owner, repo, issue_number: context.issue.number, state: 'closed'
-            });
