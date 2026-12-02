@@ -111,11 +111,10 @@ jobs:
 
       - name: Stage 3 - Self-Healing Gradle Compile Loop (Up to 3 Auto-Repairs)
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OLLAMA_API_BASE: http://127.0.0.1:11434
+        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+        OLLAMA_API_BASE: http://127.0.0.1:11434
         run: |    
-         [ -f ./gradlew ] || gradle wrapper --gradle-version 8.11.1
+         gradle wrapper --gradle-version 9.6.0
           chmod +x gradlew 
                     [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "MyApp"; include(":app")' > settings.gradle.kts
 
@@ -130,9 +129,10 @@ jobs:
               echo "⚠️ Build failed on Attempt #$ATTEMPT. Auto-healing errors across brains..."
               ERR_TAIL=$(tail -n 120 build_log.txt)
               FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors below so ./gradlew assembleDebug succeeds cleanly:\n\n${ERR_TAIL}"
-              aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || \
-              aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$FIX_MSG" || \
-              aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
+                        rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || \
+                                  rotate_keys; aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$FIX_MSG" || \
+                        rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
+
             fi
           done
 
