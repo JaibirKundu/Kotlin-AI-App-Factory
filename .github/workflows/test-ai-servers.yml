@@ -7,37 +7,36 @@ jobs:
   check-servers:
     runs-on: ubuntu-latest
     steps:
-      - name: Test OpenRouter & Google Gemini Live Connection
+      - name: Test OpenRouter & All 5 Gemini Keys Live
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          G0: ${{ secrets.GEMINI_API_KEY }}
+          G1: ${{ secrets.GEMINI_API_KEY_1 }}
+          G2: ${{ secrets.GEMINI_API_KEY_2 }}
+          G3: ${{ secrets.GEMINI_API_KEY_3 }}
+          G4: ${{ secrets.GEMINI_API_KEY_4 }}
         run: |
           python3 - << 'EOF'
           import os, requests
 
           or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
-          gm_key = os.getenv("GEMINI_API_KEY", "").strip()
+          r = requests.post(
+          "https://openrouter.ai/api/v1/chat/completions",
+              headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+              json={"model": "openrouter/free", "messages": [{"role": "user", "content": "Reply OK"}]},
+              timeout=20
+          )
+          print("✅ OpenRouter:", r.status_code)
 
-          print("1. Checking OPENROUTER_API_KEY...")
-          if not or_key:
-              print("❌ OPENROUTER_API_KEY missing in Secrets!")
-          else:
-              r = requests.post(
-                  "https://openrouter.ai",
-                  headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
-                  json={"model": "openrouter/free", "messages": [{"role": "user", "content": "Reply with OK"}]},
+          for name in ["G0", "G1", "G2", "G3", "G4"]:
+              k = os.getenv(name, "").strip()
+              if not k:
+                  continue
+              res = requests.post(
+                  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                  params={"key": k},
+                  json={"contents": [{"parts": [{"text": "Reply OK"}]}]},
                   timeout=20
               )
-              print("✅ OpenRouter Status:", r.status_code, "| Reply:", r.text[:180])
-
-          print("\n2. Checking GEMINI_API_KEY...")
-          if not gm_key:
-              print("❌ GEMINI_API_KEY missing in Secrets!")
-          else:
-              r2 = requests.post(
-                  f"https://googleapis.com{gm_key}",
-                  json={"contents": [{"parts": [{"text": "Reply with OK"}]}]},
-                  timeout=20
-              )
-              print("✅ Gemini Status:", r2.status_code, "| Reply:", r2.text[:180])
+              print(f"✅ Gemini {name}:", res.status_code, res.text[:80])
           EOF
