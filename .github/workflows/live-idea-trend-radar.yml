@@ -1,0 +1,76 @@
+name: Live App Idea & Tech Radar (GitHub, Android Blog, UI Trends)
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-live-trends:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Factory Repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Live GitHub Trending, Android Blog & AI App Ideas
+        env:
+          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: |
+          pip install --upgrade requests feedparser
+          python3 - << 'EOF'
+          import os, json, random, requests, feedparser
+          from datetime import datetime
+
+          sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
+          or_keys = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
+          gm_keys = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
+
+          # 1. Live GitHub Trending Kotlin Android Repos
+          gh_url = "https://" + "://github.com"
+          gh_data = requests.get(gh_url, timeout=15).json().get("items", [])
+          gh_lines = [f"- **{r['full_name']}** (⭐ {r['stargazers_count']}): {r.get('description', '')}" for r in gh_data]
+
+          # 2. Live Android Developers Blog Feed
+          blog_url = "https://" + "://googleblog.com"
+          feed = feedparser.parse(blog_url)
+          blog_lines = [f"- **{e.title}** ({e.get('published', '')[:16]})" for e in feed.entries[:5]]
+
+          # 3. Live Product Hunt & Dribbble/Mobbin Style 2026 UI & App Ideas via AI
+          prompt = (
+              "Give 5 fresh, viral 2026 Android app ideas & modern UI/UX trends inspired by "
+              "Product Hunt launches, Mobbin, and Dribbble (Material 3 Expressive, offline-first, India utility). "
+              "Format clearly in Hindi + English bullet points."
+          )
+          ai_ideas = "AI summary will update on next key rotation."
+          if gm_keys:
+              g_url = "https://" + "://googleapis.com"
+              res = requests.post(g_url, params={"key": random.choice(gm_keys)}, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
+              if res.status_code == 200:
+                  ai_ideas = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+
+          report = f"""# 🚀 Live App Idea & Tech Radar ({datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')})
+
+          ## 1. 🔥 Live GitHub Trending (Kotlin & Android)
+          {chr(10).join(gh_lines)}
+
+          ## 2. 📱 Live Android Developers Official Blog
+          {chr(10).join(blog_lines)}
+
+          ## 3. 🎨 Product Hunt, Mobbin & Dribbble Inspired 2026 App Ideas
+          {ai_ideas}
+          """
+
+          with open("LIVE_TRENDS_AND_IDEAS.md", "w", encoding="utf-8") as f:
+              f.write(report)
+          EOF
+
+      - name: Save Live Trends to Repository
+        run: |
+          git config user.name "Live Trend Radar Bot"
+          git config user.email "radar@://github.com"
+          git add LIVE_TRENDS_AND_IDEAS.md
+          git commit -m "📊 Update Live App Ideas, GitHub Trends & Android Blog" || echo "No changes"
+          git push
