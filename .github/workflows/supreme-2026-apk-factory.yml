@@ -123,8 +123,8 @@ jobs:
      random.shuffle(op)
      print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
      print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
-     if gm: print(f'export GEMINI_API_KEY="{gm[0]}"')
-     if op: print(f'export OPENROUTER_API_KEY="{op[0]}"')
+     if gm:print(f'export GEMINI_API_KEY="{gm[0]}"')
+     if op:print(f'export OPENROUTER_API_KEY="{op[0]}"')
      print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
      EOF
      )"
