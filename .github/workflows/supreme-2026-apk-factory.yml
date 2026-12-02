@@ -12,13 +12,22 @@ permissions:
 
 jobs:
   supreme-2026-factory:
-     if: >
+    if: >
       github.event_name == 'issues' ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/build'))
     runs-on: ubuntu-latest
     timeout-minutes: 55
 
     steps:
+
+
+
+
+
+
+
+
+
       - name: Checkout Kotlin App Factory
         uses: actions/checkout@v4
         with:
