@@ -59,7 +59,8 @@ jobs:
             fi
           }
 
-          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build a complete, production-ready native Kotlin Android application (Jetpack Compose BOM 2026.11.01, Material 3 Expressive, Extended Icons, ViewModel/State architecture, offline persistence, rich multi-screen UI in Hindi & English) for: '${APP_TITLE}'. Requirements: '${APP_SPEC} ${EXTRA_CMD}'. Update app/build.gradle.kts, AndroidManifest.xml, MainActivity.kt, screens, models, and strings.xml completely with zero placeholders or TODOs."
+                    ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. STRICT MODULAR FILE RULE: Never dump code into MainActivity.kt; ALWAYS create separate dedicated Kotlin files for every tab, screen, feature, ViewModel, and data model under ui/screens/, ui/components/, viewmodel/, and data/, keeping MainActivity.kt only as a lightweight navigation host. When updating an existing feature, modify ONLY that feature's dedicated file without touching or breaking unrelated files. Build a complete, production-ready native Kotlin Android app (Jetpack Compose BOM 2026.11.01, Material 3 Expressive, Extended Icons, offline persistence, rich Hindi & English UI) for: '${APP_TITLE}'. Requirements: '${APP_SPEC} ${EXTRA_CMD}'."
+
 
           echo ">>> Stage 1: Primary Architect & Coding Brain..."
           if [ -n "$OPENROUTER_API_KEY" ]; then
