@@ -114,8 +114,11 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OLLAMA_API_BASE: http://127.0.0.1:11434
-        run: |
-          chmod +x gradlew
+        run: |    
+         [ -f ./gradlew ] || gradle wrapper --gradle-version 8.11.1
+          chmod +x gradlew 
+                    [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "MyApp"; include(":app")' > settings.gradle.kts
+
           BUILD_OK=0
           for ATTEMPT in 1 2 3; do
             echo ">>> Gradle Compile Attempt #$ATTEMPT..."
