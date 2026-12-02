@@ -115,21 +115,21 @@ jobs:
           OLLAMA_API_BASE: http://127.0.0.1:11434
         run: |
       eval "$(python3 - << 'EOF'
-import os, json, random
-sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
-gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
-op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
-random.shuffle(gm)
-random.shuffle(op)
-print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
-print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
-if gm: print(f'export GEMINI_API_KEY="{gm[0]}"')
-if op: print(f'export OPENROUTER_API_KEY="{op[0]}"')
-print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
-EOF
-)"
+      import os, json, random
+      sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
+      gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
+      op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
+      random.shuffle(gm)
+      random.shuffle(op)
+      print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
+      print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
+     if gm: print(f'export GEMINI_API_KEY="{gm[0]}"')
+     if op: print(f'export OPENROUTER_API_KEY="{op[0]}"')
+     print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
+     EOF
+     )"
 
-      rotate_keys() {
+     rotate_keys() {
         [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
         [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
       }
