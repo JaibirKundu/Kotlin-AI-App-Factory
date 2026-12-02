@@ -11,7 +11,7 @@ permissions:
   issues: write
 
 jobs:
-  supreme-2026-factory:
+    supreme-2026-factory:
     if: >
       github.event_name == 'issues' ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/build'))
