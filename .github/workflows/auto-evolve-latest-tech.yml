@@ -1,0 +1,59 @@
+name: Auto-Evolve Latest AI & Kotlin Stack
+
+on:
+  schedule:
+    - cron: '0 2 * * 0' # Every Sunday 7:30 AM IST automatically
+  workflow_dispatch:     # Manual 1-tap upgrade anytime
+
+permissions:
+  contents: write
+
+jobs:
+  evolve-factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Factory Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Discover Live Latest Free AI Coding Models (OpenRouter + Google)
+        id: discover
+        run: |
+          pip install --upgrade pip requests aider-chat
+          python3 - << 'EOF'
+          import requests, json
+          try:
+              r = requests.get("https://openrouter.ai", timeout=15).json()
+              free_coders = [
+                  m["id"] for m in r.get("data", [])
+                  if ":free" in m.get("id", "") and any(k in m.get("id", "").lower() for k in ["coder", "deepseek", "qwen", "llama", "devstral", "gemini"])
+              ]
+              print("Discovered latest live free models:", free_coders[:6])
+              with open("latest_live_models.json", "w") as f:
+                  json.dump(free_coders[:8], f, indent=2)
+          except Exception as e:
+              print("Fallback model discovery:", e)
+          EOF
+
+      - name: Auto-Upgrade Gradle, Kotlin, Compose & Workflow Models to Latest Stable
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          git config user.name "Autonomous Tech-Evolver Bot"
+          git config user.email "evolver@://github.com"
+
+          UPGRADE_PROMPT="Inspect latest_live_models.json, build.gradle.kts, app/build.gradle.kts, and .github/workflows/supreme-2026-apk-factory.yml. Replace any deprecated or deleted AI model IDs with the newest working free coding models from latest_live_models.json (keeping openrouter/openrouter/free and gemini/gemini-3.8-flash as resilient fallbacks), and verify all Kotlin/Android library versions remain valid and up to date. Keep all comments and YAML syntax valid."
+
+          aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$UPGRADE_PROMPT" || \
+          aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$UPGRADE_PROMPT" || true
+
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(auto-evolve): sync latest live AI models & Android tech stack"
+            git push origin main
+          fi
