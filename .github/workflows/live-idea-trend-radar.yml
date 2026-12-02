@@ -29,7 +29,8 @@ jobs:
           gm_keys = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
 
           # 1. Live GitHub Trending Kotlin Android Repos
-                    gh_url = "https://" + "://github.com"
+                    gh_url = "https://github.com"
+
 
           gh_data = requests.get(gh_url, timeout=15).json().get("items", [])
           gh_lines = [f"- **{r['full_name']}** (⭐ {r['stargazers_count']}): {r.get('description', '')}" for r in gh_data]
