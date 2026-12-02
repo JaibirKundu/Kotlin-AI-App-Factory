@@ -34,7 +34,7 @@ jobs:
           gh_lines = [f"- **{r['full_name']}** (⭐ {r['stargazers_count']}): {r.get('description', '')}" for r in gh_data]
 
           # 2. Live Android Developers Blog Feed
-          "blog_url = "https://googleblog.com"
+          blog_url = "https://googleblog.com"
           feed = feedparser.parse(blog_url)
           blog_lines = [f"- **{e.title}** ({e.get('published', '')[:16]})" for e in feed.entries[:5]]
 
