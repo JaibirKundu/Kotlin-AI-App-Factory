@@ -28,32 +28,32 @@ jobs:
 
 
 
-      - name: Checkout Kotlin App Factory
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+    - name: Checkout Kotlin App Factory
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
 
-      - name: Setup Java 21 & Android Build Tools
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Setup Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+    - name: Setup Java 21 & Android Build Tools
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+    - name: Setup Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
 
-      - name: Install Multi-Model AI Coding Agents (Aider + OpenHands)
-        run: |
-          pip install --upgrade pip aider-chat
+    - name: Install Multi-Model AI Coding Agents (Aider + OpenHands)
+      run: |
+        pip install --upgrade pip aider-chat
 
-      - name: Stage 1 & 2 - Multi-Brain Architect & Code Builder (OpenRouter + Gemini + Keyless Fallback)
-        env:
-          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
-          OLLAMA_API_BASE: http://127.0.0.1:11434
-          APP_TITLE: ${{ github.event.issue.title }}
-          APP_SPEC: ${{ github.event.issue.body }}
-          EXTRA_CMD: ${{ github.event.comment.body }}
+    - name: Stage 1 & 2 - Multi-Brain Architect & Code Builder (OpenRouter + Gemini + Keyless Fallback)
+      env:
+        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+        OLLAMA_API_BASE: http://127.0.0.1:11434
+        APP_TITLE: ${{ github.event.issue.title }}
+        APP_SPEC: ${{ github.event.issue.body }}
+        EXTRA_CMD: ${{ github.event.comment.body }}
         run: |
           git config user.name "Supreme 2026 AI Factory"
           git config user.email "factory@users.noreply.github.com"
@@ -151,7 +151,7 @@ jobs:
 
 
         
-         gradle wrapper --gradle-version 9.6.0
+      gradle wrapper --gradle-version 9.6.0
          chmod +x gradlew 
                     [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "MyApp"; include(":app")' > settings.gradle.kts
 
