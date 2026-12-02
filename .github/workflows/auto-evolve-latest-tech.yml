@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-        name: Discover Live Latest Free AI Coding Models (OpenRouter + Google)
+      - name: Discover Live Latest Free AI Coding Models (OpenRouter + Google)
         id: discover
         run: |
           pip install --upgrade pip requests aider-chat
