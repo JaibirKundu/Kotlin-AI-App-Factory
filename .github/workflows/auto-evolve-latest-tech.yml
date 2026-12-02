@@ -20,14 +20,19 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Discover Live Latest Free AI Coding Models (OpenRouter + Google)
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+        name: Discover Live Latest Free AI Coding Models (OpenRouter + Google)
         id: discover
         run: |
           pip install --upgrade pip requests aider-chat
+
           python3 - << 'EOF'
           import requests, json
           try:
-              r = requests.get("https://openrouter.ai", timeout=15).json()
+              r = requests.get("https://openrouter.ai"/api/v1/models, timeout=15).json()
               free_coders = [
                   m["id"] for m in r.get("data", [])
                   if ":free" in m.get("id", "") and any(k in m.get("id", "").lower() for k in ["coder", "deepseek", "qwen", "llama", "devstral", "gemini"])
