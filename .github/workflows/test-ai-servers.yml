@@ -1,0 +1,43 @@
+name: Check AI Servers Connection (Health Check)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-servers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test OpenRouter & Google Gemini Live Connection
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - << 'EOF'
+          import os, requests
+
+          or_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+          gm_key = os.getenv("GEMINI_API_KEY", "").strip()
+
+          print("1. Checking OPENROUTER_API_KEY...")
+          if not or_key:
+              print("❌ OPENROUTER_API_KEY missing in Secrets!")
+          else:
+              r = requests.post(
+                  "https://openrouter.ai",
+                  headers={"Authorization": f"Bearer {or_key}", "Content-Type": "application/json"},
+                  json={"model": "openrouter/free", "messages": [{"role": "user", "content": "Reply with OK"}]},
+                  timeout=20
+              )
+              print("✅ OpenRouter Status:", r.status_code, "| Reply:", r.text[:180])
+
+          print("\n2. Checking GEMINI_API_KEY...")
+          if not gm_key:
+              print("❌ GEMINI_API_KEY missing in Secrets!")
+          else:
+              r2 = requests.post(
+                  f"https://googleapis.com{gm_key}",
+                  json={"contents": [{"parts": [{"text": "Reply with OK"}]}]},
+                  timeout=20
+              )
+              print("✅ Gemini Status:", r2.status_code, "| Reply:", r2.text[:180])
+          EOF
