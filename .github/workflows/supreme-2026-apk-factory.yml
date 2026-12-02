@@ -30,20 +30,15 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Boot 2026 Keyless Open-Source Coding Brains (Qwen3-Coder + DeepSeek-Coder-V2)
+      - name: Install Multi-Model AI Coding Agents (Aider + OpenHands)
         run: |
-          curl -fsSL https://ollama.com | sh
-          ollama serve &
-          sleep 5
-          ollama pull qwen3-coder:30b || ollama pull qwen2.5-coder:7b
-          ollama pull deepseek-coder-v2:16b || ollama pull deepseek-coder:6.7b
-          pip install --upgrade pip aider-chat openhands-ai
+          pip install --upgrade pip aider-chat
 
-      - name: Stage 1 & 2 - 2026 Multi-Model Architect & Code Builder
+      - name: Stage 1 & 2 - Multi-Brain Architect & Code Builder (OpenRouter + Gemini + Keyless Fallback)
         env:
-          OLLAMA_API_BASE: http://127.0.0.1:11434
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OLLAMA_API_BASE: http://127.0.0.1:11434
           APP_TITLE: ${{ github.event.issue.title }}
           APP_SPEC: ${{ github.event.issue.body }}
           EXTRA_CMD: ${{ github.event.comment.body }}
@@ -54,48 +49,50 @@ jobs:
           BRANCH_NAME="app-issue-${{ github.event.issue.number }}"
           git checkout -B "$BRANCH_NAME"
 
-          # Detect available 2026 local Ollama models
-          LOCAL_PRIMARY=$(ollama list | awk 'NR>1 {print $1}' | grep -E 'qwen' | head -n 1)
-          LOCAL_BACKUP=$(ollama list | awk 'NR>1 {print $1}' | grep -E 'deepseek' | head -n 1)
-          [ -z "$LOCAL_PRIMARY" ] && LOCAL_PRIMARY="qwen2.5-coder:7b"
-          [ -z "$LOCAL_BACKUP" ] && LOCAL_BACKUP="$LOCAL_PRIMARY"
+          # Boot local Ollama only if cloud keys are missing or fail
+          boot_local_fallback() {
+            if ! pgrep -x "ollama" > /dev/null; then
+              curl -fsSL https://ollama.com | sh
+              ollama serve &
+              sleep 5
+              ollama pull qwen2.5-coder:7b
+            fi
+          }
 
-          # Route across 2026 Flagship Cloud Models + Keyless 2026 Local Brains
-          if [ -n "$GEMINI_API_KEY" ]; then
-            BRAIN_1="gemini/gemini-3.8-flash"
-          elif [ -n "$GROQ_API_KEY" ]; then
-            BRAIN_1="groq/openai/gpt-oss-120b"
+          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build a complete, production-ready native Kotlin Android application (Jetpack Compose BOM 2026.11.01, Material 3 Expressive, Extended Icons, ViewModel/State architecture, offline persistence, rich multi-screen UI in Hindi & English) for: '${APP_TITLE}'. Requirements: '${APP_SPEC} ${EXTRA_CMD}'. Update app/build.gradle.kts, AndroidManifest.xml, MainActivity.kt, screens, models, and strings.xml completely with zero placeholders or TODOs."
+
+          echo ">>> Stage 1: Primary Architect & Coding Brain..."
+          if [ -n "$OPENROUTER_API_KEY" ]; then
+            aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+            aider --model "openrouter/deepseek/deepseek-chat-v3-0324:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+            aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+            aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+            (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
+          elif [ -n "$GEMINI_API_KEY" ]; then
+            aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+            (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
           else
-            BRAIN_1="ollama_chat/${LOCAL_PRIMARY}"
+            boot_local_fallback
+            aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT"
           fi
-          BRAIN_2="ollama_chat/${LOCAL_BACKUP}"
 
-          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build a complete, production-ready native Kotlin Android application (Material 3, clean State/ViewModel architecture, offline persistence, polished Hindi & English UI) for: '${APP_TITLE}'. Requirements: '${APP_SPEC} ${EXTRA_CMD}'. Update app/build.gradle.kts, AndroidManifest.xml, MainActivity.kt, screens, models, and strings.xml completely with zero placeholders."
-
-          echo ">>> Stage 1: Primary 2026 Brain ($BRAIN_1)..."
-          aider --model "$BRAIN_1" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          aider --model "ollama_chat/${LOCAL_PRIMARY}" --yes-always --auto-commits --message "$ARCHITECT_PROMPT"
-
-          echo ">>> Stage 2: Secondary 2026 Reviewer Brain ($BRAIN_2)..."
-          aider --model "$BRAIN_2" --yes-always --auto-commits --message "Audit every Kotlin file, Gradle dependency, AndroidManifest permission, and UI layout to eliminate any missing imports, type mismatches, or runtime crashes before compilation." || true
+          echo ">>> Stage 2: Second-Opinion Audit & Polish Brain (Gemini 3.8 + DeepSeek/OpenRouter)..."
+          AUDIT_PROMPT="Audit every Kotlin file, Gradle dependency, AndroidManifest permission, and Compose UI layout to eliminate any missing imports, syntax issues, or runtime crashes before Gradle compilation."
+          if [ -n "$GEMINI_API_KEY" ]; then
+            aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
+          fi
+          if [ -n "$OPENROUTER_API_KEY" ]; then
+            aider --model "openrouter/deepseek/deepseek-r1:free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || \
+            aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
+          fi
 
       - name: Stage 3 - Self-Healing Gradle Compile Loop (Up to 3 Auto-Repairs)
         env:
-          OLLAMA_API_BASE: http://127.0.0.1:11434
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OLLAMA_API_BASE: http://127.0.0.1:11434
         run: |
           chmod +x gradlew
-          LOCAL_PRIMARY=$(ollama list | awk 'NR>1 {print $1}' | head -n 1)
-
-          if [ -n "$GEMINI_API_KEY" ]; then
-            HEALER="gemini/gemini-3.8-flash"
-          elif [ -n "$GROQ_API_KEY" ]; then
-            HEALER="groq/qwen/qwen3.8-27b"
-          else
-            HEALER="ollama_chat/${LOCAL_PRIMARY}"
-          fi
-
           BUILD_OK=0
           for ATTEMPT in 1 2 3; do
             echo ">>> Gradle Compile Attempt #$ATTEMPT..."
@@ -104,10 +101,12 @@ jobs:
               BUILD_OK=1
               break
             else
-              echo "⚠️ Build failed on Attempt #$ATTEMPT. Auto-healing errors..."
+              echo "⚠️ Build failed on Attempt #$ATTEMPT. Auto-healing errors across brains..."
               ERR_TAIL=$(tail -n 120 build_log.txt)
-              aider --model "$HEALER" --yes-always --auto-commits --message "Fix all exact Android Gradle/Kotlin compiler errors below so ./gradlew assembleDebug succeeds cleanly:\n\n${ERR_TAIL}" || \
-              aider --model "ollama_chat/${LOCAL_PRIMARY}" --yes-always --auto-commits --message "Fix these Android compiler errors:\n\n${ERR_TAIL}"
+              FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors below so ./gradlew assembleDebug succeeds cleanly:\n\n${ERR_TAIL}"
+              aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || \
+              aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$FIX_MSG" || \
+              aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
             fi
           done
 
@@ -134,5 +133,5 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: '🚀 **Supreme 2026 Multi-Model APK Factory** ने 2026 के लेटेस्ट AI मॉडलों और ऑटो-हीलिंग कंपाइलर से आपकी नई ऐप की `.apk` तैयार कर दी है—ऊपर **Actions** टैब से डाउनलोड करें!'
+              body: '🚀 **Supreme 2026 Multi-Model APK Factory** ने OpenRouter (Qwen3-Coder + DeepSeek R1/V3), Gemini 3.8 Flash और Auto-Healing कंपाइलर से आपकी नई ऐप की `.apk` तैयार कर दी है—ऊपर **Actions** टैब से डाउनलोड करें!'
             });
