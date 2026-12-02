@@ -111,8 +111,8 @@ jobs:
 
       - name: Stage 3 - Self-Healing Gradle Compile Loop (Up to 3 Auto-Repairs)
         env:
-        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
-        OLLAMA_API_BASE: http://127.0.0.1:11434
+          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+          OLLAMA_API_BASE: http://127.0.0.1:11434
         run: |    
          gradle wrapper --gradle-version 9.6.0
           chmod +x gradlew 
