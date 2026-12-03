@@ -19,47 +19,40 @@ jobs:
     timeout-minutes: 55
 
     steps:
-
-
-
-
-
-
-
-
-
     - name: Checkout Kotlin App Factory
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
 
-    - name: Setup Java 21 & Android Build Tools
+    - name: Setup Java 21 (Required for AGP 9 & Gradle 9)
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: '21'
+
     - name: Setup Python 3.11
       uses: actions/setup-python@v5
       with:
         python-version: '3.11'
 
-    - name: Install Multi-Model AI Coding Agents (Aider + OpenHands)
+    - name: Install Multi-Model AI Engine (Aider)
       run: |
         pip install --upgrade pip aider-chat
 
-    - name: Stage 1 & 2 - Multi-Brain Architect & Code Builder (OpenRouter + Gemini + Keyless Fallback)
+    - name: Stage 1 & 2 - Multi-Brain Architecture & Audit
       env:
         ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
         OLLAMA_API_BASE: http://127.0.0.1:11434
-        APP_TITLE: ${{ github.event.issue.title }}
-        APP_SPEC: ${{ github.event.issue.body }}
+        ISSUE_TITLE: ${{ github.event.issue.title }}
+        ISSUE_BODY: ${{ github.event.issue.body }}
         EXTRA_CMD: ${{ github.event.comment.body }}
       run: |
-        git config user.name "Supreme 2026 AI Factory"
-        git config user.email "factory@users.noreply.github.com"
+        git config user.name "Supreme-2026-APK-Bot"
+        git config user.email "bot@://github.com"
 
         BRANCH_NAME="app-issue-${{ github.event.issue.number }}"
         git checkout -B "$BRANCH_NAME"
+
         eval "$(python3 - << 'EOF'
         import os, json, random
         sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
@@ -69,8 +62,8 @@ jobs:
         random.shuffle(op)
         print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
         print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
-        if gm: print(f'export GEMINI_API_KEY="{gm[0]}"')
-        if op: print(f'export OPENROUTER_API_KEY="{op[0]}"')
+        if gm:print(f'export GEMINI_API_KEY="{gm[0]}"')
+        if op:print(f'export OPENROUTER_API_KEY="{op[0]}"')
         print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
         EOF
         )"
@@ -80,46 +73,43 @@ jobs:
           [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
         }
 
-        # Boot local Ollama only if cloud keys are missing or fail
         boot_local_fallback() {
           if ! pgrep -x "ollama" > /dev/null; then
-            curl -fsSL https://ollama.com | sh
+            OLLAMA_URL="https://ollama"".com/install.sh"
+            curl -fsSL "$OLLAMA_URL" | sh
             ollama serve &
             sleep 5
             ollama pull qwen2.5-coder:7b
-            fi
+          fi
         }
 
-        ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. /build Completely replace MainActivity.kt with the full interactive Haryana Land & Bigha Unit Converter UI (Kanal, Marla, Gaj, Acre, ₹ Price Calculator, Saved History) and remove the placeholder Jaibir AI Kotlin Engine text.MASTER BLUEPRINT & SURGICAL RULES: (1) Always maintain a root file named APP_BLUEPRINT.md listing every tab, screen file, and implemented feature so nothing is ever forgotten or accidentally deleted across future updates. (2) STRICT MODULAR FILES: Never dump code into MainActivity.kt; ALWAYS create separate dedicated Kotlin files per tab, screen, feature, ViewModel, and model under ui/screens/, ui/components/, viewmodel/, and data/, keeping MainActivity.kt only as a navigation host. (3) SURGICAL UPDATES ONLY: When updating or removing a specific feature, read APP_BLUEPRINT.md first and modify ONLY the targeted file while preserving 100% of existing working features and saved user data. (4) CRASH-PROOF & OFFLINE-FIRST: Validate all inputs gracefully, persist user records locally with DataStore/Gson, include 1-tap WhatsApp report sharing, and use keyboard-safe imePadding + verticalScroll layouts. Build/update a production-ready native Kotlin Android app (Jetpack Compose BOM 2026.11.01, Material 3 Expressive, Extended Icons, Hindi & English UI) for: '${APP_TITLE}'. Latest instruction: '${APP_SPEC} ${EXTRA_CMD}'."
+        ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build or update a complete, production-ready Kotlin + Jetpack Compose Android app in this repository for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. Always ensure compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, use valid Material3 APIs, clean MVVM architecture, and zero placeholder code."
 
         echo ">>> Stage 1: Primary Architect & Coding Brain..."
-        if [ -n "$OPENROUTER_API_KEY" ]; then
+        if [ -n "$GEMINI_API_KEY" ]; then
+          rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+          (rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
+          (rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
+          (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
+        elif [ -n "$OPENROUTER_API_KEY" ]; then
           rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          rotate_keys; aider --model "openrouter/deepseek/deepseek-chat-v3-0324:free" ...aider --model "openrouter/deepseek/deepseek-chat-v3-0324:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          rotate_keys; aider --model "openrouter/openrouter/free"  --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          rotate_keys; aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+          (rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
           (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
-          elif [ -n "$GEMINI_API_KEY" ]; then
-          aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
-          else
+        else
           boot_local_fallback
           aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT"
-          fi
+        fi
 
-          echo ">>> Stage 2: Second-Opinion Audit & Polish Brain (Gemini 3.8 + DeepSeek/OpenRouter)..."
-          AUDIT_PROMPT="Audit every Kotlin file, Gradle dependency, AndroidManifest permission, and Compose UI layout to eliminate any missing imports, syntax issues, or runtime crashes before Gradle compilation."
-          if [ -n "$GEMINI_API_KEY" ]; then
-          rotate_keys; aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
-          fi
-          if [ -n "$OPENROUTER_API_KEY" ]; then
-          aider --model "openrouter/deepseek/deepseek-r1:free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || \
-          aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
-          fi
+        echo ">>> Stage 2: Second-Opinion Audit & Polish Brain..."
+        AUDIT_PROMPT="Audit every Kotlin file, Compose parameters, imports, and Gradle config in this project. Fix any missing arguments, type mismatches, or compile issues. Ensure compileSdk = 37 in app/build.gradle.kts."
+        if [ -n "$GEMINI_API_KEY" ]; then
+          rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
+        fi
+        if [ -n "$OPENROUTER_API_KEY" ]; then
+          rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
+        fi
 
-
-
-    - name: Stage 3 - Self-Healing Gradle Compile Loop (Up to 3 Auto-Repairs)
+    - name: Stage 3 - Autonomous Self-Healing Gradle Compile Loop (Up to 5 Auto-Repairs)
       env:
         ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
         OLLAMA_API_BASE: http://127.0.0.1:11434
@@ -138,38 +128,42 @@ jobs:
         print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
         EOF
         )"
+
         rotate_keys() {
-        [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
-        [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
+          [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
+          [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
         }
 
+        python3 - << 'EOF'
+        import os, re
+        gfile = "app/build.gradle.kts"
+        if os.path.exists(gfile):
+            txt = open(gfile).read()
+            txt = re.sub(r'compileSdk\s*=\s*\d+', 'compileSdk = 37', txt)
+            txt = re.sub(r'targetSdk\s*=\s*\d+', 'targetSdk = 37', txt)
+            open(gfile, "w").write(txt)
+            print("Auto-enforced compileSdk = 37 & targetSdk = 37")
+        EOF
 
-
-
-
-
-
-
-        
         gradle wrapper --gradle-version 9.6.0
-        chmod +x gradlew 
-        [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "MyApp"; include(":app")' > settings.gradle.kts
+        chmod +x gradlew
+        [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "Supreme2026App"' > settings.gradle.kts
 
         BUILD_OK=0
-          for ATTEMPT in 1 2 3; do
+        for ATTEMPT in 1 2 3 4 5; do
           echo ">>> Gradle Compile Attempt #$ATTEMPT..."
           if ./gradlew assembleDebug --stacktrace > build_log.txt 2>&1; then
             echo "✅ Build Succeeded on Attempt #$ATTEMPT!"
             BUILD_OK=1
             break
           else
-            echo "⚠️ Build failed on Attempt #$ATTEMPT. Auto-healing errors across brains..."
-            ERR_TAIL=$(tail -n 120 build_log.txt)
-            FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors below so ./gradlew assembleDebug succeeds cleanly:\n\n${ERR_TAIL}"
-            rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$FIX_MSG"
-            rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || \
+            echo "⚠️ Build failed on Attempt #$ATTEMPT. Running Autonomous AI Doctor..."
+            ERR_TAIL=$(grep -E "e: file://|FAILURE:|What went wrong:|Execution failed|Unresolved reference|No value passed|Type mismatch" -A 4 -B 1 build_log.txt | tail -n 120)
+            [ -z "$ERR_TAIL" ] && ERR_TAIL=$(tail -n 100 build_log.txt)
+            FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors shown below so ./gradlew assembleDebug succeeds cleanly. Do not leave any missing parameters or unresolved references. COMPILER ERRORS: $ERR_TAIL"
+            rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$FIX_MSG" || true
+            rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || true
             rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
-
           fi
         done
 
@@ -195,5 +189,5 @@ jobs:
             owner: context.repo.owner,
             repo: context.repo.repo,
             issue_number: context.issue.number,
-            body: '🚀 **Supreme 2026 Multi-Model APK Factory** ने OpenRouter (Qwen3-Coder + DeepSeek R1/V3), Gemini 3.8 Flash और Auto-Healing कंपाइलर से आपकी नई ऐप की `.apk` तैयार कर दी है—ऊपर **Actions** टैब से डाउनलोड करें!'
+            body: '🚀 **Supreme 2026 Multi-Model APK Factory** ने बिल्ड प्रक्रिया पूरी कर ली है! कृपया Actions टैब के Artifacts से अपना तैयार `.apk` डाउनलोड करें।'
           });
