@@ -383,12 +383,12 @@ jobs:
           chat_id = os.getenv("TG_CHAT", "").strip()
           apks = glob.glob("app/build/outputs/apk/debug/*.apk")
           if token and chat_id and apks:
-          tg_api = "https://api.telegram"".org/bot" + token + "/sendDocument"
-          with open(apks[0], "rb") as f:
-          r = requests.post(tg_api, data={"chat_id": chat_id, "caption": f"✅ Ready Private APK (Issue #{os.getenv('ISSUE_NUM')})"}, files={"document": f})
-          print("Telegram private delivery status:", r.status_code)
+              tg_api = "https://api.telegram"".org/bot" + token + "/sendDocument"
+              with open(apks[0], "rb") as f:
+                  r = requests.post(tg_api, data={"chat_id": chat_id, "caption": f"✅ Ready Private APK (Issue #{os.getenv('ISSUE_NUM')})"}, files={"document": f})
+              print("Telegram private delivery status:", r.status_code)
           else:
-          print("Telegram secrets not set or no APK found; skipping private Telegram push.")
+              print("Telegram secrets not set or no APK found; skipping private Telegram push.")
           EOF
     - name: Auto-Publish APK to GitHub Releases
       if: steps.target.outputs.has_issue == 'true'
