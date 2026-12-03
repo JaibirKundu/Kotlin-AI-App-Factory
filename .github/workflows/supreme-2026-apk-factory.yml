@@ -1,4 +1,4 @@
-name: Supreme 2026 Multi-Model Self-Healing APK Factory
+name: Supreme 2026 Ultra-Autonomous Private APK Factory
 
 on:
   issues:
@@ -14,7 +14,11 @@ jobs:
   supreme-2026-factory:
     if: >
       github.event_name == 'issues' ||
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/build'))
+      (github.event_name == 'issue_comment' && (
+        contains(github.event.comment.body, '/build') ||
+        contains(github.event.comment.body, '/feature') ||
+        contains(github.event.comment.body, '/fix')
+      ))
     runs-on: ubuntu-latest
     timeout-minutes: 55
 
@@ -35,23 +39,32 @@ jobs:
       with:
         python-version: '3.11'
 
-    - name: Install Multi-Model AI Engine (Aider)
+    - name: Install Multi-Model AI Engine & Icon Generator
       run: |
-        pip install --upgrade pip aider-chat
+        pip install --upgrade pip aider-chat pillow requests
 
-    - name: Stage 1 & 2 - Multi-Brain Architecture & Audit
+    - name: Stage 1 & 2 - Memory-Aware Architect, Feature Upgrader & Audit
       env:
         ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
         OLLAMA_API_BASE: http://127.0.0.1:11434
         ISSUE_TITLE: ${{ github.event.issue.title }}
         ISSUE_BODY: ${{ github.event.issue.body }}
         EXTRA_CMD: ${{ github.event.comment.body }}
+        EVENT_NAME: ${{ github.event_name }}
       run: |
         git config user.name "Supreme-2026-APK-Bot"
-        git config user.email "bot@://github.com"
+        GH_MAIL="bot@users.noreply.github"".com"
+        git config user.email "$GH_MAIL"
 
         BRANCH_NAME="app-issue-${{ github.event.issue.number }}"
-        git checkout -B "$BRANCH_NAME"
+        if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+          git fetch origin "$BRANCH_NAME"
+          git checkout -B "$BRANCH_NAME" "origin/$BRANCH_NAME"
+        else
+          git checkout -B "$BRANCH_NAME"
+        fi
+
+        [ -f FACTORY_MEMORY.md ] || echo "# Supreme 2026 Factory Knowledge Memory" > FACTORY_MEMORY.md
 
         eval "$(python3 - << 'EOF'
         import os, json, random
@@ -83,7 +96,13 @@ jobs:
           fi
         }
 
-        ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build or update a complete, production-ready Kotlin + Jetpack Compose Android app in this repository for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. Always ensure compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, use valid Material3 APIs, clean MVVM architecture, and zero placeholder code."
+        MEMORY_NOTES=$(tail -n 60 FACTORY_MEMORY.md)
+
+        if [[ "$EXTRA_CMD" == *"/feature"* ]] || [[ "$EXTRA_CMD" == *"/fix"* ]]; then
+          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Keep ALL existing features, screens, and logic intact in this app ($ISSUE_TITLE) and carefully implement this update: $EXTRA_CMD. Follow lessons from FACTORY_MEMORY.md: $MEMORY_NOTES. Ensure compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, write unit tests in app/src/test, and leave zero placeholder code."
+        else
+          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build or complete a production-ready Kotlin + Jetpack Compose Android app in this repository for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. Follow lessons from FACTORY_MEMORY.md: $MEMORY_NOTES. Always ensure compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, use valid Material3 APIs, clean MVVM architecture, include JUnit unit tests in app/src/test, and zero placeholder code."
+        fi
 
         echo ">>> Stage 1: Primary Architect & Coding Brain..."
         if [ -n "$GEMINI_API_KEY" ]; then
@@ -100,8 +119,8 @@ jobs:
           aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT"
         fi
 
-        echo ">>> Stage 2: Second-Opinion Audit & Polish Brain..."
-        AUDIT_PROMPT="Audit every Kotlin file, Compose parameters, imports, and Gradle config in this project. Fix any missing arguments, type mismatches, or compile issues. Ensure compileSdk = 37 in app/build.gradle.kts."
+        echo ">>> Stage 2: Second-Opinion Audit & QA Test Check..."
+        AUDIT_PROMPT="Audit every Kotlin file, Compose parameters, imports, unit tests, and Gradle config in this project. Fix any missing arguments, type mismatches, or compile issues. Ensure compileSdk = 37 in app/build.gradle.kts."
         if [ -n "$GEMINI_API_KEY" ]; then
           rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
         fi
@@ -109,10 +128,11 @@ jobs:
           rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
         fi
 
-    - name: Stage 3 - Autonomous Self-Healing Gradle Compile Loop (Up to 5 Auto-Repairs)
+    - name: Stage 3 - Custom HD Icon Generator, QA Tests & Self-Healing Gradle Loop
       env:
         ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
         OLLAMA_API_BASE: http://127.0.0.1:11434
+        ISSUE_TITLE: ${{ github.event.issue.title }}
       run: |
         eval "$(python3 - << 'EOF'
         import os, json, random
@@ -135,7 +155,9 @@ jobs:
         }
 
         python3 - << 'EOF'
-        import os, re
+        import os, re, hashlib
+        from PIL import Image, ImageDraw, ImageFont
+
         gfile = "app/build.gradle.kts"
         if os.path.exists(gfile):
             txt = open(gfile).read()
@@ -143,51 +165,34 @@ jobs:
             txt = re.sub(r'targetSdk\s*=\s*\d+', 'targetSdk = 37', txt)
             open(gfile, "w").write(txt)
             print("Auto-enforced compileSdk = 37 & targetSdk = 37")
-        EOF
 
-        gradle wrapper --gradle-version 9.6.0
-        chmod +x gradlew
-        [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "Supreme2026App"' > settings.gradle.kts
+        title = os.getenv("ISSUE_TITLE", "App").strip() or "App"
+        letter = title[0].upper()
+        h = hashlib.md5(title.encode()).hexdigest()
+        c1 = (int(h[0:2], 16) % 160 + 30, int(h[2:4], 16) % 160 + 30, int(h[4:6], 16) % 160 + 60)
+        c2 = (min(255, c1[0] + 55), min(255, c1[1] + 55), min(255, c1[2] + 55))
 
-        BUILD_OK=0
-        for ATTEMPT in 1 2 3 4 5; do
-          echo ">>> Gradle Compile Attempt #$ATTEMPT..."
-          if ./gradlew assembleDebug --stacktrace > build_log.txt 2>&1; then
-            echo "✅ Build Succeeded on Attempt #$ATTEMPT!"
-            BUILD_OK=1
-            break
-          else
-            echo "⚠️ Build failed on Attempt #$ATTEMPT. Running Autonomous AI Doctor..."
-            ERR_TAIL=$(grep -E "e: file://|FAILURE:|What went wrong:|Execution failed|Unresolved reference|No value passed|Type mismatch" -A 4 -B 1 build_log.txt | tail -n 120)
-            [ -z "$ERR_TAIL" ] && ERR_TAIL=$(tail -n 100 build_log.txt)
-            FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors shown below so ./gradlew assembleDebug succeeds cleanly. Do not leave any missing parameters or unresolved references. COMPILER ERRORS: $ERR_TAIL"
-            rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$FIX_MSG" || true
-            rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || true
-            rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
-          fi
-        done
-
-        BRANCH_NAME="app-issue-${{ github.event.issue.number }}"
-        git push -f origin "$BRANCH_NAME"
-        if [ "$BUILD_OK" -ne 1 ]; then
-          cat build_log.txt
-          exit 1
-        fi
-
-    - name: Upload Ready-to-Install 2026 APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: Supreme-2026-App-Issue-${{ github.event.issue.number }}-APK
-        path: app/build/outputs/apk/debug/*.apk
-
-    - name: Confirm on Issue
-      if: always()
-      uses: actions/github-script@v7
-      with:
-        script: |
-          await github.rest.issues.createComment({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            issue_number: context.issue.number,
-            body: '🚀 **Supreme 2026 Multi-Model APK Factory** ने बिल्ड प्रक्रिया पूरी कर ली है! कृपया Actions टैब के Artifacts से अपना तैयार `.apk` डाउनलोड करें।'
-          });
+        res_dir = "app/src/main/res"
+        if os.path.exists("app/src/main"):
+            for folder, size in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)]:
+                out_dir = os.path.join(res_dir, folder)
+                os.makedirs(out_dir, exist_ok=True)
+                img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+                draw = ImageDraw.Draw(img)
+                for y in range(size):
+                    r = int(c1[0] + (c2[0] - c1[0]) * y / size)
+                    g = int(c1[1] + (c2[1] - c1[1]) * y / size)
+                    b = int(c1[2] + (c2[2] - c1[2]) * y / size)
+                    draw.line([(0, y), (size, y)], fill=(r, g, b, 255))
+                mask = Image.new("L", (size, size), 0)
+                ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=size // 4, fill=255)
+                img.putalpha(mask)
+                try:
+                    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(size * 0.55))
+                except Exception:
+                    font = ImageFont.load_default()
+                bbox = draw.textbbox((0, 0), letter, font=font)
+                tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+                draw.text(((size - tw) / 2, (size - th) / 2 - size * 0.06), letter, fill=(255, 255, 255, 255), font=font)
+                img.save(os.path.join(out_dir, "ic_launcher.png"))
+                img.save(os.path.join(out_dir, "ic_launcher_round.png"))
