@@ -190,6 +190,10 @@ jobs:
         else
           ARCHITECT_PROMPT="You are a World-Class 2026 Principal Android Architect. Build a complete, commercial-grade Kotlin + Jetpack Compose Android app for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. $CORE_STANDARDS"
         fi
+                  PKG="app/src/main/java/com/jaibir/aiapp"; mkdir -p "$PKG/ui/screens" "$PKG/ui/components" "$PKG/domain" "$PKG/utils" "$PKG/features"; touch "$PKG/ui/components/OmniTopBar.kt" "$PKG/ui/screens/Tab1PrimaryScreen.kt" "$PKG/ui/screens/Tab2VisualStudioScreen.kt" "$PKG/ui/screens/Tab3PlannerEstimatorScreen.kt" "$PKG/ui/screens/Tab4ScannerMapScreen.kt" "$PKG/ui/screens/Tab5ToolsAnalyticsScreen.kt" "$PKG/features/DynamicFeatureHub.kt"
+        ARCHITECT_PROMPT="$ARCHITECT_PROMPT UNLIMITED 2026 SELF-EXPANDING FACTORY: Adapt all 5 modular screens (Tab1PrimaryScreen to Tab5ToolsAnalyticsScreen), OmniTopBar, and DynamicFeatureHub in com.jaibir.aiapp to '$ISSUE_TITLE' ($ISSUE_BODY). Support unlimited modular features: whenever '/feature' is requested, create new dedicated Kotlin files in com.jaibir.aiapp.features and register them in DynamicFeatureHub without breaking existing tabs. Auto-add any needed 2026 Jetpack/MLKit/Canvas/Sensor/PDF dependencies in app/build.gradle.kts safely. Include interactive 2D/3D Canvas visuals, live sensors/GPS/camera OCR, offline Hinglish Voice AI solver, real-time tables, and A4 PDF WhatsApp sharing. NEVER build basic text-only screens!"
+                
+
 
         echo ">>> Stage 1: Multi-Brain Luxury Architect ($BEST_GEMINI)..."
         if [ -n "$GEMINI_API_KEY" ]; then
