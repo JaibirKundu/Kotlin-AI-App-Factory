@@ -166,8 +166,8 @@ jobs:
             echo "⚠️ Build failed on Attempt #$ATTEMPT. Auto-healing errors across brains..."
             ERR_TAIL=$(tail -n 120 build_log.txt)
             FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors below so ./gradlew assembleDebug succeeds cleanly:\n\n${ERR_TAIL}"
+            rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$FIX_MSG"
             rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || \
-            rotate_keys; aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$FIX_MSG" || \
             rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
 
           fi
