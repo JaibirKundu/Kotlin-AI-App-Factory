@@ -5,13 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -19,13 +17,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -36,10 +36,10 @@ import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 // --- DATASTORE HELPERS FOR OFFLINE HISTORY ---
-val android.content.Context.dataStore: androidx.datastore.preferences.core.Preferences<androidx.datastore.preferences.preferencesDataStore> by androidx.datastore.preferences.preferencesDataStore(name = "land_calc_prefs")
+val Context.dataStore: androidx.datastore.preferences.core.Preferences<androidx.datastore.preferences.preferencesDataStore> by preferencesDataStore(name = "land_calc_prefs")
 
 object HistoryManager {
-    private val HISTORY_KEY = androidx.datastore.preferences.core.stringPreferencesKey("calculation_history")
+    private val HISTORY_KEY = stringPreferencesKey("calculation_history")
 
     fun getHistoryFlow(context: Context): Flow<List<String>> {
         return context.dataStore.data.map { preferences ->
@@ -141,7 +141,7 @@ fun LandConverterApp() {
             TopAppBar(
                 title = {
                     Column {
-                        Text("Haryana Land & Bigha Converter", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 18.sp)
+                        Text("Haryana Land & Bigha Converter", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                         Text("Patwari Scale: 1 Karam = 5.5 ft", fontSize = 11.sp, color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f))
                     }
                 },
@@ -213,157 +213,4 @@ fun LandConverterApp() {
                             Text("Select Input Unit:", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Spacer(modifier = Modifier.height(6.dp))
 
-                            LazyColumn(modifier = Modifier.height(140.dp)) {
-                                items(LandUnit.values()) { unit ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clickable { selectedUnit = unit }
-                                            .background(if (selectedUnit == unit) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else Color.Transparent)
-                                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
-                                            selected = selectedUnit == unit,
-                                            onClick = { selectedUnit = unit }
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(unit.displayName, fontSize = 14.sp)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text("Converted Results (Patwari Standards)", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(LandUnit.values()) { targetUnit ->
-                            val convertedVal = selectedUnit.convert(inputValue, targetUnit)
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color.White)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(targetUnit.displayName, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                    Text(
-                                        text = "${convertedVal.setScale(4, RoundingMode.HALF_UP)}",
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                1 -> {
-                    // PRICE VALUATION SCREEN
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Live Land Price Calculator", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            OutlinedTextField(
-                                value = inputAmount,
-                                onValueChange = { inputAmount = it },
-                                label = { Text("Land Quantity (${selectedUnit.displayName})") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            OutlinedTextField(
-                                value = ratePerUnit,
-                                onValueChange = { ratePerUnit = it },
-                                label = { Text("Rate per ${rateUnit.displayName} (₹)") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = {
-                                    scope.launch {
-                                        val entry = "$inputAmount ${selectedUnit.displayName} @ $ratePerUnit/${rateUnit.displayName} = ${formatIndianCurrency(calculatedTotalPrice)}"
-                                        HistoryManager.addHistory(context, entry)
-                                    }
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                            ) {
-                                Icon(Icons.Default.Save, contentDescription = "Save")
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Save Calculation to Offline Vault")
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("Total Estimated Valuation", fontSize = 14.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = formatIndianCurrency(calculatedTotalPrice),
-                                fontSize = 26.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-                2 -> {
-                    // HISTORY SCREEN
-                    Text("Saved Recent Calculations", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    if (historyList.isEmpty()) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No saved calculations yet. Use the Valuation tab to save.", color = Color.Gray)
-                        }
-                    } else {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(historyList) { item ->
-                                Card(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color.White)
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(Icons.Default.Bookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                        Spacer(modifier = Modifier.width(12.dp))
-                                        Text(item, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
+                            Box(modifier = Modifier.height(140.dp)) {
