@@ -28,6 +28,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -35,6 +36,25 @@ import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+
+enum class LandUnit(val displayName: String, val sqFtMultiplier: BigDecimal) {
+    ACRE("Acre", BigDecimal("43560")),
+    BIGHA("Bigha", BigDecimal("27225")),
+    BISWA("Biswa", BigDecimal("1361.25")),
+    MARLA("Marla", BigDecimal("272.25")),
+    SQFT("Square Feet", BigDecimal.ONE)
+}
+
+object HistoryManager {
+    fun getHistoryFlow(context: Context): Flow<List<String>> {
+        return flowOf(emptyList())
+    }
+}
+
+fun formatIndianCurrency(amount: BigDecimal): String {
+    val formatter = DecimalFormat("#,##,##0.00", DecimalFormatSymbols(Locale("en", "IN")))
+    return "₹" + formatter.format(amount)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
