@@ -263,7 +263,7 @@ jobs:
         ISSUE_TITLE=$(cat .issue_title.txt)
         export ISSUE_TITLE
 
-              python3 - << 'EOF'
+        python3 - << 'EOF'
         import os, re
         from PIL import Image, ImageDraw
 
@@ -390,16 +390,27 @@ jobs:
         else:
             print("Telegram secrets not set or no APK found; skipping private Telegram push.")
         EOF
-
-    - name: Confirm on Issue
-      if: always() && steps.target.outputs.has_issue == 'true'
-      uses: actions/github-script@v7
+    - name: Auto-Publish APK to GitHub Releases
+      if: steps.target.outputs.has_issue == 'true'
+      uses: softprops/action-gh-release@v2
       with:
-        issue_num: ${{ steps.target.outputs.issue_number }}
-        script: |
-          await github.rest.issues.createComment({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            issue_number: Number(process.env.issue_num),
-            body: '🚀 **Supreme 2026 Self-Evolving APK Factory** ने लाइव मॉडल डिस्कवरी, सुरक्षा ऑडिट, कस्टम HD आइकन और सेल्फ़-हीलिंग के साथ बिल्ड पूरा कर लिया है! कृपया Actions टैब के Artifacts से अपना प्राइवेट `.apk` डाउनलोड करें।'
-          });
+          tag_name: app-issue-${{ steps.target.outputs.issue_number }}-v${{ github.run_number }}
+          name: App Issue #${{ steps.target.outputs.issue_number }} Build #${{ github.run_number }}
+          files: app/build/outputs/apk/debug/*.apk
+          env:
+          GITHUB_TOKEN:${ secrets.GITHUB_TOKEN }- name: Confirm on Issue
+          if: always() && steps.target.outputs.has_issue == 'true'
+          uses: actions/github-script@v7
+          with:
+          issue_num: ${{ steps.target.outputs.issue_number }}
+          script: |
+            const num = Number(process.env.issue_num);
+            if (!isNaN(num) && num > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: num,
+                body: '**Supreme 2026 APK Factory** ने थीम HD प्रोफ़ाइल फ़ोटो और सेल्फ़-हीलिंग के साथ `.apk` तैयार करके सीधे **GitHub Releases** में पब्लिश कर दिया है!'
+              });
+            }
+
