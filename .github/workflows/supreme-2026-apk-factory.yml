@@ -263,9 +263,9 @@ jobs:
         ISSUE_TITLE=$(cat .issue_title.txt)
         export ISSUE_TITLE
 
-        python3 - << 'EOF'
-        import os, re, hashlib
-        from PIL import Image, ImageDraw, ImageFont
+              python3 - << 'EOF'
+        import os, re
+        from PIL import Image, ImageDraw
 
         gfile = "app/build.gradle.kts"
         if os.path.exists(gfile):
@@ -275,14 +275,24 @@ jobs:
             open(gfile, "w").write(txt)
             print("Auto-enforced compileSdk = 37 & targetSdk = 37")
 
-        title = os.getenv("ISSUE_TITLE", "App").strip() or "App"
-        letter = title[0].upper()
-        h = hashlib.md5(title.encode()).hexdigest()
-        c1 = (int(h[0:2], 16) % 160 + 30, int(h[2:4], 16) % 160 + 30, int(h[4:6], 16) % 160 + 60)
-        c2 = (min(255, c1[0] + 55), min(255, c1[1] + 55), min(255, c1[2] + 55))
-
+        title = os.getenv("ISSUE_TITLE", "App").strip().lower()
         res_dir = "app/src/main/res"
+        ns = "http://schemas.android" + ".com/apk/res/android"
         if os.path.exists("app/src/main"):
+            if any(k in title for k in ["land", "bigha", "bhumi", "khet", "patwari", "haryana", "kanal", "marla", "plot", "zameen"]):
+                c1, c2, accent = (11, 102, 35), (27, 158, 62), "#FFD54F"
+                fg_paths = '<path android:fillColor="#81C784" android:pathData="M18,68 Q54,48 90,68 L90,92 L18,92 Z"/><path android:fillColor="#2E7D32" android:pathData="M18,76 Q54,58 90,76 L90,92 L18,92 Z"/><path android:fillColor="#FFD54F" android:pathData="M54,24 A12,12 0 1,0 54,48 A12,12 0 1,0 54,24 Z"/><path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:fillColor="#00000000" android:pathData="M34,64 L54,46 L74,64 M54,46 L54,86"/>'
+            elif any(k in title for k in ["health", "med", "doctor", "hospital", "fitness"]):
+                c1, c2, accent = (183, 28, 28), (229, 57, 53), "#FFFFFF"
+                fg_paths = '<path android:fillColor="#FFFFFF" android:pathData="M46,28 H62 V46 H80 V62 H62 V80 H46 V62 H28 V46 H46 Z"/>'
+            elif any(k in title for k in ["money", "finance", "paisa", "khata", "bank", "emi", "loan"]):
+                c1, c2, accent = (13, 71, 161), (25, 118, 210), "#FFD54F"
+                fg_paths = '<path android:fillColor="#FFD54F" android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"/><path android:strokeColor="#0D47A1" android:strokeWidth="4" android:fillColor="#00000000" android:pathData="M44,40 H64 M44,50 H64 M54,40 L44,68 M50,55 L64,68"/>'
+            else:
+                c1, c2, accent = (49, 27, 146), (94, 53, 177), "#80DEEA"
+                fg_paths = '<path android:fillColor="#FFFFFF" android:pathData="M54,24 L63,45 L85,45 L67,58 L74,80 L54,66 L34,80 L41,58 L23,45 L45,45 Z"/>'
+
+            bg_hex = "#{:02x}{:02x}{:02x}".format(*c1)
             for folder, size in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)]:
                 out_dir = os.path.join(res_dir, folder)
                 os.makedirs(out_dir, exist_ok=True)
@@ -293,26 +303,28 @@ jobs:
                     g = int(c1[1] + (c2[1] - c1[1]) * y / size)
                     b = int(c1[2] + (c2[2] - c1[2]) * y / size)
                     draw.line([(0, y), (size, y)], fill=(r, g, b, 255))
-                mask = Image.new("L", (size, size), 0)
-                ImageDraw.Draw(mask).rounded_rectangle([0, 0, size - 1, size - 1], radius=size // 4, fill=255)
-                img.putalpha(mask)
-                try:
-                    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(size * 0.55))
-                except Exception:
-                    font = ImageFont.load_default()
-                bbox = draw.textbbox((0, 0), letter, font=font)
-                tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-                draw.text(((size - tw) / 2, (size - th) / 2 - size * 0.06), letter, fill=(255, 255, 255, 255), font=font)
+                m = int(size * 0.25)
+                draw.ellipse([m, m, size - m, size - m], outline=accent, width=max(2, size // 24))
                 img.save(os.path.join(out_dir, "ic_launcher.png"))
                 img.save(os.path.join(out_dir, "ic_launcher_round.png"))
-            for anydpi in ["mipmap-anydpi-v26", "mipmap-anydpi"]:
-                p = os.path.join(res_dir, anydpi)
-                if os.path.exists(p):
-                    for f in os.listdir(p):
-                        if f.startswith("ic_launcher"):
-                            os.remove(os.path.join(p, f))
-            print(f"Generated custom HD launcher icons for '{title}'")
+
+            drawable_dir = os.path.join(res_dir, "drawable")
+            os.makedirs(drawable_dir, exist_ok=True)
+            with open(os.path.join(drawable_dir, "ic_launcher_background.xml"), "w") as f:
+                f.write(f'<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="{bg_hex}" android:pathData="M0,0h108v108h-108z"/></vector>')
+            with open(os.path.join(drawable_dir, "ic_launcher_foreground.xml"), "w") as f:
+                f.write(f'<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">{fg_paths}</vector>')
+
+            anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
+            os.makedirs(anydpi_dir, exist_ok=True)
+            adaptive_xml = f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="{ns}">\n    <background android:drawable="@drawable/ic_launcher_background"/>\n    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n</adaptive-icon>'
+            with open(os.path.join(anydpi_dir, "ic_launcher.xml"), "w") as f:
+                f.write(adaptive_xml)
+            with open(os.path.join(anydpi_dir, "ic_launcher_round.xml"), "w") as f:
+                f.write(adaptive_xml)
+            print("Generated Theme-Matched Adaptive HD Launcher Icons!")
         EOF
+
 
         gradle wrapper --gradle-version 9.6.0
         chmod +x gradlew
