@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fn BhumiAiApp() {
+fun BhumiAiApp() {
     var selectedTab by remember { mutableStateOf(0) }
     val tabs = listOf(
         "रकबा कैल्.",
