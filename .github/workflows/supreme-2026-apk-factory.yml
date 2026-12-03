@@ -373,9 +373,9 @@ jobs:
     - name: Private Telegram APK Delivery (Optional if Secrets Configured)
       if: success() && steps.target.outputs.has_issue == 'true'
       env:
-        TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
+      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+      ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
       run: |
         python3 - << 'EOF'
         import os, glob, requests
@@ -394,14 +394,15 @@ jobs:
       if: steps.target.outputs.has_issue == 'true'
       uses: softprops/action-gh-release@v2
       with:
-          tag_name: app-issue-${{ steps.target.outputs.issue_number }}-v${{ github.run_number }}
-          name: App Issue #${{ steps.target.outputs.issue_number }} Build #${{ github.run_number }}
-          files: app/build/outputs/apk/debug/*.apk
-          env:
-          GITHUB_TOKEN:${ secrets.GITHUB_TOKEN }- name: Confirm on Issue
-          if: always() && steps.target.outputs.has_issue == 'true'
-          uses: actions/github-script@v7
-          with:
+tag_name: app-issue-${{ steps.target.outputs.issue_number }}-v${{ github.run_number }}
+name: App Issue #${{ steps.target.outputs.issue_number }} Build #${{ github.run_number }}
+files: app/build/outputs/apk/debug/*.apk
+env:
+ GITHUB_TOKEN:${ secrets.GITHUB_TOKEN }
+-name: Confirm on Issue
+if: always() && steps.target.outputs.has_issue == 'true'
+uses: actions/github-script@v7
+with:
           issue_num: ${{ steps.target.outputs.issue_number }}
           script: |
             const num = Number(process.env.issue_num);
