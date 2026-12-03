@@ -1,10 +1,13 @@
-name: Supreme 2026 Ultra-Autonomous Private APK Factory
+name: Supreme 2026 Self-Evolving Autonomous APK Factory
 
 on:
   issues:
     types: [opened]
   issue_comment:
     types: [created]
+  schedule:
+    - cron: '30 20 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,11 +16,14 @@ permissions:
 jobs:
   supreme-2026-factory:
     if: >
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
       github.event_name == 'issues' ||
       (github.event_name == 'issue_comment' && (
         contains(github.event.comment.body, '/build') ||
         contains(github.event.comment.body, '/feature') ||
-        contains(github.event.comment.body, '/fix')
+        contains(github.event.comment.body, '/fix') ||
+        contains(github.event.comment.body, '/evolve')
       ))
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -39,24 +45,69 @@ jobs:
       with:
         python-version: '3.11'
 
-    - name: Install Multi-Model AI Engine & Icon Generator
+    - name: Install Multi-Model AI Engine & Vision/Icon Tools
       run: |
         pip install --upgrade pip aider-chat pillow requests
 
-    - name: Stage 1 & 2 - Memory-Aware Architect, Feature Upgrader & Audit
+    - name: Resolve Target App Issue (Manual or Nightly Auto-Evolution)
+      id: target
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REPO: ${{ github.repository }}
+        EVENT_NAME: ${{ github.event_name }}
+        RAW_NUM: ${{ github.event.issue.number }}
+        RAW_TITLE: ${{ github.event.issue.title }}
+        RAW_BODY: ${{ github.event.issue.body }}
+        RAW_CMD: ${{ github.event.comment.body }}
+      run: |
+        python3 - << 'EOF'
+        import os, requests
+
+        gh_api = "https://api.github"".com"
+        headers = {"Authorization": f"Bearer {os.getenv('GH_TOKEN')}", "Accept": "application/vnd.github+json"}
+        repo = os.getenv("REPO")
+        ev = os.getenv("EVENT_NAME")
+
+        if ev in ("issues", "issue_comment") and os.getenv("RAW_NUM"):
+            num = os.getenv("RAW_NUM")
+            title = os.getenv("RAW_TITLE", "")
+            body = os.getenv("RAW_BODY", "")
+            cmd = os.getenv("RAW_CMD", "/build")
+        else:
+            r = requests.get(f"{gh_api}/repos/{repo}/issues?state=open&per_page=10", headers=headers).json()
+            issues = [i for i in r if "pull_request" not in i]
+            if not issues:
+                print("No open app issues found for nightly evolution.")
+                with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                    f.write("has_issue=false\n")
+                exit(0)
+            target = issues[0]
+            num = str(target["number"])
+            title = target["title"]
+            body = target.get("body") or ""
+            cmd = "/evolve Nightly Autonomous AI Self-Upgrade: Analyze the current app, invent 1 high-value smart feature, harden security & math precision, polish Material 3 UI, and upgrade versionCode."
+
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("has_issue=true\n")
+            f.write(f"issue_number={num}\n")
+        open(".issue_title.txt", "w").write(title)
+        open(".issue_body.txt", "w").write(body)
+        open(".issue_cmd.txt", "w").write(cmd)
+        print(f"Target App -> Issue #{num}: {title}")
+        EOF
+
+    - name: Stage 1 & 2 - Dynamic Model Discovery, Prompt Refiner & Luxury Architect
+      if: steps.target.outputs.has_issue == 'true'
       env:
         ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
         OLLAMA_API_BASE: http://127.0.0.1:11434
-        ISSUE_TITLE: ${{ github.event.issue.title }}
-        ISSUE_BODY: ${{ github.event.issue.body }}
-        EXTRA_CMD: ${{ github.event.comment.body }}
-        EVENT_NAME: ${{ github.event_name }}
+        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
       run: |
         git config user.name "Supreme-2026-APK-Bot"
         GH_MAIL="bot@users.noreply.github"".com"
         git config user.email "$GH_MAIL"
 
-        BRANCH_NAME="app-issue-${{ github.event.issue.number }}"
+        BRANCH_NAME="app-issue-$ISSUE_NUM"
         if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
           git fetch origin "$BRANCH_NAME"
           git checkout -B "$BRANCH_NAME" "origin/$BRANCH_NAME"
@@ -67,17 +118,46 @@ jobs:
         [ -f FACTORY_MEMORY.md ] || echo "# Supreme 2026 Factory Knowledge Memory" > FACTORY_MEMORY.md
 
         eval "$(python3 - << 'EOF'
-        import os, json, random
+        import os, json, random, requests
+
         sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
         gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
         op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
         random.shuffle(gm)
         random.shuffle(op)
+
+        best_gemini = "gemini/gemini-3.5-flash-lite"
+        if gm:
+            try:
+                g_url = "https://generativelanguage.googleapis"".com/v1beta/models?key=" + gm[0]
+                resp = requests.get(g_url, timeout=8).json()
+                models = [m["name"].replace("models/", "") for m in resp.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+                for pref in ["gemini-3.5-pro", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.5-flash"]:
+                    matches = [m for m in models if pref in m]
+                    if matches:
+                        best_gemini = "gemini/" + sorted(matches)[-1]
+                        break
+            except Exception:
+                pass
+
+        best_or = "openrouter/qwen/qwen3-coder:free"
+        if op:
+            try:
+                or_url = "https://openrouter"".ai/api/v1/models"
+                resp = requests.get(or_url, timeout=8).json()
+                free_coders = [m["id"] for m in resp.get("data", []) if ":free" in m.get("id", "") and ("coder" in m["id"] or "deepseek" in m["id"] or "qwen" in m["id"])]
+                if free_coders:
+                    best_or = "openrouter/" + free_coders[0]
+            except Exception:
+                pass
+
         print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
         print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
+        print(f'export BEST_GEMINI_MODEL="{best_gemini}"')
+        print(f'export BEST_OR_MODEL="{best_or}"')
         if gm:print(f'export GEMINI_API_KEY="{gm[0]}"')
         if op:print(f'export OPENROUTER_API_KEY="{op[0]}"')
-        print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
+        print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys | Live Models: {best_gemini} & {best_or}"')
         EOF
         )"
 
@@ -96,22 +176,28 @@ jobs:
           fi
         }
 
+        ISSUE_TITLE=$(cat .issue_title.txt)
+        ISSUE_BODY=$(cat .issue_body.txt)
+        EXTRA_CMD=$(cat .issue_cmd.txt)
         MEMORY_NOTES=$(tail -n 60 FACTORY_MEMORY.md)
 
-        if [[ "$EXTRA_CMD" == *"/feature"* ]] || [[ "$EXTRA_CMD" == *"/fix"* ]]; then
-          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Keep ALL existing features, screens, and logic intact in this app ($ISSUE_TITLE) and carefully implement this update: $EXTRA_CMD. Follow lessons from FACTORY_MEMORY.md: $MEMORY_NOTES. Ensure compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, write unit tests in app/src/test, and leave zero placeholder code."
+        CORE_STANDARDS="MANDATORY 2026 ENGINEERING STANDARDS: (1) Auto-interpret any spelling mistakes or short prompts into a complete, crash-proof product spec. (2) Use BigDecimal and strict input validation for 100% accurate math/calculations with zero NaN or division-by-zero crashes. (3) Luxury Material 3 Expressive UI with smooth animations, dark/light theme support, responsive layout, and zero placeholder text. (4) Military-grade privacy & security: local encrypted storage where needed, R8/ProGuard rules, zero hardcoded secrets, zero external data leaks. (5) Always set compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, and write JUnit tests in app/src/test. Lessons from FACTORY_MEMORY.md: $MEMORY_NOTES"
+
+        if [[ "$EXTRA_CMD" == *"/feature"* ]] || [[ "$EXTRA_CMD" == *"/fix"* ]] || [[ "$EXTRA_CMD" == *"/evolve"* ]]; then
+          ARCHITECT_PROMPT="You are a World-Class 2026 Principal Android Architect. Keep ALL existing features and screens intact in '$ISSUE_TITLE' and execute this upgrade: $EXTRA_CMD. $CORE_STANDARDS"
         else
-          ARCHITECT_PROMPT="You are a 2026 Principal Android Architect. Build or complete a production-ready Kotlin + Jetpack Compose Android app in this repository for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. Follow lessons from FACTORY_MEMORY.md: $MEMORY_NOTES. Always ensure compileSdk = 37 and targetSdk = 37 in app/build.gradle.kts, use valid Material3 APIs, clean MVVM architecture, include JUnit unit tests in app/src/test, and zero placeholder code."
+          ARCHITECT_PROMPT="You are a World-Class 2026 Principal Android Architect. Build a complete, commercial-grade Kotlin + Jetpack Compose Android app for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. $CORE_STANDARDS"
         fi
 
-        echo ">>> Stage 1: Primary Architect & Coding Brain..."
+        echo ">>> Stage 1: Multi-Brain Luxury Architect ($BEST_GEMINI)..."
         if [ -n "$GEMINI_API_KEY" ]; then
-          rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          (rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
+          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+          (rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
+          (rotate_keys; aider --model "$BEST_OR_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
           (rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
           (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
         elif [ -n "$OPENROUTER_API_KEY" ]; then
-          rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
+          rotate_keys; aider --model "$BEST_OR_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
           (rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
           (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
         else
@@ -119,33 +205,50 @@ jobs:
           aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT"
         fi
 
-        echo ">>> Stage 2: Second-Opinion Audit & QA Test Check..."
-        AUDIT_PROMPT="Audit every Kotlin file, Compose parameters, imports, unit tests, and Gradle config in this project. Fix any missing arguments, type mismatches, or compile issues. Ensure compileSdk = 37 in app/build.gradle.kts."
+        echo ">>> Stage 2: Security, Math Precision & UI Perfection Audit..."
+        AUDIT_PROMPT="Perform a strict security, math accuracy, and Kotlin compiler audit across every file. Fix any missing Compose parameters, null-safety risks, or logic bugs. Ensure compileSdk = 37 in app/build.gradle.kts."
         if [ -n "$GEMINI_API_KEY" ]; then
-          rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
+          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
         fi
         if [ -n "$OPENROUTER_API_KEY" ]; then
           rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
         fi
 
-    - name: Stage 3 - Custom HD Icon Generator, QA Tests & Self-Healing Gradle Loop
+    - name: Stage 3 - HD Icon Generator, QA Tests & Self-Healing Gradle Loop
+      if: steps.target.outputs.has_issue == 'true'
       env:
         ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
         OLLAMA_API_BASE: http://127.0.0.1:11434
-        ISSUE_TITLE: ${{ github.event.issue.title }}
+        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
       run: |
         eval "$(python3 - << 'EOF'
-        import os, json, random
+        import os, json, random, requests
         sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
         gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
         op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
         random.shuffle(gm)
         random.shuffle(op)
+
+        best_gemini = "gemini/gemini-3.5-flash-lite"
+        if gm:
+            try:
+                g_url = "https://generativelanguage.googleapis"".com/v1beta/models?key=" + gm[0]
+                resp = requests.get(g_url, timeout=8).json()
+                models = [m["name"].replace("models/", "") for m in resp.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+                for pref in ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
+                    matches = [m for m in models if pref in m]
+                    if matches:
+                        best_gemini = "gemini/" + sorted(matches)[-1]
+                        break
+            except Exception:
+                pass
+
         print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
         print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
+        print(f'export BEST_GEMINI_MODEL="{best_gemini}"')
         if gm:print(f'export GEMINI_API_KEY="{gm[0]}"')
         if op:print(f'export OPENROUTER_API_KEY="{op[0]}"')
-        print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys"')
+        print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys | Healer: {best_gemini}"')
         EOF
         )"
 
@@ -153,6 +256,9 @@ jobs:
           [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
           [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
         }
+
+        ISSUE_TITLE=$(cat .issue_title.txt)
+        export ISSUE_TITLE
 
         python3 - << 'EOF'
         import os, re, hashlib
@@ -224,17 +330,18 @@ jobs:
             ERR_TAIL=$(grep -E "e: file://|FAILURE:|What went wrong:|Execution failed|Unresolved reference|No value passed|Type mismatch" -A 4 -B 1 build_log.txt | tail -n 120)
             [ -z "$ERR_TAIL" ] && ERR_TAIL=$(tail -n 100 build_log.txt)
             FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors shown below so ./gradlew assembleDebug succeeds cleanly. Do not leave any missing parameters or unresolved references. COMPILER ERRORS: $ERR_TAIL"
+            rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$FIX_MSG" || true
             rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$FIX_MSG" || true
-            rotate_keys; aider --model "openrouter/qwen/qwen3-coder:free" --yes-always --auto-commits --message "$FIX_MSG" || true
             rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
           fi
         done
 
         if [ "$BUILD_OK" -eq 1 ] && [ "$HAD_ERRORS" -eq 1 ]; then
-          rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "Append a 2-line concise lesson learned about the Gradle/Kotlin error just fixed into FACTORY_MEMORY.md so future apps avoid it." || true
+          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "Append a 2-line concise lesson learned about the Gradle/Kotlin error just fixed into FACTORY_MEMORY.md so future apps avoid it." || true
         fi
 
-        BRANCH_NAME="app-issue-${{ github.event.issue.number }}"
+        rm -f .issue_title.txt .issue_body.txt .issue_cmd.txt
+        BRANCH_NAME="app-issue-$ISSUE_NUM"
         git push -f origin "$BRANCH_NAME" || true
         if [ "$BUILD_OK" -ne 1 ]; then
           cat build_log.txt
@@ -242,18 +349,18 @@ jobs:
         fi
 
     - name: Upload Ready-to-Install 2026 Private APK
+      if: steps.target.outputs.has_issue == 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: Supreme-2026-App-Issue-${{ github.event.issue.number }}-APK
+        name: Supreme-2026-App-Issue-${{ steps.target.outputs.issue_number }}-APK
         path: app/build/outputs/apk/debug/*.apk
 
     - name: Private Telegram APK Delivery (Optional if Secrets Configured)
-      if: success()
+      if: success() && steps.target.outputs.has_issue == 'true'
       env:
         TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-        ISSUE_TITLE: ${{ github.event.issue.title }}
-        ISSUE_NUM: ${{ github.event.issue.number }}
+        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
       run: |
         python3 - << 'EOF'
         import os, glob, requests
@@ -263,20 +370,21 @@ jobs:
         if token and chat_id and apks:
             tg_api = "https://api.telegram"".org/bot" + token + "/sendDocument"
             with open(apks[0], "rb") as f:
-                r = requests.post(tg_api, data={"chat_id": chat_id, "caption": f"✅ Ready Private APK: {os.getenv('ISSUE_TITLE')} (Issue #{os.getenv('ISSUE_NUM')})"}, files={"document": f})
+                r = requests.post(tg_api, data={"chat_id": chat_id, "caption": f"✅ Ready Private APK (Issue #{os.getenv('ISSUE_NUM')})"}, files={"document": f})
             print("Telegram private delivery status:", r.status_code)
         else:
             print("Telegram secrets not set or no APK found; skipping private Telegram push.")
         EOF
 
     - name: Confirm on Issue
-      if: always()
+      if: always() && steps.target.outputs.has_issue == 'true'
       uses: actions/github-script@v7
       with:
+        issue_num: ${{ steps.target.outputs.issue_number }}
         script: |
           await github.rest.issues.createComment({
             owner: context.repo.owner,
             repo: context.repo.repo,
-            issue_number: context.issue.number,
-            body: '🚀 **Supreme 2026 Ultra-Autonomous Private APK Factory** ने कस्टम HD आइकन, QA टेस्ट और सेल्फ़-हीलिंग के साथ बिल्ड पूरा कर लिया है! कृपया Actions टैब के Artifacts से अपना प्राइवेट `.apk` डाउनलोड करें।'
+            issue_number: Number(process.env.issue_num),
+            body: '🚀 **Supreme 2026 Self-Evolving APK Factory** ने लाइव मॉडल डिस्कवरी, सुरक्षा ऑडिट, कस्टम HD आइकन और सेल्फ़-हीलिंग के साथ बिल्ड पूरा कर लिया है! कृपया Actions टैब के Artifacts से अपना प्राइवेट `.apk` डाउनलोड करें।'
           });
