@@ -7,12 +7,12 @@ plugins {
 android {
     testOptions { unitTests.isIncludeAndroidResources = true }
     namespace = "com.jaibir.aiapp"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.jaibir.aiapp"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 2
         versionName = "1.1"
 
