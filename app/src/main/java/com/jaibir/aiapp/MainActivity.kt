@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -36,56 +35,6 @@ import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
-
-// --- DATASTORE HELPERS FOR OFFLINE HISTORY ---
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "land_calc_prefs")
-
-object HistoryManager {
-    private val HISTORY_KEY = stringPreferencesKey("calculation_history")
-
-    fun getHistoryFlow(context: Context): Flow<List<String>> {
-        return context.dataStore.data.map { preferences ->
-            val json = preferences[HISTORY_KEY] ?: ""
-            if (json.isBlank()) emptyList() else json.split("|||")
-        }
-    }
-
-    suspend fun addHistory(context: Context, entry: String) {
-        context.dataStore.edit { preferences ->
-            val currentJson = preferences[HISTORY_KEY] ?: ""
-            val list = if (currentJson.isBlank()) mutableListOf() else currentJson.split("|||").toMutableList()
-            list.add(0, entry)
-            if (list.size > 20) list.removeAt(list.size - 1)
-            preferences[HISTORY_KEY] = list.joinToString("|||")
-        }
-    }
-}
-
-// --- LAND UNIT CONVERSION ENGINE (Patwari Standards) ---
-enum class LandUnit(val displayName: String, val sqFtMultiplier: BigDecimal) {
-    SQ_FEET("Square Feet (sq.ft)", BigDecimal.ONE),
-    SQ_YARD("Square Yards (Gaj)", BigDecimal("9")),
-    MARLA("Marla (Haryana Standard)", BigDecimal("272.25")),
-    KANAL("Kanal (20 Marla)", BigDecimal("5445")),
-    ACRE("Acre / Killa (8 Kanal)", BigDecimal("43560")),
-    HECTARE("Hectare", BigDecimal("107639.1")),
-    KARAM_SQ("Square Karam (5.5ft x 5.5ft)", BigDecimal("30.25")),
-    PUCCA_BIGHA("Pucca Bigha", BigDecimal("27225")),
-    KACHHA_BIGHA("Kachha Bigha", BigDecimal("9075")),
-    BISWA("Biswa", BigDecimal("1361.25"));
-
-    fun convert(value: BigDecimal, target: LandUnit): BigDecimal {
-        if (value.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO
-        val totalSqFt = value.multiply(this.sqFtMultiplier)
-        return totalSqFt.divide(target.sqFtMultiplier, 6, RoundingMode.HALF_UP)
-    }
-}
-
-fun formatIndianCurrency(amount: BigDecimal): String {
-    val symbols = DecimalFormatSymbols(Locale("en", "IN"))
-    val formatter = DecimalFormat("#,##,##0.00", symbols)
-    return "₹ " + formatter.format(amount)
-}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -198,5 +147,36 @@ fun LandConverterApp() {
             when (selectedTab) {
                 0 -> {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Text(
+                                text = "Enter land amount:",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            OutlinedTextField(
+                                value = inputAmount,
+                                onValueChange = { inputAmount = it },
+                                label = { Text("Amount") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                            )
+                        }
+                    }
+                }
+                1 -> {
+                    // Valuation tab content
+                }
+                2 -> {
+                    // History tab content
+                }
+            }
+        }
+    }
+}

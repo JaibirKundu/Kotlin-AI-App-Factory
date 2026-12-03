@@ -56,7 +56,7 @@ def get_live_ranked_models():
     stats = load_dna().get("model_stats", {})
     try:
         req = urllib.request.Request(
-            "https://github.ai",
+            "https://api.github.com",
             headers={"Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json"}
         )
         with urllib.request.urlopen(req, timeout=25) as r:
@@ -69,7 +69,7 @@ def get_live_ranked_models():
             low = mid.lower()
             if any(x in low for x in ["embed", "whisper", "tts", "dall-e", "nano", "3b", "8b"]):
                 continue
-            base = 15 if any(k in low for k in ["coder", "r1", "o1", "o3", "4o", "sonnet", "70b", "large", "pro"]) else 7
+            base = 15 if any(k in low for k in ["coder", "r1", "o1", "o3", "o4", "sonnet", "70b", "large", "pro"]) else 7
             st = stats.get(mid, {"wins": 0, "fails": 0, "avg_sec": 12.0})
             score = base + (st["wins"] * 4) - (st["fails"] * 5) - (st["avg_sec"] * 0.1)
             ranked.append((score, mid))
@@ -103,7 +103,7 @@ def run_agent(agent_key, prompt, slot=0, check_kt=True):
                     "temperature": 0.1
                 }
                 req = urllib.request.Request(
-                    "https://github.ai",
+                    "https://api.github.com",
                     data=json.dumps(payload).encode(),
                     headers={"Authorization": f"Bearer {GH_TOKEN}", "Content-Type": "application/json", "Accept": "application/vnd.github+json"}
                 )
@@ -123,7 +123,7 @@ def run_agent(agent_key, prompt, slot=0, check_kt=True):
                 print(f"🚫 [{mid}] Banned: {e}")
 
     if GEMINI_KEY:
-        url = f"https://googleapis.com{GEMINI_KEY}"
+        url = f"https://generativelanguage.googleapis.com/v1/models:generateText?key={GEMINI_KEY}"
         payload = {"contents": [{"parts": [{"text": f"{sys_msg}\n\n{prompt}"}]}]}
         req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=110) as r:
