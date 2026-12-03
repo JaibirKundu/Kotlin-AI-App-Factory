@@ -37,26 +37,28 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
-enum class LandUnit(val displayName: String, val sqFtMultiplier: BigDecimal) {
-    ACRE("Acre", BigDecimal("43560")),
-    BIGHA("Bigha", BigDecimal("27225")),
-    BISWA("Biswa", BigDecimal("1361.25")),
-    MARLA("Marla", BigDecimal("272.25")),
-    SQFT("Square Feet", BigDecimal.ONE)
-}
-
-object HistoryManager {
-    fun getHistoryFlow(context: Context): Flow<List<String>> {
-        return flowOf(emptyList())
-    }
-}
-
-fun formatIndianCurrency(amount: BigDecimal): String {
-    val formatter = DecimalFormat("#,##,##0.00", DecimalFormatSymbols(Locale("en", "IN")))
-    return "₹" + formatter.format(amount)
-}
-
 class MainActivity : ComponentActivity() {
+    companion object {
+        enum class LandUnit(val displayName: String, val sqFtMultiplier: BigDecimal) {
+            ACRE("Acre", BigDecimal("43560")),
+            BIGHA("Bigha", BigDecimal("27225")),
+            BISWA("Biswa", BigDecimal("1361.25")),
+            MARLA("Marla", BigDecimal("272.25")),
+            SQFT("Square Feet", BigDecimal.ONE)
+        }
+
+        object HistoryManager {
+            fun getHistoryFlow(context: Context): Flow<List<String>> {
+                return flowOf(emptyList())
+            }
+        }
+
+        fun formatIndianCurrency(amount: BigDecimal): String {
+            val formatter = DecimalFormat("#,##,##0.00", DecimalFormatSymbols(Locale("en", "IN")))
+            return "₹" + formatter.format(amount)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -88,12 +90,12 @@ fun LandConverterApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
 
     var inputAmount by remember { mutableStateOf<String>("1") }
-    var selectedUnit by remember { mutableStateOf<LandUnit>(LandUnit.ACRE) }
+    var selectedUnit: MainActivity.LandUnit by remember { mutableStateOf(MainActivity.LandUnit.ACRE) }
     var ratePerUnit by remember { mutableStateOf<String>("500000") }
-    var rateUnit by remember { mutableStateOf<LandUnit>(LandUnit.ACRE) }
+    var rateUnit: MainActivity.LandUnit by remember { mutableStateOf(MainActivity.LandUnit.ACRE) }
 
-    val historyFlow = remember { HistoryManager.getHistoryFlow(context) }
-    val historyList by historyFlow.collectAsState(initial = emptyList<String>())
+    val historyFlow: Flow<List<String>> = remember { MainActivity.HistoryManager.getHistoryFlow(context) }
+    val historyList: List<String> by historyFlow.collectAsState(initial = emptyList())
 
     val inputValue = inputAmount.toBigDecimalOrNull() ?: BigDecimal.ZERO
     val rateValue = ratePerUnit.toBigDecimalOrNull() ?: BigDecimal.ZERO
@@ -122,7 +124,7 @@ fun LandConverterApp() {
                 ),
                 actions = {
                     IconButton(onClick = {
-                        val summary = "Land Conversion: $inputAmount ${selectedUnit.displayName}\nTotal Area: ${totalSqFt.setScale(2, RoundingMode.HALF_UP)} sq.ft\nEstimated Price: ${formatIndianCurrency(calculatedTotalPrice)}"
+                        val summary = "Land Conversion: $inputAmount ${selectedUnit.displayName}\nTotal Area: ${totalSqFt.setScale(2, RoundingMode.HALF_UP)} sq.ft\nEstimated Price: ${MainActivity.formatIndianCurrency(calculatedTotalPrice)}"
                         val sendIntent = Intent().apply {
                             action = Intent.ACTION_SEND
                             putExtra(Intent.EXTRA_TEXT, summary)
