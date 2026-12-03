@@ -87,13 +87,13 @@ fun LandConverterApp() {
     val scope = rememberCoroutineScope()
     var selectedTab by remember { mutableIntStateOf(0) }
 
-    var inputAmount by remember { mutableStateOf("1") }
-    var selectedUnit by remember { mutableStateOf(LandUnit.ACRE) }
-    var ratePerUnit by remember { mutableStateOf("500000") }
-    var rateUnit by remember { mutableStateOf(LandUnit.ACRE) }
+    var inputAmount by remember { mutableStateOf<String>("1") }
+    var selectedUnit by remember { mutableStateOf<LandUnit>(LandUnit.ACRE) }
+    var ratePerUnit by remember { mutableStateOf<String>("500000") }
+    var rateUnit by remember { mutableStateOf<LandUnit>(LandUnit.ACRE) }
 
     val historyFlow = remember { HistoryManager.getHistoryFlow(context) }
-    val historyList by historyFlow.collectAsState(initial = emptyList())
+    val historyList by historyFlow.collectAsState(initial = emptyList<String>())
 
     val inputValue = inputAmount.toBigDecimalOrNull() ?: BigDecimal.ZERO
     val rateValue = ratePerUnit.toBigDecimalOrNull() ?: BigDecimal.ZERO
