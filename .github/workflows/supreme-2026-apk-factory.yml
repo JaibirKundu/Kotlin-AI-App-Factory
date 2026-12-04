@@ -111,6 +111,19 @@ jobs:
 
 
           PROMPT="You are an Autonomous Top-1 Android Product Architect. Inspect the existing Kotlin/Compose code in app/src/main/java/com/jaibir/aiapp/. User request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY'. IF command is '/evolve' or user asks to make the app more powerful: YOU MUST autonomously analyze what features are missing and upgrade the app to a market-grade flagship super-app by adding real working features (such as live Open-Meteo GPS weather & spray advisor, offline DataStore history saving, WhatsApp/PDF report sharing, interactive 2D/3D Canvas charts, and Hindi/English voice TTS). NEVER delete existing working features—only upgrade, expand, and polish them. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, and zero placeholders."
+          BEST_MODEL=$(python3 - << 'M_PY'
+          import os, requests
+          k = os.getenv("GEMINI_API_KEY", "")
+          try:
+              p = "/".join(["v1beta", "models"])
+              u = "https://generativelanguage.googleapis." + "com/" + p + "?key=" + k
+              ms = [m["name"].replace("models/", "") for m in requests.get(u, timeout=10).json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m["name"]]
+              pro = [m for m in ms if "pro" in m and "exp" not in m]
+              print(pro[-1] if pro else (ms[-1] if ms else "gemini-3.5-flash-lite"))
+          except Exception:
+              print("gemini-3.5-flash-lite")
+          M_PY
+          )
 
           if [ -n "$GEMINI_API_KEY" ]; then
             aider --model "gemini/gemini-3.5-pro" --map-tokens 4096 --reasoning-effort high --yes-always --auto-commits --message "$PROMPT" || \
