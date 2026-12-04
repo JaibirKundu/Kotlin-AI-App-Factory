@@ -515,3 +515,47 @@ jobs:
             open(m, "w").write(mtxt)
         print("Kalki-Avtar QA Robot, Manifest Permissions & Security Shield Locked!")
         EOF
+        COSMIC_SPEC=$(cat << 'COS_EOF'
+        COSMIC-APEX PLAY-STORE #1 MONOPOLY & MULTI-ENGINE INTENT DECODER:
+        Map any known, rare, or newly coined keyword in any language to
+        global Play Store #1 category leaders and engineer an award-winning
+        flagship app (<10ms offline core, superior 3D/AR/AI UX, zero bloat,
+        zero paywall traps, enterprise BigDecimal precision).
+        COS_EOF
+        )
+
+        ARCHITECT_PROMPT="$BASE_ROLE $CORE_STANDARDS $HYPERION_SPEC $UI_PURITY_SPEC $QA_DOCTOR_SPEC $COSMIC_SPEC MEMORY_NOTES: $MEMORY_NOTES"
+
+        python3 - << 'EOF'
+        import os, json, glob
+        fs = glob.glob("app/src/main/java/com/jaibir/aiapp/**/*.kt", recursive=True)
+        ok = [f for f in fs if len(open(f, errors="ignore").read()) > 700 and "TODO" not in open(f).read()]
+        open("BUILD_CHECKPOINT.json", "w").write(json.dumps({"locked": len(ok), "total": len(fs), "files": ok}))
+        print(f"Vault OK: {len(ok)}/{len(fs)}")
+        EOF
+
+        echo ">>> Stage 1: 10-Brain Omni-Council Coding (ChatGPT + Gemini + DeepSeek + Groq)..."
+        DONE_AI=0
+        if [ -n "$GH_TOKEN" ]; then
+          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_MODELS_BASE" \
+            aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+          [ "$DONE_AI" -eq 0 ] && OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_MODELS_BASE" \
+            aider --model "openai/deepseek/DeepSeek-R1" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+          [ "$DONE_AI" -eq 0 ] && OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_MODELS_BASE" \
+            aider --model "openai/meta/Llama-3.3-70B-Instruct" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+        fi
+        if [ "$DONE_AI" -eq 0 ] && [ -n "$GEMINI_API_KEY" ]; then
+          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+          [ "$DONE_AI" -eq 0 ] && rotate_keys && aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+        fi
+        if [ "$DONE_AI" -eq 0 ] && [ -n "$GROQ_API_KEY" ]; then
+          rotate_keys; aider --model "groq/llama-3.3-70b-versatile" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+        fi
+        if [ "$DONE_AI" -eq 0 ] && [ -n "$OPENROUTER_API_KEY" ]; then
+          rotate_keys; aider --model "$BEST_OR_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+          [ "$DONE_AI" -eq 0 ] && rotate_keys && aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" && DONE_AI=1 || true
+        fi
+        if [ "$DONE_AI" -eq 0 ]; then
+          boot_local_fallback
+          aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || true
+        fi
