@@ -50,7 +50,7 @@ jobs:
 
       - name: Install AI Coding Tools
         run: |
-          pip install --quiet aider-chat pillow requests pyyaml    
+          pip install --quiet aider-chat pillow requests pyyaml duckduckgo-search
       - name: Switch to App Branch
         env:
           ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
