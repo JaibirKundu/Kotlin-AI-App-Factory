@@ -100,7 +100,8 @@ jobs:
           except Exception:
               pass
           key = os.getenv("GEMINI_API_KEY", "")
-          prompt = f"Using live web research:\n{web}\n\nCreate a 5-point flagship Android architecture blueprint for: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}."
+          prompt = f"Using live web research:\n{web}\n\nAct as a Predictive Foresight Futurist. Create a 5-point flagship Android blueprint for: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}, PLUS proactively predict and include 3 next-gen future features the user will need tomorrow (smart alerts, predictive analytics, offline AI insights)."
+
           if key:
               path = "/".join(["v1beta", "models", "gemini-3.5-flash-lite:generateContent"])
               url = "https://generativelanguage.googleapis." + "com/" + path + "?key=" + key
