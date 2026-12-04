@@ -81,7 +81,7 @@ jobs:
 
           if [ -n "$GEMINI_API_KEY" ]; then
             aider --model "gemini/gemini-3.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
-            aider --model "gemini/gemini-3.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
+            aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$PROMPT" || \
           else
             OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
 
