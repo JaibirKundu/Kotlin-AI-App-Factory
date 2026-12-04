@@ -114,6 +114,16 @@ jobs:
 
             aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$PROMPT" || true
           fi
+      - name: Flagship UI & Animation Polisher
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          POLISH="Review all Kotlin files in app/src/main/java/com/jaibir/aiapp/. Upgrade UI to Play Store flagship quality: add smooth spring animations, glowing live indicator badges, gold gradient borders, haptic feedback, and ensure zero TODOs or dummy text."
+          if [ -n "$GEMINI_API_KEY" ]; then
+            aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$POLISH" || true
+          fi
+
       - name: Compile APK with Auto-Healer
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
