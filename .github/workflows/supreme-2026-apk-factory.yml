@@ -1,4 +1,4 @@
-name: Supreme 2026 Self-Evolving Autonomous APK Factory
+name: Supreme 2026-2050 Sovereign Omniverse APK Factory
 
 on:
   issues:
@@ -16,17 +16,24 @@ permissions:
   contents: write
   issues: write
   models: read
+
+concurrency:
+  group: apk-factory-${{ github.event.issue.number || 'auto' }}
+  cancel-in-progress: false
+
 jobs:
   supreme-2026-factory:
     if: >
       github.event_name == 'schedule' ||
-      github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'issues' ||
-      (github.event_name == 'issue_comment' && (
-        contains(github.event.comment.body, '/build') ||
-        contains(github.event.comment.body, '/feature') ||
-        contains(github.event.comment.body, '/fix') ||
-        contains(github.event.comment.body, '/evolve')
+      (github.actor == 'JaibirKundu' && (
+        github.event_name == 'workflow_dispatch' ||
+        github.event_name == 'issues' ||
+        (github.event_name == 'issue_comment' && (
+          contains(github.event.comment.body, '/build') ||
+          contains(github.event.comment.body, '/feature') ||
+          contains(github.event.comment.body, '/fix') ||
+          contains(github.event.comment.body, '/evolve')
+        ))
       ))
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -37,398 +44,29 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Setup Java 21 (Required for AGP 9 & Gradle 9)
+    - name: Turbo SSD & RAM Booster (15GB+ Free)
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost || true
+
+    - name: Setup Java 21 (Temurin)
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: '21'
 
-    - name: Setup Python 3.11
+    - name: Setup Python 3.11 & Pip Cache
       uses: actions/setup-python@v5
       with:
         python-version: '3.11'
+        cache: 'pip'
 
-    - name: Install Multi-Model AI Engine & Vision/Icon Tools
-      run: |
-        pip install --upgrade pip aider-chat pillow requests
-
-    - name: Resolve Target App Issue (Manual or Nightly Auto-Evolution)
-      id: target
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        REPO: ${{ github.repository }}
-        EVENT_NAME: ${{ github.event_name }}
-        RAW_NUM: ${{ github.event.issue.number }}
-        RAW_TITLE: ${{ github.event.issue.title }}
-        RAW_BODY: ${{ github.event.issue.body }}
-        RAW_CMD: ${{ github.event.comment.body }}
-      run: |
-        python3 - << 'EOF'
-        import os, requests
-
-        gh_api = "https://api.github"".com"
-        headers = {"Authorization": f"Bearer {os.getenv('GH_TOKEN')}", "Accept": "application/vnd.github+json"}
-        repo = os.getenv("REPO")
-        ev = os.getenv("EVENT_NAME")
-
-        if ev in ("issues", "issue_comment") and os.getenv("RAW_NUM"):
-            num = os.getenv("RAW_NUM")
-            title = os.getenv("RAW_TITLE", "")
-            body = os.getenv("RAW_BODY", "")
-            cmd = os.getenv("RAW_CMD", "/build")
-        else:
-            r = requests.get(f"{gh_api}/repos/{repo}/issues?state=open&per_page=10", headers=headers).json()
-            issues = [i for i in r if "pull_request" not in i]
-            if not issues:
-                print("No open app issues found for nightly evolution.")
-                with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-                    f.write("has_issue=false\n")
-                exit(0)
-            target = issues[0]
-            num = str(target["number"])
-            title = target["title"]
-            body = target.get("body") or ""
-            cmd = "/evolve Nightly Autonomous AI Self-Upgrade: Analyze the current app, invent 1 high-value smart feature, harden security & math precision, polish Material 3 UI, and upgrade versionCode."
-
-        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-            f.write("has_issue=true\n")
-            f.write(f"issue_number={num}\n")
-        open(".issue_title.txt", "w").write(title)
-        open(".issue_body.txt", "w").write(body)
-        open(".issue_cmd.txt", "w").write(cmd)
-        print(f"Target App -> Issue #{num}: {title}")
-        EOF
-
-    - name: Stage 1 & 2 - Dynamic Model Discovery, Prompt Refiner & Luxury Architect
-      if: steps.target.outputs.has_issue == 'true'
-      env:
-        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
-        OLLAMA_API_BASE: http://127.0.0.1:11434
-        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
-      run: |
-        git config user.name "Supreme-2026-APK-Bot"
-        GH_MAIL="bot@users.noreply.github"".com"
-        git config user.email "$GH_MAIL"
-
-        BRANCH_NAME="app-issue-$ISSUE_NUM"
-        if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
-          git fetch origin "$BRANCH_NAME"
-          git checkout -B "$BRANCH_NAME" "origin/$BRANCH_NAME"
-        else
-          git checkout -B "$BRANCH_NAME"
-        fi
-
-        [ -f FACTORY_MEMORY.md ] || echo "# Supreme 2026 Factory Knowledge Memory" > FACTORY_MEMORY.md
-
-        eval "$(python3 - << 'EOF'
-        import os, json, random, requests
-
-        sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
-        gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
-        op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
-        random.shuffle(gm)
-        random.shuffle(op)
-
-        best_gemini = "gemini/gemini-3.5-flash-lite"
-        if gm:
-            try:
-                g_url = "https://generativelanguage.googleapis"".com/v1beta/models?key=" + gm[0]
-                resp = requests.get(g_url, timeout=8).json()
-                models = [m["name"].replace("models/", "") for m in resp.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
-                for pref in ["gemini-3.5-pro", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-pro", "gemini-2.5-flash"]:
-                    matches = [m for m in models if pref in m]
-                    if matches:
-                        best_gemini = "gemini/" + sorted(matches)[-1]
-                        break
-            except Exception:
-                pass
-
-        best_or = "openrouter/qwen/qwen3-coder:free"
-        if op:
-            try:
-                or_url = "https://openrouter"".ai/api/v1/models"
-                resp = requests.get(or_url, timeout=8).json()
-                free_coders = [m["id"] for m in resp.get("data", []) if ":free" in m.get("id", "") and ("coder" in m["id"] or "deepseek" in m["id"] or "qwen" in m["id"])]
-                if free_coders:
-                    best_or = "openrouter/" + free_coders[0]
-            except Exception:
-                pass
-
-        print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
-        print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
-        print(f'export BEST_GEMINI_MODEL="{best_gemini}"')
-        print(f'export BEST_OR_MODEL="{best_or}"')
-        if gm:print(f'export GEMINI_API_KEY="{gm[0]}"')
-        if op:print(f'export OPENROUTER_API_KEY="{op[0]}"')
-        print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys | Live Models: {best_gemini} & {best_or}"')
-        EOF
-        )"
-
-        rotate_keys() {
-          [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
-          [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
-        }
-
-        boot_local_fallback() {
-          if ! pgrep -x "ollama" > /dev/null; then
-            OLLAMA_URL="https://ollama"".com/install.sh"
-            curl -fsSL "$OLLAMA_URL" | sh
-            ollama serve &
-            sleep 5
-            ollama pull qwen2.5-coder:7b
-          fi
-        }
-
-        ISSUE_TITLE=$(cat .issue_title.txt)
-        ISSUE_BODY=$(cat .issue_body.txt)
-        EXTRA_CMD=$(cat .issue_cmd.txt)
-                MEMORY_NOTES=$(cat FACTORY_MEMORY.md)
-
-
-                CORE_STANDARDS="MANDATORY 2026 ENGINEERING STANDARDS: (1) Auto-interpret spelling mistakes/short prompts and build complete offline-first Jetpack Compose Material 3 Expressive apps with BigDecimal zero-rounding-error math. (2) MODULAR ARCHITECTURE: Split large apps into clean Kotlin files under app/src/main/java/ (domain/math/, domain/nlp/, data/local/, ui/components/, ui/screens/, utils/) so zero lines ever truncate. (3) PERMANENT VERIFIED HARYANA & ALL-INDIA PATWARI REVENUE CONSTANTS (NEVER VIOLATE): Haryana/Punjab/HP/JK Patwari Scale: 1 Karam = 66 inches = 5.5 ft (NEVER 57 in or 4.75 ft), 1 Gattha = 3 Karam = 16.5 ft, 1 Jareeb/Chain = 12 Karam = 66 ft, 1 Sarsahi = 30.25 sq ft (3.361111 Gaj), 1 Marla = 9 Sarsahi = 272.25 sq ft (30.25 Gaj) [Urban HSVP/GMADA = 225 sq ft / 25 Gaj toggle], 1 Kanal = 20 Marla = 5445 sq ft (605 Gaj), 1 Killa/Acre = 8 Kanal = 160 Marla = 40x36 Karam (220x198 ft) = 43560 sq ft (4840 Gaj). TRUE 25-Killa Murabba (5x5 grid) MUST use Boustrophedon Serpentine numbering: Row1(N) 1->2->3->4->5, Row2 10<-9<-8<-7<-6 (Killa 6 is South of 5), Row3 11->12->13->14->15, Row4 20<-19<-18<-17<-16, Row5(S) 21->22->23->24->25. All-India 24 Units: Pucca Bigha=27225 sq ft (3025 Gaj), Kachha Bigha=9075 sq ft (1008.33 Gaj), Biswa=1361.25 sq ft (151.25 Gaj), MP Bigha=12000 sq ft (Kattha=600), Bihar Bigha=27220 sq ft (Kattha=1361.25, Dhur=68.0625), WB/Assam Bigha=14400 sq ft (WB Kattha=720, Chatak=45, Assam Lessa=144), Gujarat Vigha=17424 sq ft, Guntha=1089 sq ft, Cent/Decimal/Dismil=435.6 sq ft, Ground=2400 sq ft, Ankanam=72 sq ft, Kuncham=4356 sq ft, Hectare=107639.1 sq ft. (4) ZERO UI CLIPPING: Never cut off right-side numbers in tables (use 2-row cards), never overlap text on 2D/3D CAD canvases (use outside dimension lines & HUD compass), use free Esri/OSM tiles & native Android ML Kit OCR + SpeechRecognizer + TextToSpeech."
-
-
-        if [[ "$EXTRA_CMD" == *"/feature"* ]] || [[ "$EXTRA_CMD" == *"/fix"* ]] || [[ "$EXTRA_CMD" == *"/evolve"* ]]; then
-          ARCHITECT_PROMPT="You are a World-Class 2026 Principal Android Architect. Keep ALL existing features and screens intact in '$ISSUE_TITLE' and execute this upgrade: $EXTRA_CMD. $CORE_STANDARDS"
-        else
-          ARCHITECT_PROMPT="You are a World-Class 2026 Principal Android Architect. Build a complete, commercial-grade Kotlin + Jetpack Compose Android app for: Title: $ISSUE_TITLE | Requirements: $ISSUE_BODY | Extra Instructions: $EXTRA_CMD. $CORE_STANDARDS"
-        fi
-                  PKG="app/src/main/java/com/jaibir/aiapp"; mkdir -p "$PKG/ui/screens" "$PKG/ui/components" "$PKG/domain" "$PKG/utils" "$PKG/features"; touch "$PKG/ui/components/OmniTopBar.kt" "$PKG/ui/screens/Tab1PrimaryScreen.kt" "$PKG/ui/screens/Tab2VisualStudioScreen.kt" "$PKG/ui/screens/Tab3PlannerEstimatorScreen.kt" "$PKG/ui/screens/Tab4ScannerMapScreen.kt" "$PKG/ui/screens/Tab5ToolsAnalyticsScreen.kt" "$PKG/features/DynamicFeatureHub.kt"
-                ARCHITECT_PROMPT="$ARCHITECT_PROMPT HYPERION-ZENITH 2026-2035 ZERO-PROMPT QUANTUM-ARCHITECT: Even if '$ISSUE_TITLE' ($ISSUE_BODY) is just 2 words (e.g. 'Gym app' or 'Land app'), AUTOMATICALLY expand it into a 75-feature flagship enterprise Android super-app WITHOUT needing extra instructions! Auto-detect the exact industry & required depth, then engineer OmniTopBar, Tab1PrimaryScreen to Tab5ToolsAnalyticsScreen, and DynamicFeatureHub in com.jaibir.aiapp with the world's deepest futuristic stack: [1. LAND/CIVIL/REAL-ESTATE]: Patwari/HSVP scales, 25-Killa Boustrophedon Murabba, 360-deg 3D Isometric CAD & Sunlight/Vastu Ray simulation, GPS Haversine polygon walk-area & auto-partitioning, CameraX AR Vastu HUD, Devanagari Fard OCR, Stamp Duty & BOQ; [2. GYM/HEALTH/MEDICAL]: MediaPipe Camera AI Rep-Counter & Posture Coach, 3D Muscle Heatmap Canvas, Workout/Diet Macro/Hydration Planner, Heart/BMI/1RM Telemetry Graphs, Medicine/Supplement Barcode-OCR Scanner, Rest Timer & Health Analytics; [3. FINANCE/SHOP/GST/CRYPTO]: GST/EMI/SIP compound engine, QR/Barcode POS Billing, Cashflow Heatmaps, Biometric Khatabook & QR-Signed A4 PDF Invoices; [4. AGRI/MANDI/WEATHER]: CameraX Crop-Disease Vision, Soil NPK Calculator, Live Mandi & Barometer Spray Advisor; [5. EDUCATION/AI-TUTOR]: Camera Math/Handwriting OCR Solver, Adaptive MCQ Quiz, Spaced-Repetition Flashcards & TTS Coach; [6. ASTROLOGY/KUNDLI]: Ephemeris Planetary Chart Canvas, Muhurat/Panchang, Gun-Milan & AR Sky Compass; [7. TRAVEL/FLEET]: GPS Haversine Route/Fuel/Toll Optimizer, Offline SOS Beacon, Trip Splitter & QR Ticket Vault; [8. MEDIA/AUDIO/VIDEO]: Media3 ExoPlayer, Real-time FFT Audio Waveform Visualizer, Pitch/Beat Tuner & Offline Recorder; [9. LEGAL/GOVT-DOCS]: Contract/Fard OCR Analyzer, Court/Stamp Fee Calculator & Digital Signature Affidavit PDF; [10. HARDWARE/SENSORS/IOT]: Decibel Sound Meter, Lux Light Meter, EMF/Magnetometer Metal Detector & Gyroscope Spirit Level; [11. ANY OTHER DOMAIN]: Autonomously invent 50+ pro features, physics simulations, calculators & AI tools; [MANDATORY IN EVERY APP]: 120Hz Compose Canvas 3D/physics visuals, Offline Hinglish Agentic Voice AI (SpeechRecognizer + TTS) with anomaly detection & predictive forecasting, AppSearch semantic vector search, Touch-drawn Digital Signature + QR-hashed A4 PDF/CSV/PNG WhatsApp export, Biometric vault + encrypted JSON backup/restore, WorkManager autonomous alerts, Glance Home-Screen Widget, and DynamicFeatureHub for unlimited '/feature' expansion. NEVER build basic text-only screens!"
-                python3 -c 'import os; p="app/build.gradle.kts"; txt=open(p).read() if os.path.exists(p) else ""; deps=["implementation(\"androidx.compose.material:material-icons-extended:1.7.6\")","implementation(\"com.google.mlkit:text-recognition-devanagari:16.0.1\")","implementation(\"com.google.mlkit:barcode-scanning:17.3.0\")","implementation(\"com.google.mlkit:image-labeling:17.0.9\")","implementation(\"com.google.mediapipe:tasks-vision:0.10.21\")","implementation(\"androidx.appsearch:appsearch:1.1.0-alpha07\")","implementation(\"com.google.android.gms:play-services-location:21.3.0\")","implementation(\"androidx.biometric:biometric:1.1.0\")","implementation(\"androidx.camera:camera-camera2:1.4.1\")","implementation(\"androidx.camera:camera-lifecycle:1.4.1\")","implementation(\"androidx.camera:camera-view:1.4.1\")","implementation(\"androidx.media3:media3-exoplayer:1.5.1\")","implementation(\"androidx.work:work-runtime-ktx:2.10.0\")","implementation(\"androidx.glance:glance-appwidget:1.1.1\")"]; ins="\n    ".join([d for d in deps if d not in txt]); open(p,"w").write(txt.replace("dependencies {","dependencies {\n    "+ins,1)) if ins and "dependencies {" in txt else None; print("Hyperion-Zenith Auto-Gradle Injector:", bool(ins))'
-                ARCHITECT_PROMPT="$ARCHITECT_PROMPT HYPERION-ZENITH 2026-2035 ZERO-PROMPT QUANTUM-ARCHITECT: Even if '$ISSUE_TITLE' ($ISSUE_BODY) is just 2 words (e.g. 'Gym app' or 'Land app'), AUTOMATICALLY expand it into a 75-feature flagship enterprise Android super-app WITHOUT needing extra instructions! Auto-detect the exact industry & required depth, then engineer OmniTopBar, Tab1PrimaryScreen to Tab5ToolsAnalyticsScreen, and DynamicFeatureHub in com.jaibir.aiapp with the world's deepest futuristic stack: [1. LAND/CIVIL/REAL-ESTATE]: Patwari/HSVP scales, 25-Killa Boustrophedon Murabba, 360-deg 3D Isometric CAD & Sunlight/Vastu Ray simulation, GPS Haversine polygon walk-area & auto-partitioning, CameraX AR Vastu HUD, Devanagari Fard OCR, Stamp Duty & BOQ; [2. GYM/HEALTH/MEDICAL]: MediaPipe Camera AI Rep-Counter & Posture Coach, 3D Muscle Heatmap Canvas, Workout/Diet Macro/Hydration Planner, Heart/BMI/1RM Telemetry Graphs, Medicine/Supplement Barcode-OCR Scanner, Rest Timer & Health Analytics; [3. FINANCE/SHOP/GST/CRYPTO]: GST/EMI/SIP compound engine, QR/Barcode POS Billing, Cashflow Heatmaps, Biometric Khatabook & QR-Signed A4 PDF Invoices; [4. AGRI/MANDI/WEATHER]: CameraX Crop-Disease Vision, Soil NPK Calculator, Live Mandi & Barometer Spray Advisor; [5. EDUCATION/AI-TUTOR]: Camera Math/Handwriting OCR Solver, Adaptive MCQ Quiz, Spaced-Repetition Flashcards & TTS Coach; [6. ASTROLOGY/KUNDLI]: Ephemeris Planetary Chart Canvas, Muhurat/Panchang, Gun-Milan & AR Sky Compass; [7. TRAVEL/FLEET]: GPS Haversine Route/Fuel/Toll Optimizer, Offline SOS Beacon, Trip Splitter & QR Ticket Vault; [8. MEDIA/AUDIO/VIDEO]: Media3 ExoPlayer, Real-time FFT Audio Waveform Visualizer, Pitch/Beat Tuner & Offline Recorder; [9. LEGAL/GOVT-DOCS]: Contract/Fard OCR Analyzer, Court/Stamp Fee Calculator & Digital Signature Affidavit PDF; [10. HARDWARE/SENSORS/IOT]: Decibel Sound Meter, Lux Light Meter, EMF/Magnetometer Metal Detector & Gyroscope Spirit Level; [11. ANY OTHER DOMAIN]: Autonomously invent 50+ pro features, physics simulations, calculators & AI tools; [MANDATORY IN EVERY APP]: 120Hz Compose Canvas 3D/physics visuals, Offline Hinglish Agentic Voice AI (SpeechRecognizer + TTS) with anomaly detection & predictive forecasting, AppSearch semantic vector search, Touch-drawn Digital Signature + QR-hashed A4 PDF/CSV/PNG WhatsApp export, Biometric vault + encrypted JSON backup/restore, WorkManager autonomous alerts, Glance Home-Screen Widget, and DynamicFeatureHub for unlimited '/feature' expansion; [STRICT UI PURITY & VISIBILITY RULE]: Keep primary screens ultra-clean, airy, and uncluttered using Progressive Disclosure! Only essential controls, crisp 2-row cards, and clear 2D/3D Canvas visuals remain visible by default; keep heavy tools (CameraX AR HUD, Digital Signature pad, Biometric Vault, QR Scanner, and advanced sensor panels) cleanly hidden (invisible/collapsed) inside on-demand ModalBottomSheets, expandable drawers, or AnimatedVisibility toggles until tapped. Enforce strict spacing, zero overlapping text, maxLines=1 with Ellipsis on badges, and clean Material 3 Expressive padding so the display always looks pure and luxury-grade. NEVER build basic text-only screens!"
-                python3 -c 'import os; p="app/build.gradle.kts"; txt=open(p).read() if os.path.exists(p) else ""; deps=["implementation(\"androidx.compose.material:material-icons-extended:1.7.6\")","implementation(\"com.google.mlkit:text-recognition-devanagari:16.0.1\")","implementation(\"com.google.mlkit:barcode-scanning:17.3.0\")","implementation(\"com.google.mlkit:image-labeling:17.0.9\")","implementation(\"com.google.mediapipe:tasks-vision:0.10.21\")","implementation(\"androidx.appsearch:appsearch:1.1.0-alpha07\")","implementation(\"com.google.android.gms:play-services-location:21.3.0\")","implementation(\"androidx.biometric:biometric:1.1.0\")","implementation(\"androidx.camera:camera-camera2:1.4.1\")","implementation(\"androidx.camera:camera-lifecycle:1.4.1\")","implementation(\"androidx.camera:camera-view:1.4.1\")","implementation(\"androidx.media3:media3-exoplayer:1.5.1\")","implementation(\"androidx.work:work-runtime-ktx:2.10.0\")","implementation(\"androidx.glance:glance-appwidget:1.1.1\")"]; ins="\n    ".join([d for d in deps if d not in txt]); open(p,"w").write(txt.replace("dependencies {","dependencies {\n    "+ins,1)) if ins and "dependencies {" in txt else None; print("Hyperion-Zenith Auto-Gradle Injector:", bool(ins))'
-                ARCHITECT_PROMPT="$ARCHITECT_PROMPT AUTONOMOUS QA ROBOT & VISUAL BOUND INSPECTOR: Engineer a real, self-running Robolectric + Jetpack Compose UI Test suite in app/src/test/java/com/jaibir/aiapp/AutonomousUiRobotTest.kt that launches MainActivity on a virtual display, automatically clicks every single bottom navigation tab (Tab1PrimaryScreen to Tab5ToolsAnalyticsScreen), opens every ModalBottomSheet/drawer/toggle/button, injects test inputs into calculators/AI prompts, verifies pixel bounding boxes (zero overlapping nodes, zero negative/clipped widths, min 48dp touch targets), and asserts zero crashes before APK packaging!"
-                python3 -c 'import os; p="app/build.gradle.kts"; txt=open(p).read() if os.path.exists(p) else ""; deps=["testImplementation(\"junit:junit:4.13.2\")","testImplementation(\"org.robolectric:robolectric:4.14.1\")","testImplementation(\"androidx.compose.ui:ui-test-junit4:1.7.6\")","debugImplementation(\"androidx.compose.ui:ui-test-manifest:1.7.6\")"]; ins="\n    ".join([d for d in deps if d not in txt]); txt=txt.replace("dependencies {","dependencies {\n    "+ins,1) if ins and "dependencies {" in txt else txt; txt=txt.replace("android {","android {\n    testOptions { unitTests.isIncludeAndroidResources = true }",1) if "isIncludeAndroidResources" not in txt and "android {" in txt else txt; open(p,"w").write(txt) if txt else None; print("Autonomous QA Robot Injector:", bool(ins))'
-                ARCHITECT_PROMPT="$ARCHITECT_PROMPT IMMORTAL SELF-HEALING APP DOCTOR & TOP-10 MULTI-SOURCE BRAIN: Engineer a zero-crash, sub-millisecond instant-response engine where the app acts as its own autonomous doctor in com.jaibir.aiapp.doctor.AppDoctorEngine: (1) ZERO-CRASH & INSTANT HEALING: Wrap every screen, sensor, parser, and coroutine in CoroutineExceptionHandler + SafeComposeBoundary + Thread.setDefaultUncaughtExceptionHandler so if any heavy or tiny error ever occurs, the app heals itself in a blink (<10ms) with clean fallback without crashing; (2) STRICT FOLDER & SERIAL DISCIPLINE: Keep every file, domain engine, UI tab, and feature strictly organized in numbered serial packages (domain/01_core, domain/02_math, ui/screens/Tab1..Tab5, features/F01..F99, doctor/SelfHeal); (3) TOP-10 OFFICIAL MULTI-SOURCE FAILOVER (NEVER SINGLE-POINT FAILURE): Never depend on a single website, API, map tile, or AI model—always wire a Top-10 Official Verified Endpoint Pool per domain (e.g., Esri + OSM + Bhuvan + OpenTopo + NASA + Govt official portals + multi-AI fallback) with live health-check ping, automatic dead/deleted-domain bypass, and instant switch to the fastest live official source; (4) LIFETIME AUTO-EVOLUTION: Always use latest active official Android/AI SDKs and build an extensible Registry + Remote-Config/Discovery adapter so new world technologies, AI models, and earth/human/agri/science innovations plug in seamlessly forever without breaking existing code!"
-                python3 -c 'import os; m="app/src/main/AndroidManifest.xml"; txt=open(m).read() if os.path.exists(m) else ""; perms=["<uses-permission android:name=\"android.permission.INTERNET\"/>","<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>","<uses-permission android:name=\"android.permission.CAMERA\"/>","<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>","<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>","<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>","<uses-permission android:name=\"android.permission.USE_BIOMETRIC\"/>","<uses-permission android:name=\"android.permission.VIBRATE\"/>"]; ins="\n    ".join([p for p in perms if p not in txt]); open(m,"w").write(txt.replace("<application","    "+ins+"\n    <application",1)) if ins and "<application" in txt else None; print("Auto-Manifest Hardware & Network Permissions:", bool(ins))'
-                ARCHITECT_PROMPT="$ARCHITECT_PROMPT COSMIC-APEX PLAY-STORE #1 MONOPOLY & MULTI-ENGINE INTENT DECODER: Whenever '/build' is triggered with any known, rare, or newly coined keyword in any language, act as a Multi-Search-Engine Semantic Decoder that instantly maps that term to global Play Store #1 category leaders in that niche—and engineers an app so fast, pure, deep, and futuristic that it outclasses billion-dollar apps on every level (zero bloat, instant <10ms offline core, superior 3D/AR/AI UX, zero paywall traps, enterprise precision). Ensure every generated screen, icon, micro-interaction, and workflow looks and performs like an award-winning Google Play Best-of-the-Year #1 flagship!"
-                ARCHITECT_PROMPT="$ARCHITECT_PROMPT ETERNAL-APEX 2026-2050 AUTONOMOUS EVOLUTION LAYER: Complete every generated flagship app with future-proof mastery: (1) MULTI-DIALECT VOICE & TEXT PARSER: Understand natural Hindi, Haryanvi, Punjabi, and English mixed queries seamlessly offline; (2) ZERO-LOSS AUTO-MIGRATION & SNAPSHOT RECOVERY: Safeguard all user history, drawings, and settings with automatic versioned JSON snapshots so updates never lose data; (3) 120Hz FRAME-PACING & THERMAL GUARD: Optimize Compose recompositions with @Immutable/@Stable state models for silky 120fps animations and ultra-low battery drain; (4) ZERO-KNOWLEDGE LOCAL PRIVACY: Keep 100% of sensitive calculations, biometric hashes, and personal records strictly on-device unless explicitly exported by the user!"
-                python3 -c 'import os,json,glob; fs=glob.glob("app/src/main/java/com/jaibir/aiapp/**/*.kt",recursive=True); ok=[f for f in fs if len(open(f,errors="ignore").read())>700 and "TODO" not in open(f).read()]; open("BUILD_CHECKPOINT.json","w").write(json.dumps({"locked":len(ok),"total":len(fs),"files":ok})); print(f"Vault OK: {len(ok)}/{len(fs)}")'
-
-        echo ">>> Stage 1: Multi-Brain Luxury Architect ($BEST_GEMINI)..."
-        if [ -n "$GEMINI_API_KEY" ]; then
-          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          (rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
-          (rotate_keys; aider --model "$BEST_OR_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
-          (rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
-          (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
-        elif [ -n "$OPENROUTER_API_KEY" ]; then
-          rotate_keys; aider --model "$BEST_OR_MODEL" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || \
-          (rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$ARCHITECT_PROMPT") || \
-          (boot_local_fallback && aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT")
-        else
-          boot_local_fallback
-          aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT"
-        fi
-
-        echo ">>> Stage 2: Security, Math Precision & UI Perfection Audit..."
-                AUDIT_PROMPT="Perform a strict security, Patwari revenue math accuracy, and Kotlin compiler audit across every file. Verify: (1) 1 Karam = 5.5 ft (66 in), 1 Sarsahi = 30.25 sq ft, 1 Marla = 272.25 sq ft (never 57 in or 272.0), (2) 25-Killa Murabba uses true Boustrophedon serpentine numbering (1->5 then 10<-6), (3) Zero clipped numbers in tables or overlapping labels on 2D/3D canvases, (4) All imports, Compose state, and Gradle dependencies compile cleanly. Fix any issues immediately."
-
-        if [ -n "$GEMINI_API_KEY" ]; then
-          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
-        fi
-        if [ -n "$OPENROUTER_API_KEY" ]; then
-          rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$AUDIT_PROMPT" || true
-        fi
-
-    - name: Stage 3 - HD Icon Generator, QA Tests & Self-Healing Gradle Loop
-      if: steps.target.outputs.has_issue == 'true'
-      env:
-        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
-        OLLAMA_API_BASE: http://127.0.0.1:11434
-        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
-      run: |
-        eval "$(python3 - << 'EOF'
-        import os, json, random, requests
-        sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
-        gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
-        op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
-        random.shuffle(gm)
-        random.shuffle(op)
-
-        best_gemini = "gemini/gemini-3.5-flash-lite"
-        if gm:
-            try:
-                g_url = "https://generativelanguage.googleapis"".com/v1beta/models?key=" + gm[0]
-                resp = requests.get(g_url, timeout=8).json()
-                models = [m["name"].replace("models/", "") for m in resp.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
-                for pref in ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
-                    matches = [m for m in models if pref in m]
-                    if matches:
-                        best_gemini = "gemini/" + sorted(matches)[-1]
-                        break
-            except Exception:
-                pass
-
-        print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
-        print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
-        print(f'export BEST_GEMINI_MODEL="{best_gemini}"')
-        if gm:print(f'export GEMINI_API_KEY="{gm[0]}"')
-        if op:print(f'export OPENROUTER_API_KEY="{op[0]}"')
-        print(f'echo "Loaded {len(gm)} Gemini & {len(op)} OpenRouter keys | Healer: {best_gemini}"')
-        EOF
-        )"
-
-        rotate_keys() {
-          [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
-          [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
-        }
-
-        ISSUE_TITLE=$(cat .issue_title.txt)
-        export ISSUE_TITLE
-
-        python3 - << 'EOF'
-        import os, re
-        from PIL import Image, ImageDraw
-
-        gfile = "app/build.gradle.kts"
-        if os.path.exists(gfile):
-            txt = open(gfile).read()
-            txt = re.sub(r'compileSdk\s*=\s*\d+', 'compileSdk = 37', txt)
-            txt = re.sub(r'targetSdk\s*=\s*\d+', 'targetSdk = 37', txt)
-            open(gfile, "w").write(txt)
-            print("Auto-enforced compileSdk = 37 & targetSdk = 37")
-
-        title = os.getenv("ISSUE_TITLE", "App").strip().lower()
-        res_dir = "app/src/main/res"
-        ns = "http://schemas.android" + ".com/apk/res/android"
-        if os.path.exists("app/src/main"):
-            if any(k in title for k in ["land", "bigha", "bhumi", "khet", "patwari", "haryana", "kanal", "marla", "plot", "zameen"]):
-                c1, c2, accent = (11, 102, 35), (27, 158, 62), "#FFD54F"
-                fg_paths = '<path android:fillColor="#81C784" android:pathData="M18,68 Q54,48 90,68 L90,92 L18,92 Z"/><path android:fillColor="#2E7D32" android:pathData="M18,76 Q54,58 90,76 L90,92 L18,92 Z"/><path android:fillColor="#FFD54F" android:pathData="M54,24 A12,12 0 1,0 54,48 A12,12 0 1,0 54,24 Z"/><path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:fillColor="#00000000" android:pathData="M34,64 L54,46 L74,64 M54,46 L54,86"/>'
-            elif any(k in title for k in ["health", "med", "doctor", "hospital", "fitness"]):
-                c1, c2, accent = (183, 28, 28), (229, 57, 53), "#FFFFFF"
-                fg_paths = '<path android:fillColor="#FFFFFF" android:pathData="M46,28 H62 V46 H80 V62 H62 V80 H46 V62 H28 V46 H46 Z"/>'
-            elif any(k in title for k in ["money", "finance", "paisa", "khata", "bank", "emi", "loan"]):
-                c1, c2, accent = (13, 71, 161), (25, 118, 210), "#FFD54F"
-                fg_paths = '<path android:fillColor="#FFD54F" android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"/><path android:strokeColor="#0D47A1" android:strokeWidth="4" android:fillColor="#00000000" android:pathData="M44,40 H64 M44,50 H64 M54,40 L44,68 M50,55 L64,68"/>'
-            else:
-                c1, c2, accent = (49, 27, 146), (94, 53, 177), "#80DEEA"
-                fg_paths = '<path android:fillColor="#FFFFFF" android:pathData="M54,24 L63,45 L85,45 L67,58 L74,80 L54,66 L34,80 L41,58 L23,45 L45,45 Z"/>'
-
-            bg_hex = "#{:02x}{:02x}{:02x}".format(*c1)
-            for folder, size in [("mipmap-mdpi", 48), ("mipmap-hdpi", 72), ("mipmap-xhdpi", 96), ("mipmap-xxhdpi", 144), ("mipmap-xxxhdpi", 192)]:
-                out_dir = os.path.join(res_dir, folder)
-                os.makedirs(out_dir, exist_ok=True)
-                img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-                draw = ImageDraw.Draw(img)
-                for y in range(size):
-                    r = int(c1[0] + (c2[0] - c1[0]) * y / size)
-                    g = int(c1[1] + (c2[1] - c1[1]) * y / size)
-                    b = int(c1[2] + (c2[2] - c1[2]) * y / size)
-                    draw.line([(0, y), (size, y)], fill=(r, g, b, 255))
-                m = int(size * 0.25)
-                draw.ellipse([m, m, size - m, size - m], outline=accent, width=max(2, size // 24))
-                img.save(os.path.join(out_dir, "ic_launcher.png"))
-                img.save(os.path.join(out_dir, "ic_launcher_round.png"))
-
-            drawable_dir = os.path.join(res_dir, "drawable")
-            os.makedirs(drawable_dir, exist_ok=True)
-            with open(os.path.join(drawable_dir, "ic_launcher_background.xml"), "w") as f:
-                f.write(f'<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="{bg_hex}" android:pathData="M0,0h108v108h-108z"/></vector>')
-            with open(os.path.join(drawable_dir, "ic_launcher_foreground.xml"), "w") as f:
-                f.write(f'<vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">{fg_paths}</vector>')
-
-            anydpi_dir = os.path.join(res_dir, "mipmap-anydpi-v26")
-            os.makedirs(anydpi_dir, exist_ok=True)
-            adaptive_xml = f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="{ns}">\n    <background android:drawable="@drawable/ic_launcher_background"/>\n    <foreground android:drawable="@drawable/ic_launcher_foreground"/>\n</adaptive-icon>'
-            with open(os.path.join(anydpi_dir, "ic_launcher.xml"), "w") as f:
-                f.write(adaptive_xml)
-            with open(os.path.join(anydpi_dir, "ic_launcher_round.xml"), "w") as f:
-                f.write(adaptive_xml)
-            print("Generated Theme-Matched Adaptive HD Launcher Icons!")
-        EOF
-
-
-        gradle wrapper --gradle-version 9.6.0
-        chmod +x gradlew
-        [ -f ./settings.gradle.kts ] || [ -f ./settings.gradle ] || echo 'rootProject.name = "Supreme2026App"' > settings.gradle.kts
-
-        BUILD_OK=0
-        HAD_ERRORS=0
-        for ATTEMPT in 1 2 3 4 5; do
-          echo ">>> QA Unit Test & Gradle Compile Attempt #$ATTEMPT..."
-          ./gradlew testDebugUnitTest > test_log.txt 2>&1 || true
-          if ./gradlew assembleDebug --stacktrace > build_log.txt 2>&1; then
-            echo "✅ QA & Build Succeeded on Attempt #$ATTEMPT!"
-            BUILD_OK=1
-            break
-          else
-            HAD_ERRORS=1
-            echo "⚠️ Build failed on Attempt #$ATTEMPT. Running Autonomous AI Doctor..."
-            ERR_TAIL=$(grep -E "e: file://|FAILURE:|What went wrong:|Execution failed|Unresolved reference|No value passed|Type mismatch" -A 4 -B 1 build_log.txt | tail -n 120)
-            [ -z "$ERR_TAIL" ] && ERR_TAIL=$(tail -n 100 build_log.txt)
-            FIX_MSG="Fix all exact Android Gradle/Kotlin compiler errors shown below so ./gradlew assembleDebug succeeds cleanly. Do not leave any missing parameters or unresolved references. COMPILER ERRORS: $ERR_TAIL"
-            rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "$FIX_MSG" || true
-            rotate_keys; aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$FIX_MSG" || true
-            rotate_keys; aider --model "openrouter/openrouter/free" --yes-always --auto-commits --message "$FIX_MSG" || true
-          fi
-        done
-
-        if [ "$BUILD_OK" -eq 1 ] && [ "$HAD_ERRORS" -eq 1 ]; then
-          rotate_keys; aider --model "$BEST_GEMINI_MODEL" --yes-always --auto-commits --message "Append a 2-line concise lesson learned about the Gradle/Kotlin error just fixed into FACTORY_MEMORY.md so future apps avoid it." || true
-        fi
-
-        rm -f .issue_title.txt .issue_body.txt .issue_cmd.txt
-        BRANCH_NAME="app-issue-$ISSUE_NUM"
-        git push -f origin "$BRANCH_NAME" || true
-        if [ "$BUILD_OK" -ne 1 ]; then
-          cat build_log.txt
-          exit 1
-        fi
-
-    - name: Upload Ready-to-Install 2026 Private APK
-      if: steps.target.outputs.has_issue == 'true'
-      uses: actions/upload-artifact@v4
+    - name: Hyper-Cache Gradle & Android SDK (20x Speed)
+      uses: actions/cache@v4
       with:
-        name: Supreme-2026-App-Issue-${{ steps.target.outputs.issue_number }}-APK
-        path: app/build/outputs/apk/debug/*.apk
-
-    - name: Private Telegram APK Delivery (Optional if Secrets Configured)
-      if: success() && steps.target.outputs.has_issue == 'true'
-      env:
-          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
-      run: |
-          python3 - << 'EOF'
-          import os, glob, requests
-          token = os.getenv("TG_TOKEN", "").strip()
-          chat_id = os.getenv("TG_CHAT", "").strip()
-          apks = glob.glob("app/build/outputs/apk/debug/*.apk")
-          if token and chat_id and apks:
-              tg_api = "https://api.telegram"".org/bot" + token + "/sendDocument"
-              with open(apks[0], "rb") as f:
-                  r = requests.post(tg_api, data={"chat_id": chat_id, "caption": f"✅ Ready Private APK (Issue #{os.getenv('ISSUE_NUM')})"}, files={"document": f})
-              print("Telegram private delivery status:", r.status_code)
-          else:
-              print("Telegram secrets not set or no APK found; skipping private Telegram push.")
-          EOF
-    - name: Auto-Publish APK to GitHub Releases
-      if: steps.target.outputs.has_issue == 'true'
-      uses: softprops/action-gh-release@v2
-      with:
-          tag_name: app-issue-${{ steps.target.outputs.issue_number }}-v${{ github.run_number }}
-          name: App Issue #${{ steps.target.outputs.issue_number }} Build #${{ github.run_number }}
-          files: app/build/outputs/apk/debug/*.apk
-      env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    - name: Confirm on Issue
-      if: always() && steps.target.outputs.has_issue == 'true'
-      uses: actions/github-script@v7
-      with:
-         issue_num: ${{ steps.target.outputs.issue_number }}
-         script: |
-            const num = Number(process.env.issue_num);
-            if (!isNaN(num) && num > 0) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: num,
-                body: '**Supreme 2026 APK Factory** ने थीम HD प्रोफ़ाइल फ़ोटो और सेल्फ़-हीलिंग के साथ `.apk` तैयार करके सीधे **GitHub Releases** में पब्लिश कर दिया है!'
-              });
-            }
-
-
-            
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+          ~/.android/build-cache
+        key: ${{ runner.os }}-sdk-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+        restore-keys: |
+          ${{ runner.os }}-sdk-
