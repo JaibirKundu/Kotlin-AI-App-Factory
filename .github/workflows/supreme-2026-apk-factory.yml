@@ -70,3 +70,94 @@ jobs:
         key: ${{ runner.os }}-sdk-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
         restore-keys: |
           ${{ runner.os }}-sdk-
+    - name: Ultra-Fast AI & Vision Tools (2-Sec UV)
+      run: |
+        pip install --quiet uv
+        uv pip install --system --quiet aider-chat pillow requests pyyaml
+
+    - name: Self-Healing Workflow Sentinel Guard
+      run: |
+        git config user.name "Supreme-2026-APK-Bot"
+        GH_MAIL="bot@users.noreply.github"
+        GH_MAIL="${GH_MAIL}.com"
+        git config user.email "$GH_MAIL"
+        python3 - << 'EOF'
+        import os, shutil, subprocess, yaml
+        os.makedirs(".factory_state", exist_ok=True)
+        wf = ".github/workflows/supreme-2026-apk-factory.yml"
+        bak = ".factory_state/LAST_GOOD_WORKFLOW.yml"
+        try:
+            yaml.safe_load(open(wf))
+            shutil.copy2(wf, bak)
+            print("Sentinel Guard: YAML Verified & Backed Up!")
+        except Exception as e:
+            print("Sentinel Alert:", e)
+            if os.path.exists(bak):
+                shutil.copy2(bak, wf)
+                subprocess.run(["git", "add", wf, bak], check=False)
+                subprocess.run(["git", "commit", "-m", "Sentinel Auto-Fix"], check=False)
+                subprocess.run(["git", "push"], check=False)
+        EOF
+
+    - name: Resolve Target App (Zero-Prompt & Auto-Update ID)
+      id: target
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        REPO: ${{ github.repository }}
+        EVENT_NAME: ${{ github.event_name }}
+        RAW_NUM: ${{ github.event.issue.number }}
+        RAW_TITLE: ${{ github.event.issue.title }}
+        RAW_BODY: ${{ github.event.issue.body }}
+        RAW_CMD: ${{ github.event.comment.body }}
+        RUN_NUM: ${{ github.run_number }}
+      run: |
+        python3 - << 'EOF'
+        import os, re, json, requests
+
+        gh_api = "https://api.github" + ".com"
+        headers = {
+            "Authorization": f"Bearer {os.getenv('GH_TOKEN')}",
+            "Accept": "application/vnd.github+json"
+        }
+        repo = os.getenv("REPO")
+        ev = os.getenv("EVENT_NAME")
+
+        if ev in ("issues", "issue_comment") and os.getenv("RAW_NUM"):
+            num = os.getenv("RAW_NUM")
+            title = os.getenv("RAW_TITLE", "").strip()
+            body = os.getenv("RAW_BODY") or "Zero-Prompt Full Omniverse Flagship App"
+            cmd = os.getenv("RAW_CMD") or "/build"
+        else:
+            r = requests.get(f"{gh_api}/repos/{repo}/issues?state=open&per_page=10", headers=headers).json()
+            issues = [i for i in r if "pull_request" not in i]
+            if not issues:
+                with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                    f.write("has_issue=false\n")
+                exit(0)
+            target = issues[0]
+            num = str(target["number"])
+            title = target["title"].strip()
+            body = target.get("body") or "Autonomous Nightly Evolution"
+            cmd = "/evolve Nightly Self-Upgrade: Invent 1 pro feature, harden math & UI, bump versionCode."
+
+        slug = re.sub(r'[^a-z0-9]', '', title.lower()) or f"app{num}"
+        app_id = f"com.jaibir.{slug[:18]}"
+        v_code = int(os.getenv("RUN_NUM", "1")) + 100
+        v_name = f"1.{v_code // 100}.{v_code % 100}"
+
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("has_issue=true\n")
+            f.write(f"issue_number={num}\n")
+            f.write(f"app_id={app_id}\n")
+            f.write(f"version_code={v_code}\n")
+            f.write(f"version_name={v_name}\n")
+
+        open(".issue_title.txt", "w").write(title)
+        open(".issue_body.txt", "w").write(body)
+        open(".issue_cmd.txt", "w").write(cmd)
+        open(".app_meta.json", "w").write(json.dumps({
+            "num": num, "title": title, "app_id": app_id,
+            "version_code": v_code, "version_name": v_name
+        }))
+        print(f"Target -> Issue #{num}: {title} | {app_id} | v{v_name}")
+        EOF
