@@ -110,7 +110,8 @@ jobs:
           )
 
 
-          PROMPT="You are an Autonomous Top-1 Android Product Architect. Inspect the existing Kotlin/Compose code in app/src/main/java/com/jaibir/aiapp/. User request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY'. IF command is '/evolve' or user asks to make the app more powerful: YOU MUST autonomously analyze what features are missing and upgrade the app to a market-grade flagship super-app by adding real working features (such as live Open-Meteo GPS weather & spray advisor, offline DataStore history saving, WhatsApp/PDF report sharing, interactive 2D/3D Canvas charts, and Hindi/English voice TTS). NEVER delete existing working features—only upgrade, expand, and polish them. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, and zero placeholders."
+          PROMPT="You are a NASA/ISRO-Grade Autonomous Android Super-Architect. Inspect app/src/main/java/com/jaibir/aiapp/. Request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY', Blueprint='$PLAN'. BUILT-IN SPACE & SATELLITE POWER: Whenever relevant to agriculture, weather, location, land, or science, directly integrate real no-key public APIs: (1) NASA POWER Agro-Climatology API (power.larc.nasa.gov/api/temporal/daily/point) for satellite soil moisture, solar irradiance, and temperature, (2) Open-Meteo Live Weather & Elevation API, and (3) Android FusedLocation/LocationManager GPS with runtime permissions. NEVER delete existing working features—only upgrade and expand. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, Hindi+English support, and zero placeholders."
+          
           BEST_MODEL=$(python3 - << 'M_PY'
           import os, requests
           k = os.getenv("GEMINI_API_KEY", "")
