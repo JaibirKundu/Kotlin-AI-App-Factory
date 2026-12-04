@@ -378,3 +378,33 @@ jobs:
         Esri/OSM tiles & native Android ML Kit OCR + SpeechRecognizer + TTS.
         STANDARDS_EOF
         )
+        if [[ "$EXTRA_CMD" == *"/feature"* ]] || [[ "$EXTRA_CMD" == *"/fix"* ]] || [[ "$EXTRA_CMD" == *"/evolve"* ]]; then
+          BASE_ROLE="Keep ALL existing features, screens & user data intact in '$ISSUE_TITLE' and execute this surgical upgrade: $EXTRA_CMD."
+        else
+          BASE_ROLE="Build a complete, commercial-grade Kotlin + Jetpack Compose Android super-app for Title: $ISSUE_TITLE | Details: $ISSUE_BODY | Extra: $EXTRA_CMD."
+        fi
+
+        PKG="app/src/main/java/com/jaibir/aiapp"
+        mkdir -p "$PKG/ui/screens" "$PKG/ui/components" "$PKG/domain" "$PKG/utils" "$PKG/features" "$PKG/doctor"
+        touch "$PKG/ui/components/OmniTopBar.kt"
+        touch "$PKG/ui/screens/Tab1PrimaryScreen.kt" "$PKG/ui/screens/Tab2VisualStudioScreen.kt"
+        touch "$PKG/ui/screens/Tab3PlannerEstimatorScreen.kt" "$PKG/ui/screens/Tab4ScannerMapScreen.kt"
+        touch "$PKG/ui/screens/Tab5ToolsAnalyticsScreen.kt" "$PKG/features/DynamicFeatureHub.kt"
+
+        HYPERION_SPEC=$(cat << 'HYP_EOF'
+        HYPERION-ZENITH 2026-2050 ZERO-PROMPT OMNIVERSE ARCHITECT:
+        Even if title is 1-2 words, expand into a 75-feature flagship super-app across Earth, Sky, Subsurface & Cosmos:
+        [1. EARTH/LAND/CIVIL]: Patwari/HSVP scales, 25-Killa Boustrophedon Murabba, 360-deg 3D Isometric CAD & Sunlight/Vastu rays, GPS Haversine polygon walk-area, CameraX AR Vastu HUD, Devanagari Fard OCR, Stamp Duty & BOQ;
+        [2. SKY/AGRI/WEATHER]: ISRO/NASA/ECMWF multi-source weather, Soil NPK & moisture, Crop-Disease Vision, Live Mandi & Spray Advisor;
+        [3. SUBSURFACE/WATER/MINERALS]: Groundwater depth estimator, Borewell yield & soil-strata analyzer;
+        [4. COSMOS/ASTROLOGY/PANCHANG]: Ephemeris Planetary Chart Canvas, Muhurat/Panchang, Gun-Milan & AR Sky Compass;
+        [5. GYM/HEALTH/MEDICAL]: MediaPipe AI Rep-Counter & Posture Coach, 3D Muscle Heatmap, Diet/Macro/1RM graphs, Medicine Barcode-OCR;
+        [6. FINANCE/SHOP/GST]: GST/EMI/SIP compound engine, QR/Barcode POS Billing, Biometric Khatabook & QR-Signed A4 PDF Invoices;
+        [7. EDUCATION/AI-TUTOR]: Camera Math/Handwriting OCR Solver, Adaptive MCQ Quiz, Flashcards & TTS Coach;
+        [8. TRAVEL/FLEET]: GPS Haversine Route/Fuel/Toll Optimizer, Offline SOS Beacon, Trip Splitter & QR Ticket Vault;
+        [9. MEDIA/AUDIO/VIDEO]: Media3 ExoPlayer, Real-time FFT Audio Waveform Visualizer, Pitch/Beat Tuner & Recorder;
+        [10. LEGAL/GOVT-DOCS]: Contract/Fard OCR Analyzer, Court/Stamp Fee Calculator & Digital Signature Affidavit PDF;
+        [11. HARDWARE/SENSORS/IOT]: Decibel Sound Meter, Lux Light Meter, EMF Metal Detector & Gyroscope Spirit Level;
+        [12. ANY DOMAIN]: Autonomously invent 50+ pro tools & simulations.
+        HYP_EOF
+        )
