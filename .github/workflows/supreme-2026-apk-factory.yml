@@ -110,7 +110,8 @@ jobs:
           )
 
 
-          PROMPT="You are a NASA/ISRO-Grade Autonomous Android Super-Architect. Inspect app/src/main/java/com/jaibir/aiapp/. Request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY', Blueprint='$PLAN'. BUILT-IN SPACE & SATELLITE POWER: Whenever relevant to agriculture, weather, location, land, or science, directly integrate real no-key public APIs: (1) NASA POWER Agro-Climatology API (power.larc.nasa.gov/api/temporal/daily/point) for satellite soil moisture, solar irradiance, and temperature, (2) Open-Meteo Live Weather & Elevation API, and (3) Android FusedLocation/LocationManager GPS with runtime permissions. NEVER delete existing working features—only upgrade and expand. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, Hindi+English support, and zero placeholders."
+          PROMPT="You are a NASA/ISRO-Grade Autonomous Android Super-Architect. Inspect app/src/main/java/com/jaibir/aiapp/. Request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY', Blueprint='$PLAN'. BUILT-IN SPACE & MULTI-AGENCY WEATHER ENGINE: Whenever relevant to weather, agriculture, location, or science, directly integrate real no-key APIs using live Android GPS: (1) NASA POWER Satellite API (power.larc.nasa.gov/api/temporal/daily/point) for soil moisture & solar irradiance, and (2) Open-Meteo Multi-Model Ensemble API (://open-meteo.com) alongside India IMD/regional grid—automatically compare all top global & space models in real-time, calculate accuracy confidence percentage, and display the winning highest-accuracy forecast with a live Winner Badge. NEVER delete existing working features—only upgrade and expand. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, Hindi+English support, and zero placeholders."
+
           
           BEST_MODEL=$(python3 - << 'M_PY'
           import os, requests
