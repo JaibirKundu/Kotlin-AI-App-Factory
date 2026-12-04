@@ -91,18 +91,24 @@ jobs:
           EOF
           PLAN=$(python3 - << 'PY'
           import os, requests
+          from duckduckgo_search import DDGS
+          q = f"{os.getenv('ISSUE_TITLE')} {os.getenv('COMMENT_BODY')} free public API android kotlin"
+          web = ""
+          try:
+              results = DDGS().text(q, max_results=3)
+              web = "\n".join([f"- {r['title']}: {r['body']}" for r in results])
+          except Exception:
+              pass
           key = os.getenv("GEMINI_API_KEY", "")
-          prompt = f"Create a crisp 5-point technical architecture blueprint for Android Jetpack Compose app: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}. List exact screens, formulas, and UI components."
+          prompt = f"Using live web research:\n{web}\n\nCreate a 5-point flagship Android architecture blueprint for: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}."
           if key:
-                        path = "/".join(["v1beta", "models", "gemini-3.5-flash-lite:generateContent"])
+              path = "/".join(["v1beta", "models", "gemini-3.5-flash-lite:generateContent"])
               url = "https://generativelanguage.googleapis." + "com/" + path + "?key=" + key
-
               r = requests.post(url, json={"contents":[{"parts":[{"text":prompt}]}]}, timeout=25)
-
-
               print(r.json().get("candidates",[{}])[0].get("content",{}).get("parts",[{}])[0].get("text",""))
           PY
           )
+
 
           PROMPT="You are an Autonomous Top-1 Android Product Architect. Inspect the existing Kotlin/Compose code in app/src/main/java/com/jaibir/aiapp/. User request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY'. IF command is '/evolve' or user asks to make the app more powerful: YOU MUST autonomously analyze what features are missing and upgrade the app to a market-grade flagship super-app by adding real working features (such as live Open-Meteo GPS weather & spray advisor, offline DataStore history saving, WhatsApp/PDF report sharing, interactive 2D/3D Canvas charts, and Hindi/English voice TTS). NEVER delete existing working features—only upgrade, expand, and polish them. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, and zero placeholders."
 
