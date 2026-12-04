@@ -101,6 +101,7 @@ jobs:
             else
               ERR=$(grep -v "http" build.log | tail -n 50)
 
+
               if [ -n "$GEMINI_API_KEY" ]; then
                 aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
               else
