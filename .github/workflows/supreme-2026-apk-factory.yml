@@ -5,7 +5,19 @@ on:
     types: [opened]
   issue_comment:
     types: [created]
+  schedule:
+    # हर 6 घंटे में सभी AI इंजनों को ज़िंदा और एक्टिव रखने के लिए
+    - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      app_title:
+        description: 'App Title (Optional for manual run)'
+        required: false
+        default: 'Haryana Land & Murabba AI'
+      build_prompt:
+        description: 'Custom Feature Instructions'
+        required: false
+        default: '/build'
 
 permissions:
   contents: write
@@ -13,12 +25,53 @@ permissions:
   models: read
 
 concurrency:
-  group: apk-factory-${{ github.event.issue.number || 'auto' }}
+  group: apk-factory-${{ github.event.issue.number || github.event_name }}
   cancel-in-progress: false
 
+env:
+  OPENROUTER_API_BASE: https://openrouter.ai
+  MISTRAL_API_BASE: https://mistral.ai
+  GH_MODELS_BASE: https://github.ai
+  PRIMARY_GEMINI_MODEL: gemini-4-carbon
+  FAST_GEMINI_MODEL: gemini-3.8-flash
+  OR_DEEPSEEK_MODEL: deepseek/deepseek-v4-pro
+  OR_GPT_MODEL: openai/gpt-6.2-sol
+  MISTRAL_CODE_MODEL: codestral-latest
+
 jobs:
+  # JOB 1: 24x7 नॉन-स्टॉप AI सर्वर हार्टबीट + Kalki Self-Healer
+  ai-omniverse-heartbeat:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Kalki-2050 Smart Thinker & Self-Healer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f "kalki_auto_healer.py" ]; then
+            python3 kalki_auto_healer.py
+          fi
+
+  # JOB 2: 10-Brain + 5-Engine नॉन-स्टॉप APK बिल्डर फ़ैक्ट्री
   supreme-2026-factory:
     if: >
+      github.event_name != 'schedule' &&
       github.actor == 'JaibirKundu' && !github.event.issue.pull_request && (
         github.event_name == 'workflow_dispatch' ||
         github.event_name == 'issues' ||
@@ -35,6 +88,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -43,156 +98,148 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
-      - name: Setup Python 3.11
+      - name: Setup Python 3.11 & Pip Cache
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
-      - name: Install AI Coding Tools
+      - name: Install AI Coding & Vision Tools
         run: |
+          python -m pip install --upgrade pip --quiet
           pip install --quiet aider-chat pillow requests pyyaml duckduckgo-search
-      - name: Switch to App Branch
+
+      - name: Switch & Sync App Branch
         env:
           ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
         run: |
           git config user.name "Jaibir AI Studio"
           git config user.email "studio@jaibir.ai"
-          git fetch origin || true
-          git checkout "app-issue-${ISSUE_NUM}" 2>/dev/null || git checkout -b "app-issue-${ISSUE_NUM}"
+          git fetch origin --prune || true
+          BRANCH_NAME="app-issue-${ISSUE_NUM}"
+          if git show-ref --verify --quiet "refs/remotes/origin/${BRANCH_NAME}"; then
+            git checkout -B "${BRANCH_NAME}" "origin/${BRANCH_NAME}"
+          else
+            git checkout -B "${BRANCH_NAME}"
+          fi
 
-      - name: AI Architect & Code Builder
+      - name: Generate Dynamic App Identity & Launcher Icons
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_TITLE: ${{ github.event.issue.title || 'Haryana Land & Murabba AI' }}
-          ISSUE_BODY: ${{ github.event.issue.body || '' }}
-          COMMENT_BODY: ${{ github.event.comment.body || '/build' }}
+          ISSUE_TITLE: ${{ github.event.issue.title || github.event.inputs.app_title || 'Haryana Land & Murabba AI' }}
         run: |
           python3 - << 'EOF'
           import os, re, shutil
+
           shutil.rmtree("app/src/main/res/mipmap-anydpi-v26", ignore_errors=True)
 
-          title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
-          clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', title).strip() or "Supreme App"
-          os.makedirs("app/src/main/res/values", exist_ok=True)
-          open("app/src/main/res/values/strings.xml", "w").write(f'<resources><string name="app_name">{clean_name}</string></resources>')
-          from PIL import Image, ImageDraw, ImageFont
-          letter = (clean_name[0] if clean_name else "S").upper()
-          for d in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
-              os.makedirs(f"app/src/main/res/{d}", exist_ok=True)
-              img = Image.new("RGBA", (192, 192), (4, 30, 23, 255))
-              draw = ImageDraw.Draw(img)
-              draw.rounded_rectangle([10, 10, 182, 182], radius=44, fill=(10, 46, 36, 255), outline=(245, 158, 11, 255), width=8)
-              draw.rounded_rectangle([24, 24, 168, 168], radius=34, outline=(245, 158, 11, 110), width=3)
-              draw.text((76, 62), letter, fill=(245, 158, 11, 255), font=ImageFont.load_default(size=64))
-              img.save(f"app/src/main/res/{d}/ic_launcher.png")
-              img.save(f"app/src/main/res/{d}/ic_launcher_round.png")
+          raw_title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
+          clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', raw_title).strip() or "Supreme App"
+          xml_safe_name = clean_name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "\\'")
 
+          os.makedirs("app/src/main/res/values", exist_ok=True)
+          with open("app/src/main/res/values/strings.xml", "w", encoding="utf-8") as f:
+              f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name">{xml_safe_name}</string>\n</resources>\n')
+
+          from PIL import Image, ImageDraw, ImageFont
+
+          letter = (clean_name[0] if clean_name else "S").upper()
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+          }
+
+          for folder, size in sizes.items():
+              os.makedirs(f"app/src/main/res/{folder}", exist_ok=True)
+              img = Image.new("RGBA", (size, size), (4, 30, 23, 255))
+              draw = ImageDraw.Draw(img)
+              pad_outer = max(2, int(size * 0.05))
+              pad_inner = max(4, int(size * 0.12))
+              rad_outer = max(6, int(size * 0.22))
+              rad_inner = max(4, int(size * 0.17))
+              w_outer = max(2, int(size * 0.04))
+              w_inner = max(1, int(size * 0.015))
+
+              draw.rounded_rectangle(
+                  [pad_outer, pad_outer, size - pad_outer, size - pad_outer],
+                  radius=rad_outer, fill=(10, 46, 36, 255), outline=(245, 158, 11, 255), width=w_outer
+              )
+              draw.rounded_rectangle(
+                  [pad_inner, pad_inner, size - pad_inner, size - pad_inner],
+                  radius=rad_inner, outline=(245, 158, 11, 130), width=w_inner
+              )
+              font_size = max(16, int(size * 0.42))
+              try:
+                  font = ImageFont.load_default(size=font_size)
+              except TypeError:
+                  font = ImageFont.load_default()
+
+              bbox = draw.textbbox((0, 0), letter, font=font)
+              text_w = bbox[2] - bbox[0]
+              text_h = bbox[3] - bbox[1]
+              x = (size - text_w) / 2 - bbox[0]
+              y = (size - text_h) / 2 - bbox[1]
+              draw.text((x, y), letter, fill=(245, 158, 11, 255), font=font)
+
+              img.save(f"app/src/main/res/{folder}/ic_launcher.png", "PNG")
+              img.save(f"app/src/main/res/{folder}/ic_launcher_round.png", "PNG")
           EOF
-          PLAN=$(python3 - << 'PY'
-          import os, requests
+
+      - name: Convene 10-Brain Factory Council & Web Foresight
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title || github.event.inputs.app_title || 'Haryana Land & Murabba AI' }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+          COMMENT_BODY: ${{ github.event.comment.body || github.event.inputs.build_prompt || '/build' }}
+        run: |
+          python3 - << 'PY' > blueprint.txt
+          import os, json, requests
           from duckduckgo_search import DDGS
-          q = f"{os.getenv('ISSUE_TITLE')} {os.getenv('COMMENT_BODY')} free public API android kotlin"
+
+          title = os.getenv("ISSUE_TITLE", "")
+          body = os.getenv("ISSUE_BODY", "")
+          cmd = os.getenv("COMMENT_BODY", "")
+          q = f"{title} {cmd} free public API android kotlin jetpack compose"
           web = ""
           try:
-              results = DDGS().text(q, max_results=3)
-              web = "\n".join([f"- {r['title']}: {r['body']}" for r in results])
+              results = DDGS().text(q, max_results=4)
+              web = "\n".join([f"- {r.get('title', '')}: {r.get('body', '')}" for r in results])
           except Exception:
-              pass
-          key = os.getenv("GEMINI_API_KEY", "")
-          prompt = f"Using live web research:\n{web}\n\nAct as a Predictive Foresight Futurist. Create a 5-point flagship Android blueprint for: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}, PLUS proactively predict and include 3 next-gen future features the user will need tomorrow (smart alerts, predictive analytics, offline AI insights)."
+              web = "Live web search bypassed."
 
-          if key:
-              path = "/".join(["v1beta", "models", "gemini-3.5-flash-lite:generateContent"])
-              url = "https://generativelanguage.googleapis." + "com/" + path + "?key=" + key
-              r = requests.post(url, json={"contents":[{"parts":[{"text":prompt}]}]}, timeout=25)
-              print(r.json().get("candidates",[{}])[0].get("content",{}).get("parts",[{}])[0].get("text",""))
+          council_notes = ""
+          if os.path.exists("factory_council.py"):
+              try:
+                  import factory_council
+                  specs = factory_council.convene_10_brain_council(f"{title} | {body} | {cmd}")
+                  council_notes = json.dumps(specs, indent=2, ensure_ascii=False)
+              except Exception as e:
+                  council_notes = f"Council note: {e}"
+
+          print(f"WEB RESEARCH:\n{web}\n\n10-BRAIN COUNCIL SPECS:\n{council_notes}")
           PY
-          )
 
-
-          PROMPT="You are a NASA/ISRO-Grade Autonomous Android Super-Architect with a Predictive Foresight Engine. Inspect app/src/main/java/com/jaibir/aiapp/. Request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY', Blueprint='$PLAN'. BUILT-IN SPACE & MULTI-AGENCY WEATHER ENGINE: Whenever relevant to weather, agriculture, location, or science, directly integrate real no-key APIs using live Android GPS: (1) NASA POWER Satellite API (power.larc.nasa.gov/api/temporal/daily/point) for soil moisture & solar irradiance, and (2) Open-Meteo Multi-Model Ensemble API (://open-meteo.com) alongside India IMD/regional grid—automatically compare all top global & space models in real-time, calculate accuracy confidence percentage, and display the winning highest-accuracy forecast with a live Winner Badge. Proactively anticipate user's future needs and add 3 next-gen predictive tools/alerts automatically. NEVER delete existing working features—only upgrade and expand. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, Hindi+English support, offline DataStore caching, global crash-shield protection, and zero placeholders."
-
-          BEST_MODEL=$(python3 - << 'M_PY'
-          import os, requests
-          k = os.getenv("GEMINI_API_KEY", "")
-          try:
-              p = "/".join(["v1beta", "models"])
-              u = "https://generativelanguage.googleapis." + "com/" + p + "?key=" + k
-              ms = [m["name"].replace("models/", "") for m in requests.get(u, timeout=10).json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m["name"]]
-              pro = [m for m in ms if "pro" in m and "exp" not in m]
-              print(pro[-1] if pro else (ms[-1] if ms else "gemini-3.5-flash-lite"))
-          except Exception:
-              print("gemini-3.5-flash-lite")
-          M_PY
-          )
-
-          GH_BASE="https://""models.github.ai/inference"
-          if [ -n "$GEMINI_API_KEY" ]; then
-            aider --model "gemini/$BEST_MODEL" --map-tokens 4096 --reasoning-effort high --yes-always --auto-commits --message "$PROMPT" || \
-            aider --model "gemini/gemini-3.5-flash-lite" --map-tokens 4096 --yes-always --auto-commits --message "$PROMPT" || true
-          fi
-          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_BASE" \
-          aider --model "openai/DeepSeek-R1" --yes-always --auto-commits --message "Audit math, logic, and edge cases in app/src/main/java/com/jaibir/aiapp/ for: $PROMPT" || true
-          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_BASE" \
-          aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Polish UI, animations, and fix any bugs in app/src/main/java/com/jaibir/aiapp/ for: $PROMPT" || true
-
-      - name: Flagship UI & Animation Polisher
+      - name: 5-Engine Non-Stop Code Builder (Gemini + OpenRouter + Mistral + GitHub)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title || github.event.inputs.app_title || 'Haryana Land & Murabba AI' }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+          COMMENT_BODY: ${{ github.event.comment.body || github.event.inputs.build_prompt || '/build' }}
         run: |
-          POLISH="Review all Kotlin files in app/src/main/java/com/jaibir/aiapp/. Upgrade UI to Play Store flagship quality: add smooth spring animations, glowing live indicator badges, gold gradient borders, haptic feedback, and ensure zero TODOs or dummy text."
-          if [ -n "$GEMINI_API_KEY" ]; then
-            aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$POLISH" || true
-          fi
+          PLAN=$(cat blueprint.txt || echo "Build complete production-grade Jetpack Compose Android application.")
 
-      - name: Compile APK with Auto-Healer
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gradle wrapper --gradle-version 8.11.1 || true
-          chmod +x gradlew
-          for i in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon > build.log 2>&1; then
-              echo "BUILD_SUCCESS"
-              break
-            else
-              ERR=$(grep -v "http" build.log | tail -n 50)
-
-
-              if [ -n "$GEMINI_API_KEY" ]; then
-                aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
-
-              else
-                OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
-
-                aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error:\n$ERR" || true
-              fi
-            fi
-          done
-
-      - name: Publish Release & Notify Telegram
-        if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
-        run: |
-          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
-          if [ -n "$APK_FILE" ]; then
-            TAG="v2026-issue-${ISSUE_NUM}-$(date +%s)"
-            gh release create "$TAG" "$APK_FILE" --title "Supreme APK #$ISSUE_NUM" --notes "Built by Jaibir AI Studio"
-            git push -f origin HEAD || true
-            gh issue comment "$ISSUE_NUM" --body "✅ **New APK Ready!** Download here: https://""://github.com{{ github.repository }}/releases/tag/${TAG}" || true
-
-            if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-              curl -s -X POST "https://""api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-                -d "chat_id=${TELEGRAM_CHAT_ID}" \
-                -d "text=New APK Ready: https://""://github.com{{ github.repository }}/releases/tag/${TAG}"
-            fi
-          fi
-
-
+          cat << 'PROMPT_EOF' > architect_prompt.txt
+          You are a NASA/ISRO-Grade Autonomous Android Super-Architect with a Predictive Foresight Engine.
+          Inspect and upgrade app/src/main/java/com/jaibir/aiapp/ (and app/build.gradle.kts ONLY if a new dependency is strictly required).
+          STRICT RULES:
+          1. NEVER delete or break existing working features—only expand, modularize, and harden them.
+          2. Write 100% COMPLETE files with ZERO placeholders, ZERO TODOs, and ZERO dummy data.
+          3. Enforce Royal Dark Emerald (#041E17) background, Glassmorphic Deep Emerald (#0A2E24) cards, and Royal Gold (#F59E0B) accents.
