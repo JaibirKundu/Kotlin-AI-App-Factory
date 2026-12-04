@@ -87,6 +87,16 @@ jobs:
               img.save(f"app/src/main/res/{d}/ic_launcher_round.png")
 
           EOF
+                    PLAN=$(python3 - << 'PY'
+          import os, requests
+          key = os.getenv("GEMINI_API_KEY", "")
+          prompt = f"Create a crisp 5-point technical architecture blueprint for Android Jetpack Compose app: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}. List exact screens, formulas, and UI components."
+          if key:
+              r = requests.post(f"https://""://googleapis.com{key}", json={"contents":[{"parts":[{"text":prompt}]}]}, timeout=25)
+              print(r.json().get("candidates",[{}])[0].get("content",{}).get("parts",[{}])[0].get("text",""))
+          PY
+          )
+
           PROMPT="You are an Autonomous Top-1 Android Product Architect. Inspect the existing Kotlin/Compose code in app/src/main/java/com/jaibir/aiapp/. User request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY'. IF command is '/evolve' or user asks to make the app more powerful: YOU MUST autonomously analyze what features are missing and upgrade the app to a market-grade flagship super-app by adding real working features (such as live Open-Meteo GPS weather & spray advisor, offline DataStore history saving, WhatsApp/PDF report sharing, interactive 2D/3D Canvas charts, and Hindi/English voice TTS). NEVER delete existing working features—only upgrade, expand, and polish them. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, and zero placeholders."
 
           if [ -n "$GEMINI_API_KEY" ]; then
