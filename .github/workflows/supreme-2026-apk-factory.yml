@@ -1,4 +1,3 @@
-name: Supreme 2026-20-n "$TELEGRAM_BOT_TOKEN" ] && curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage" -d "chat_id=${TELEGRAM_CHAT_ID}" -d "text=🚀 APK Ready: ${URL}" || true
 name: Supreme 2026-2050 Sovereign Omniverse APK Factory
 
 on:
@@ -6,7 +5,14 @@ on:
     types: [opened]
   issue_comment:
     types: [created]
+  schedule:
+    - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      app_title:
+        description: 'App Title'
+        required: false
+        default: 'Haryana Land & Murabba AI'
 
 permissions:
   contents: write
@@ -14,12 +20,30 @@ permissions:
   models: read
 
 concurrency:
-  group: apk-factory-${{ github.event.issue.number || 'auto' }}
+  group: apk-factory-${{ github.event.issue.number || github.event_name }}
   cancel-in-progress: false
 
 jobs:
+  heartbeat:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 kalki_auto_healer.py || true
+
   supreme-2026-factory:
     if: >
+      github.event_name != 'schedule' &&
       github.actor == 'JaibirKundu' && !github.event.issue.pull_request && (
         github.event_name == 'workflow_dispatch' ||
         github.event_name == 'issues' ||
@@ -34,164 +58,68 @@ jobs:
     timeout-minutes: 45
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Setup Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'gradle'
 
-      - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install AI Coding Tools
-        run: |
-          pip install --quiet aider-chat pillow requests pyyaml duckduckgo-search
-      - name: Switch to App Branch
+      - name: Install Tools & Sync Branch
         env:
           ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
         run: |
+          pip install --quiet aider-chat pillow requests pyyaml duckduckgo-search
           git config user.name "Jaibir AI Studio"
           git config user.email "studio@jaibir.ai"
-          git fetch origin || true
-          git checkout "app-issue-${ISSUE_NUM}" 2>/dev/null || git checkout -b "app-issue-${ISSUE_NUM}"
+          git fetch origin --prune || true
+          git checkout -B "app-issue-${ISSUE_NUM}" "origin/app-issue-${ISSUE_NUM}" 2>/dev/null || git checkout -B "app-issue-${ISSUE_NUM}"
 
-      - name: AI Architect & Code Builder
+      - name: Run 10-Brain AI Builder & Self-Healer
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_TITLE: ${{ github.event.issue.title || 'Haryana Land & Murabba AI' }}
+          ISSUE_TITLE: ${{ github.event.issue.title || github.event.inputs.app_title || 'Haryana Land & Murabba AI' }}
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
           COMMENT_BODY: ${{ github.event.comment.body || '/build' }}
         run: |
-          python3 - << 'EOF'
-          import os, re, shutil
-          shutil.rmtree("app/src/main/res/mipmap-anydpi-v26", ignore_errors=True)
+          python3 -c 'import factory_council, json; print(json.dumps(factory_council.convene_10_brain_council("'"$ISSUE_TITLE"'")))' > plan.txt || echo "Compose App" > plan.txt
+          MSG="Build/upgrade app/src/main/java/com/jaibir/aiapp/ for '$ISSUE_TITLE' ($ISSUE_BODY $COMMENT_BODY). Plan: $(cat plan.txt). Rules: Zero TODOs, Royal Emerald (#041E17) + Gold (#F59E0B), Hindi+English toggle, offline DataStore, NASA POWER & Open-Meteo APIs."
+          [ -n "$GEMINI_API_KEY" ] && (aider --model "gemini/gemini-3.8-flash" --map-tokens 4096 --yes-always --auto-commits --message "$MSG" || true)
+          [ -n "$OPENROUTER_API_KEY" ] && OPENAI_API_KEY="$OPENROUTER_API_KEY" OPENAI_API_BASE="https://openrouter.ai" aider --model "openai/deepseek/deepseek-v4-pro" --yes-always --auto-commits --message "Audit & polish app/src/main/java/com/jaibir/aiapp/ for $ISSUE_TITLE" || true
+          [ -n "$MISTRAL_API_KEY" ] && OPENAI_API_KEY="$MISTRAL_API_KEY" OPENAI_API_BASE="https://mistral.ai" aider --model "openai/codestral-latest" --yes-always --auto-commits --message "Fix Kotlin imports & syntax in app/src/main/java/com/jaibir/aiapp/" || true
+          python3 kalki_auto_healer.py || true
 
-          title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
-          clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', title).strip() or "Supreme App"
-          os.makedirs("app/src/main/res/values", exist_ok=True)
-          open("app/src/main/res/values/strings.xml", "w").write(f'<resources><string name="app_name">{clean_name}</string></resources>')
-          from PIL import Image, ImageDraw, ImageFont
-          letter = (clean_name[0] if clean_name else "S").upper()
-          for d in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
-              os.makedirs(f"app/src/main/res/{d}", exist_ok=True)
-              img = Image.new("RGBA", (192, 192), (4, 30, 23, 255))
-              draw = ImageDraw.Draw(img)
-              draw.rounded_rectangle([10, 10, 182, 182], radius=44, fill=(10, 46, 36, 255), outline=(245, 158, 11, 255), width=8)
-              draw.rounded_rectangle([24, 24, 168, 168], radius=34, outline=(245, 158, 11, 110), width=3)
-              draw.text((76, 62), letter, fill=(245, 158, 11, 255), font=ImageFont.load_default(size=64))
-              img.save(f"app/src/main/res/{d}/ic_launcher.png")
-              img.save(f"app/src/main/res/{d}/ic_launcher_round.png")
-
-          EOF
-          PLAN=$(python3 - << 'PY'
-          import os, requests
-          from duckduckgo_search import DDGS
-          q = f"{os.getenv('ISSUE_TITLE')} {os.getenv('COMMENT_BODY')} free public API android kotlin"
-          web = ""
-          try:
-              results = DDGS().text(q, max_results=3)
-              web = "\n".join([f"- {r['title']}: {r['body']}" for r in results])
-          except Exception:
-              pass
-          key = os.getenv("GEMINI_API_KEY", "")
-          prompt = f"Using live web research:\n{web}\n\nAct as a Predictive Foresight Futurist. Create a 5-point flagship Android blueprint for: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}, PLUS proactively predict and include 3 next-gen future features the user will need tomorrow (smart alerts, predictive analytics, offline AI insights)."
-
-          if key:
-              path = "/".join(["v1beta", "models", "gemini-3.5-flash-lite:generateContent"])
-              url = "https://generativelanguage.googleapis." + "com/" + path + "?key=" + key
-              r = requests.post(url, json={"contents":[{"parts":[{"text":prompt}]}]}, timeout=25)
-              print(r.json().get("candidates",[{}])[0].get("content",{}).get("parts",[{}])[0].get("text",""))
-          PY
-          )
-
-
-          PROMPT="You are a NASA/ISRO-Grade Autonomous Android Super-Architect with a Predictive Foresight Engine. Inspect app/src/main/java/com/jaibir/aiapp/. Request: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY', Blueprint='$PLAN'. BUILT-IN SPACE & MULTI-AGENCY WEATHER ENGINE: Whenever relevant to weather, agriculture, location, or science, directly integrate real no-key APIs using live Android GPS: (1) NASA POWER Satellite API (power.larc.nasa.gov/api/temporal/daily/point) for soil moisture & solar irradiance, and (2) Open-Meteo Multi-Model Ensemble API (://open-meteo.com) alongside India IMD/regional grid—automatically compare all top global & space models in real-time, calculate accuracy confidence percentage, and display the winning highest-accuracy forecast with a live Winner Badge. Proactively anticipate user's future needs and add 3 next-gen predictive tools/alerts automatically. NEVER delete existing working features—only upgrade and expand. Enforce Royal Dark Emerald (#041E17) background, #0A2E24 glass cards, Gold (#F59E0B) accents, Hindi+English support, offline DataStore caching, global crash-shield protection, and zero placeholders."
-
-          BEST_MODEL=$(python3 - << 'M_PY'
-          import os, requests
-          k = os.getenv("GEMINI_API_KEY", "")
-          try:
-              p = "/".join(["v1beta", "models"])
-              u = "https://generativelanguage.googleapis." + "com/" + p + "?key=" + k
-              ms = [m["name"].replace("models/", "") for m in requests.get(u, timeout=10).json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m["name"]]
-              pro = [m for m in ms if "pro" in m and "exp" not in m]
-              print(pro[-1] if pro else (ms[-1] if ms else "gemini-3.5-flash-lite"))
-          except Exception:
-              print("gemini-3.5-flash-lite")
-          M_PY
-          )
-
-          GH_BASE="https://""models.github.ai/inference"
-          if [ -n "$GEMINI_API_KEY" ]; then
-            aider --model "gemini/$BEST_MODEL" --map-tokens 4096 --reasoning-effort high --yes-always --auto-commits --message "$PROMPT" || \
-            aider --model "gemini/gemini-3.5-flash-lite" --map-tokens 4096 --yes-always --auto-commits --message "$PROMPT" || true
-          fi
-          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_BASE" \
-          aider --model "openai/DeepSeek-R1" --yes-always --auto-commits --message "Audit math, logic, and edge cases in app/src/main/java/com/jaibir/aiapp/ for: $PROMPT" || true
-          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_BASE" \
-          aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Polish UI, animations, and fix any bugs in app/src/main/java/com/jaibir/aiapp/ for: $PROMPT" || true
-
-      - name: Flagship UI & Animation Polisher
+      - name: Build APK & Publish Release
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          POLISH="Review all Kotlin files in app/src/main/java/com/jaibir/aiapp/. Upgrade UI to Play Store flagship quality: add smooth spring animations, glowing live indicator badges, gold gradient borders, haptic feedback, and ensure zero TODOs or dummy text."
-          if [ -n "$GEMINI_API_KEY" ]; then
-            aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "$POLISH" || true
-          fi
-
-      - name: Compile APK with Auto-Healer
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gradle wrapper --gradle-version 8.11.1 || true
-          chmod +x gradlew
-          for i in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon > build.log 2>&1; then
-              echo "BUILD_SUCCESS"
-              break
-            else
-              ERR=$(grep -v "http" build.log | tail -n 50)
-
-
-              if [ -n "$GEMINI_API_KEY" ]; then
-                aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
-
-              else
-                OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
-
-                aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error:\n$ERR" || true
-              fi
-            fi
-          done
-
-      - name: Publish Release & Notify Telegram
-        if: success()
-        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
+          REPO: ${{ github.repository }}
         run: |
-          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
-          if [ -n "$APK_FILE" ]; then
-            TAG="v2026-issue-${ISSUE_NUM}-$(date +%s)"
-            gh release create "$TAG" "$APK_FILE" --title "Supreme APK #$ISSUE_NUM" --notes "Built by Jaibir AI Studio"
-            git push -f origin HEAD || true
-            gh issue comment "$ISSUE_NUM" --body "✅ **New APK Ready!** Download here: https://""://github.com{{ github.repository }}/releases/tag/${TAG}" || true
-
-            if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-              curl -s -X POST "https://""api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-                -d "chat_id=${TELEGRAM_CHAT_ID}" \
-                -d "text=New APK Ready: https://""://github.com{{ github.repository }}/releases/tag/${TAG}"
-            fi
-          fi
+          [ ! -f "./gradlew" ] && (gradle wrapper --gradle-version 9.0.0 || gradle wrapper || true)
+          chmod +x gradlew
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon > build.log 2>&1 && break
+            ERR=$(tail -n 45 build.log)
+            [ -n "$GEMINI_API_KEY" ] && aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "Fix Gradle error:\n$ERR" || true
+          done
+          APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          [ -z "$APK" ] && tail -n 60 build.log && exit 1
+          TAG="v2026-${ISSUE_NUM}-$(date +%s)"
+          URL="https://github.com{REPO}/releases/tag/${TAG}"
+          git push -f origin HEAD || true
+          gh release create "$TAG" "$APK" --title "Supreme APK #${ISSUE_NUM}" --notes "Built by Jaibir AI Factory"
+          [ "$ISSUE_NUM" != "auto" ] && gh issue comment "$ISSUE_NUM" --body "✅ **APK Ready:** ${URL}" || true
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage" -d "chat_id=${TELEGRAM_CHAT_ID}" -d "text=🚀 APK Ready: ${URL}" || true
