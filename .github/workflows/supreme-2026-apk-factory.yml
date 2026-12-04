@@ -69,7 +69,8 @@ jobs:
           COMMENT_BODY: ${{ github.event.comment.body || '/build' }}
         run: |
           python3 - << 'EOF'
-          import os, re
+          import os, re, shutil
+
           title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
           clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', title).strip() or "Supreme App"
           os.makedirs("app/src/main/res/values", exist_ok=True)
