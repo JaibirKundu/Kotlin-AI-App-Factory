@@ -559,3 +559,66 @@ jobs:
           boot_local_fallback
           aider --model "ollama_chat/qwen2.5-coder:7b" --yes-always --auto-commits --message "$ARCHITECT_PROMPT" || true
         fi
+    - name: Stage 3 - Auto App Name, HD Icon, Zero-White-Screen & Self-Healing Build
+      if: steps.target.outputs.has_issue == 'true'
+      env:
+        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        OLLAMA_API_BASE: http://127.0.0.1:11434
+        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
+      run: |
+        ISSUE_TITLE=$(cat .issue_title.txt)
+        export ISSUE_TITLE
+        GH_BASE="https://models.github" + ".ai/inference"
+        export GH_MODELS_BASE="$GH_BASE"
+
+        python3 - << 'EOF'
+        import os, re, glob
+        from PIL import Image, ImageDraw
+
+        gfile = "app/build.gradle.kts"
+        if os.path.exists(gfile):
+            txt = open(gfile).read()
+            txt = re.sub(r'compileSdk\s*=\s*\d+', 'compileSdk = 35', txt)
+            txt = re.sub(r'targetSdk\s*=\s*\d+', 'targetSdk = 35', txt)
+            open(gfile, "w").write(txt)
+            print("Auto-Modernizer: Enforced stable compileSdk = 35 & targetSdk = 35")
+
+        raw_title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
+        clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', raw_title).strip() or "Supreme App"
+        res_dir = "app/src/main/res"
+        ns = "http://schemas.android" + ".com/apk/res/android"
+
+        if os.path.exists("app/src/main"):
+            for vdir in ["values", "values-hi"]:
+                vpath = os.path.join(res_dir, vdir)
+                os.makedirs(vpath, exist_ok=True)
+                sfile = os.path.join(vpath, "strings.xml")
+                open(sfile, "w").write(f'<resources>\n    <string name="app_name">{clean_name}</string>\n</resources>\n')
+                tfile = os.path.join(vpath, "themes.xml")
+                open(tfile, "w").write(
+                    f'<resources xmlns:tools="http://android.com">\n'
+                    f'    <style name="Theme.SupremeApp" parent="android:Theme.Material.NoActionBar">\n'
+                    f'        <item name="android:windowBackground">#041E17</item>\n'
+                    f'        <item name="android:statusBarColor">#041E17</item>\n'
+                    f'        <item name="android:navigationBarColor">#041E17</item>\n'
+                    f'    </style>\n</resources>\n'
+                )
+            print("Auto App Name & Zero-White-Screen Royal Emerald Theme Locked:", clean_name)
+
+            for old_ic in glob.glob(os.path.join(res_dir, "mipmap-*", "ic_launcher*.webp")):
+                os.remove(old_ic)
+
+            title = raw_title.lower()
+            if any(k in title for k in ["land", "bigha", "bhumi", "khet", "patwari", "haryana", "kanal", "marla", "plot", "zameen", "भूमि"]):
+                c1, c2, accent = (4, 30, 23), (16, 108, 72), "#F59E0B"
+                fg_paths = '<path android:fillColor="#81C784" android:pathData="M18,68 Q54,48 90,68 L90,92 L18,92 Z"/><path android:fillColor="#2E7D32" android:pathData="M18,76 Q54,58 90,76 L90,92 L18,92 Z"/><path android:fillColor="#F59E0B" android:pathData="M54,24 A12,12 0 1,0 54,48 A12,12 0 1,0 54,24 Z"/><path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:fillColor="#00000000" android:pathData="M34,64 L54,46 L74,64 M54,46 L54,86"/>'
+            elif any(k in title for k in ["health", "med", "doctor", "hospital", "fitness"]):
+                c1, c2, accent = (183, 28, 28), (229, 57, 53), "#FFFFFF"
+                fg_paths = '<path android:fillColor="#FFFFFF" android:pathData="M46,28 H62 V46 H80 V62 H62 V80 H46 V62 H28 V46 H46 Z"/>'
+            elif any(k in title for k in ["money", "finance", "paisa", "khata", "bank", "emi", "loan"]):
+                c1, c2, accent = (13, 71, 161), (25, 118, 210), "#F59E0B"
+                fg_paths = '<path android:fillColor="#F59E0B" android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"/><path android:strokeColor="#0D47A1" android:strokeWidth="4" android:fillColor="#00000000" android:pathData="M44,40 H64 M44,50 H64 M54,40 L44,68 M50,55 L64,68"/>'
+            else:
+                c1, c2, accent = (4, 30, 23), (20, 120, 82), "#F59E0B"
+                fg_paths = '<path android:fillColor="#F59E0B" android:pathData="M54,24 L63,45 L85,45 L67,58 L74,80 L54,66 L34,80 L41,58 L23,45 L45,45 Z"/>'
