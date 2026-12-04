@@ -217,3 +217,63 @@ jobs:
             except Exception:
                 pass
         gm = live_gm or gm
+        best_or = "openrouter/qwen/qwen3-coder:free"
+        if op:
+            try:
+                or_host = "https://openrouter" + ".ai"
+                resp = requests.get(f"{or_host}/api/v1/models", timeout=8).json()
+                free_coders = [
+                    m["id"] for m in resp.get("data", [])
+                    if ":free" in m.get("id", "") and (
+                        "coder" in m["id"] or "deepseek" in m["id"] or "qwen" in m["id"]
+                    )
+                ]
+                if free_coders:
+                    best_or = "openrouter/" + free_coders[0]
+            except Exception:
+                pass
+
+        gh_base = "https://models.github" + ".ai/inference"
+        groq_base = "https://api.groq" + ".com/openai/v1"
+        mistral_base = "https://api.mistral" + ".ai/v1"
+
+        print(f'export GEMINI_KEYS_LIST="{":".join(gm)}"')
+        print(f'export OPENROUTER_KEYS_LIST="{":".join(op)}"')
+        print(f'export GROQ_KEYS_LIST="{":".join(gq)}"')
+        print(f'export MISTRAL_KEYS_LIST="{":".join(ms)}"')
+        print(f'export COHERE_KEYS_LIST="{":".join(co)}"')
+        print(f'export HF_KEYS_LIST="{":".join(hf)}"')
+        print(f'export OPENAI_KEYS_LIST="{":".join(oa)}"')
+        print(f'export BEST_GEMINI_MODEL="{best_gemini}"')
+        print(f'export BEST_OR_MODEL="{best_or}"')
+        print(f'export GH_MODELS_BASE="{gh_base}"')
+        print(f'export GROQ_API_BASE="{groq_base}"')
+        print(f'export MISTRAL_API_BASE="{mistral_base}"')
+        if gm: print(f'export GEMINI_API_KEY="{gm[0]}"')
+        if op: print(f'export OPENROUTER_API_KEY="{op[0]}"')
+        if gq: print(f'export GROQ_API_KEY="{gq[0]}"')
+        if ms: print(f'export MISTRAL_API_KEY="{ms[0]}"')
+        if oa: print(f'export OPENAI_API_KEY="{oa[0]}"')
+        print(f'echo "300000% Council Active: {len(gm)} GM, {len(op)} OR, {len(gq)} Groq + ChatGPT GPT-4o"')
+        EOF
+        )"
+
+        export LITELLM_NUM_RETRIES=1
+        export LITELLM_REQUEST_TIMEOUT=45
+
+        rotate_keys() {
+          [ -n "$GEMINI_KEYS_LIST" ] && export GEMINI_API_KEY=$(echo "$GEMINI_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
+          [ -n "$OPENROUTER_KEYS_LIST" ] && export OPENROUTER_API_KEY=$(echo "$OPENROUTER_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
+          [ -n "$GROQ_KEYS_LIST" ] && export GROQ_API_KEY=$(echo "$GROQ_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
+          [ -n "$MISTRAL_KEYS_LIST" ] && export MISTRAL_API_KEY=$(echo "$MISTRAL_KEYS_LIST" | tr ':' '\n' | shuf -n 1)
+        }
+
+        boot_local_fallback() {
+          if ! pgrep -x "ollama" > /dev/null; then
+            OL_SH="https://ollama" + ".com/install.sh"
+            curl -fsSL "https://ollama.com" | sh
+            ollama serve &
+            sleep 5
+            ollama pull qwen2.5-coder:7b
+          fi
+        }
