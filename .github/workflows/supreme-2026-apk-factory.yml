@@ -655,7 +655,7 @@ jobs:
         fi
 
         if [ "$BUILD_OK" -eq 1 ]; then
-          python3 - << 'EOF'
+          python3 - <<- 'EOF'
           import os, glob, json, hashlib
           apks = glob.glob("app/build/outputs/apk/debug/*.apk")
           meta = json.load(open(".app_meta.json")) if os.path.exists(".app_meta.json") else {}
