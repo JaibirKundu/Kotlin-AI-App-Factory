@@ -51,3 +51,28 @@ jobs:
       - name: Install AI Coding Tools
         run: |
           pip install --quiet aider-chat pillow requests pyyaml
+      - name: AI Architect & Code Builder
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title || 'Haryana Land & Murabba AI' }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+          COMMENT_BODY: ${{ github.event.comment.body || '/build' }}
+        run: |
+          python3 - << 'EOF'
+          import os, re
+          title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
+          clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', title).strip() or "Supreme App"
+          os.makedirs("app/src/main/res/values", exist_ok=True)
+          open("app/src/main/res/values/strings.xml", "w").write(f'<resources><string name="app_name">{clean_name}</string></resources>')
+          EOF
+
+          PROMPT="You are an expert Android Jetpack Compose architect. Build/upgrade the app in app/src/main/java/com/jaibir/aiapp/ for: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY'. MANDATORY UI: Royal Dark Emerald (#041E17) deep background, #0A2E24 glass cards, Gold (#F59E0B) accents, pure Hindi + English toggle, smooth bottom navigation tabs, and 100% real working math/logic with zero placeholders."
+
+          if [ -n "$GEMINI_API_KEY" ]; then
+            aider --model "gemini/gemini-2.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
+            aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$PROMPT" || true
+          else
+            OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://github.ai" \
+            aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$PROMPT" || true
+          fi
