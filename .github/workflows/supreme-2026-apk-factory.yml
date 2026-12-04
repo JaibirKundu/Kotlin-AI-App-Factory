@@ -337,3 +337,44 @@ jobs:
             ollama pull qwen2.5-coder:7b
           fi
         }
+        ISSUE_TITLE=$(cat .issue_title.txt)
+        ISSUE_BODY=$(cat .issue_body.txt)
+        EXTRA_CMD=$(cat .issue_cmd.txt)
+        MEMORY_NOTES=$(cat FACTORY_MEMORY.md)
+
+        CORE_STANDARDS=$(cat << 'STANDARDS_EOF'
+        MANDATORY 2026-2050 SOVEREIGN ENGINEERING STANDARDS:
+        (1) ZERO-BLANK-SCREEN & 120Hz RESPONSIVE UI: Lock root theme &
+        MainActivity background to Royal Dark Emerald (#041E17) with Gold
+        (#F59E0B) accents (NEVER white background). Adapt to every phone,
+        notch & tablet using BoxWithConstraints + systemBarsPadding().
+        (2) PURE DEVANAGARI HINDI + ENGLISH (0ms HOT-SWAP): Provide an
+        instant top-bar 'हिं / EN' toggle switching all UI labels, units
+        & receipts between pure Devanagari Hindi and English offline.
+        (3) MODULAR ARCHITECTURE: Split code cleanly into Kotlin files under
+        app/src/main/java/com/jaibir/aiapp/ (domain/math/, domain/nlp/,
+        data/local/, ui/components/, ui/screens/, utils/, doctor/).
+        (4) PERMANENT VERIFIED HARYANA & ALL-INDIA PATWARI CONSTANTS:
+        Haryana/Punjab/HP/JK Scale: 1 Karam = 66 inches = 5.5 ft (NEVER
+        57 in or 4.75 ft), 1 Gattha = 3 Karam = 16.5 ft, 1 Jareeb/Chain =
+        12 Karam = 66 ft, 1 Sarsahi = 30.25 sq ft (3.361111 Gaj),
+        1 Marla = 9 Sarsahi = 272.25 sq ft (30.25 Gaj) [Urban HSVP/GMADA
+        = 225 sq ft / 25 Gaj toggle], 1 Kanal = 20 Marla = 5445 sq ft
+        (605 Gaj), 1 Killa/Acre = 8 Kanal = 160 Marla = 40x36 Karam
+        (220x198 ft) = 43560 sq ft (4840 Gaj).
+        TRUE 25-Killa Murabba (5x5 grid) MUST use Boustrophedon Serpentine:
+        Row1(N) 1->2->3->4->5, Row2 10<-9<-8<-7<-6 (Killa 6 South of 5),
+        Row3 11->12->13->14->15, Row4 20<-19<-18<-17<-16,
+        Row5(S) 21->22->23->24->25.
+        All-India 24 Units: Pucca Bigha=27225 sq ft (3025 Gaj), Kachha
+        Bigha=9075 sq ft (1008.33 Gaj), Biswa=1361.25 sq ft (151.25 Gaj),
+        MP Bigha=12000 sq ft (Kattha=600), Bihar Bigha=27220 sq ft
+        (Kattha=1361.25, Dhur=68.0625), WB/Assam Bigha=14400 sq ft
+        (WB Kattha=720, Chatak=45, Assam Lessa=144), Gujarat Vigha=17424,
+        Guntha=1089, Cent/Decimal/Dismil=435.6, Ground=2400, Ankanam=72,
+        Kuncham=4356, Hectare=107639.1 sq ft.
+        (5) ZERO UI CLIPPING: Never cut right-side numbers in tables (use
+        2-row cards), never overlap text on 2D/3D CAD canvases, use free
+        Esri/OSM tiles & native Android ML Kit OCR + SpeechRecognizer + TTS.
+        STANDARDS_EOF
+        )
