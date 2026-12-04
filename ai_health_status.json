@@ -1,0 +1,20 @@
+{
+  "healthy": [
+    "OpenRouter-Free",
+    "Cohere-AI",
+    "GitHub-Models-GPT4o"
+  ],
+  "failed": [
+    "Gemini-G0 (404)",
+    "Gemini-G1 (404)",
+    "Gemini-G2 (404)",
+    "Gemini-G3 (404)",
+    "Gemini-G4 (404)",
+    "Mistral-AI (404)"
+  ],
+  "latencies_ms": {
+    "OpenRouter-Free": 183,
+    "Cohere-AI": 322,
+    "GitHub-Models-GPT4o": 509
+  }
+}
