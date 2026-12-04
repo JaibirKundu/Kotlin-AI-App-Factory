@@ -76,3 +76,43 @@ jobs:
             OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://github.ai" \
             aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$PROMPT" || true
           fi
+      - name: Compile APK with Auto-Healer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gradle wrapper --gradle-version 8.11.1 || true
+          chmod +x gradlew
+          for i in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon > build.log 2>&1; then
+              echo "BUILD_SUCCESS"
+              break
+            else
+              ERR=$(tail -n 60 build.log)
+              if [ -n "$GEMINI_API_KEY" ]; then
+                aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
+              else
+                OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://github.ai" \
+                aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error:\n$ERR" || true
+              fi
+            fi
+          done
+
+      - name: Publish Release & Notify Telegram
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
+        run: |
+          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          if [ -n "$APK_FILE" ]; then
+            TAG="v2026-issue-${ISSUE_NUM}-$(date +%s)"
+            gh release create "$TAG" "$APK_FILE" --title "Supreme APK #$ISSUE_NUM" --notes "Built by Jaibir AI Studio"
+            if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+              curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage" \
+                -d "chat_id=${TELEGRAM_CHAT_ID}" \
+                -d "text=✅ New APK Ready: https://github.com{{ github.repository }}/releases/tag/${TAG}"
+            fi
+          fi
