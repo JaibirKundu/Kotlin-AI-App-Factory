@@ -125,14 +125,16 @@ jobs:
           M_PY
           )
 
+          GH_BASE="https://""models.github.ai/inference"
           if [ -n "$GEMINI_API_KEY" ]; then
             aider --model "gemini/$BEST_MODEL" --map-tokens 4096 --reasoning-effort high --yes-always --auto-commits --message "$PROMPT" || \
-            aider --model "gemini/gemini-3.5-flash-lite" --map-tokens 4096 --reasoning-effort high --yes-always --auto-commits --message "$PROMPT"
-          else
-            OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
-
-            aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$PROMPT" || true
+            aider --model "gemini/gemini-3.5-flash-lite" --map-tokens 4096 --yes-always --auto-commits --message "$PROMPT" || true
           fi
+          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_BASE" \
+          aider --model "openai/DeepSeek-R1" --yes-always --auto-commits --message "Audit math, logic, and edge cases in app/src/main/java/com/jaibir/aiapp/ for: $PROMPT" || true
+          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_BASE" \
+          aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Polish UI, animations, and fix any bugs in app/src/main/java/com/jaibir/aiapp/ for: $PROMPT" || true
+
       - name: Flagship UI & Animation Polisher
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
