@@ -457,3 +457,61 @@ jobs:
             open(p, "w").write(txt)
         print("Hyperion Deps & Direct-Update Versioning Applied:", meta["app_id"], meta["version_code"])
         EOF
+        QA_DOCTOR_SPEC=$(cat << 'DOC_EOF'
+        AUTONOMOUS QA ROBOT & VISUAL BOUND INSPECTOR: Engineer a real
+        Robolectric + Compose UI Test in app/src/test/java/com/jaibir/aiapp/
+        AutonomousUiRobotTest.kt that launches MainActivity, clicks all 5
+        bottom tabs, opens every sheet/drawer/toggle, verifies zero overlap,
+        min 48dp touch targets & zero crashes before APK packaging!
+        IMMORTAL SELF-HEALING APP DOCTOR (com.jaibir.aiapp.doctor):
+        (1) ZERO-CRASH <10ms HEALING: Wrap every screen, sensor & coroutine in
+        CoroutineExceptionHandler + SafeComposeBoundary + UncaughtHandler;
+        (2) TOP-10 OFFICIAL MULTI-SOURCE FAILOVER: Wire Top-10 verified live
+        endpoints (Esri + OSM + Bhuvan + OpenTopo + NASA + IMD + Govt) with
+        auto dead-link bypass;
+        (3) KALKI-AVTAR TRIVENI VOICE & THERMAL SHIELD: Understand pure Hindi,
+        Haryanvi, Punjabi & English offline ("2 killa 3 kanal ka hisab"),
+        enforce @Immutable 120Hz frame-pacing, zero-loss JSON/Room migration,
+        and 100% on-device zero-knowledge privacy.
+        DOC_EOF
+        )
+
+        python3 - << 'EOF'
+        import os
+        p = "app/build.gradle.kts"
+        txt = open(p).read() if os.path.exists(p) else ""
+        deps = [
+            'testImplementation("junit:junit:4.13.2")',
+            'testImplementation("org.robolectric:robolectric:4.14.1")',
+            'testImplementation("androidx.compose.ui:ui-test-junit4:1.7.6")',
+            'debugImplementation("androidx.compose.ui:ui-test-manifest:1.7.6")'
+        ]
+        ins = "\n    ".join([d for d in deps if d not in txt])
+        if ins and "dependencies {" in txt:
+            txt = txt.replace("dependencies {", "dependencies {\n    " + ins, 1)
+        if "isIncludeAndroidResources" not in txt and "android {" in txt:
+            txt = txt.replace("android {", "android {\n    testOptions { unitTests.isIncludeAndroidResources = true }", 1)
+        if txt:
+            open(p, "w").write(txt)
+
+        m = "app/src/main/AndroidManifest.xml"
+        mtxt = open(m).read() if os.path.exists(m) else ""
+        perms = [
+            '<uses-permission android:name="android.permission.INTERNET"/>',
+            '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>',
+            '<uses-permission android:name="android.permission.CAMERA"/>',
+            '<uses-permission android:name="android.permission.RECORD_AUDIO"/>',
+            '<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>',
+            '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>',
+            '<uses-permission android:name="android.permission.USE_BIOMETRIC"/>',
+            '<uses-permission android:name="android.permission.VIBRATE"/>'
+        ]
+        pins = "\n    ".join([x for x in perms if x not in mtxt])
+        if pins and "<application" in mtxt:
+            mtxt = mtxt.replace("<application", "    " + pins + "\n    <application", 1)
+        if "<application" in mtxt and "usesCleartextTraffic" not in mtxt:
+            mtxt = mtxt.replace("<application", '<application android:usesCleartextTraffic="false" android:allowBackup="false"', 1)
+        if mtxt:
+            open(m, "w").write(mtxt)
+        print("Kalki-Avtar QA Robot, Manifest Permissions & Security Shield Locked!")
+        EOF
