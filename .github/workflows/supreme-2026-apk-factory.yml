@@ -532,7 +532,8 @@ jobs:
       run: |
         ISSUE_TITLE=$(cat .issue_title.txt)
         export ISSUE_TITLE
-        GH_BASE="https://models.github" + ".ai/inference"
+        GH_BASE="https://github.ai"
+
         export GH_MODELS_BASE="$GH_BASE"
 
         python3 - << 'EOF'
