@@ -655,7 +655,7 @@ jobs:
         fi
 
         if [ "$BUILD_OK" -eq 1 ]; then
-          python3 - <<- 'EOF'
+          python3 - << 'EOF'
           import os, glob, json, hashlib
           apks = glob.glob("app/build/outputs/apk/debug/*.apk")
           meta = json.load(open(".app_meta.json")) if os.path.exists(".app_meta.json") else {}
@@ -673,7 +673,7 @@ jobs:
               if meta.get("app_id", "") not in old:
                   open("README.md", "w").write(old + row)
               print("Portfolio README & SHA-256 Updated:", sha[:16])
-        EOF
+              EOF
         fi
 
         cp .app_meta.json .app_meta_final.json 2>/dev/null || true
