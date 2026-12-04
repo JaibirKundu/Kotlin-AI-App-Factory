@@ -80,8 +80,8 @@ jobs:
           PROMPT="You are an expert Android Jetpack Compose architect. Build/upgrade the app in app/src/main/java/com/jaibir/aiapp/ for: Title='$ISSUE_TITLE', Details='$ISSUE_BODY', Command='$COMMENT_BODY'. MANDATORY UI: Royal Dark Emerald (#041E17) deep background, #0A2E24 glass cards, Gold (#F59E0B) accents, pure Hindi + English toggle, smooth bottom navigation tabs, and 100% real working math/logic with zero placeholders."
 
           if [ -n "$GEMINI_API_KEY" ]; then
-            aider --model "gemini/gemini-2.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
-            aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$PROMPT" || true
+            aider --model "gemini/gemini-3.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
+            aider --model "gemini/gemini-3.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
           else
             OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
 
@@ -103,7 +103,8 @@ jobs:
 
 
               if [ -n "$GEMINI_API_KEY" ]; then
-                aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
+                aider --model "gemini/gemini-3.5-flash-lite" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
+
               else
                 OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
 
