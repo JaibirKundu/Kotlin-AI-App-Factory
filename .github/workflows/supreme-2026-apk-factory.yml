@@ -70,6 +70,7 @@ jobs:
         run: |
           python3 - << 'EOF'
           import os, re, shutil
+          shutil.rmtree("app/src/main/res/mipmap-anydpi-v26", ignore_errors=True)
 
           title = os.getenv("ISSUE_TITLE", "Supreme App").strip()
           clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', title).strip() or "Supreme App"
