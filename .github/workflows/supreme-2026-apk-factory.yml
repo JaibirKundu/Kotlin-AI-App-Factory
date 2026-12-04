@@ -92,7 +92,12 @@ jobs:
           key = os.getenv("GEMINI_API_KEY", "")
           prompt = f"Create a crisp 5-point technical architecture blueprint for Android Jetpack Compose app: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}. List exact screens, formulas, and UI components."
           if key:
-              r = requests.post(f"https://""://googleapis.com{key}", json={"contents":[{"parts":[{"text":prompt}]}]}, timeout=25)
+                        path = "/".join(["v1beta", "models", "gemini-3.5-flash-lite:generateContent"])
+              url = "https://generativelanguage.googleapis." + "com/" + path + "?key=" + key
+
+              r = requests.post(url, json={"contents":[{"parts":[{"text":prompt}]}]}, timeout=25)
+
+
               print(r.json().get("candidates",[{}])[0].get("content",{}).get("parts",[{}])[0].get("text",""))
           PY
           )
