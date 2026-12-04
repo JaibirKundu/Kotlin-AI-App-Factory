@@ -673,7 +673,7 @@ jobs:
               if meta.get("app_id", "") not in old:
                   open("README.md", "w").write(old + row)
               print("Portfolio README & SHA-256 Updated:", sha[:16])
-          EOF
+        EOF
         fi
 
         cp .app_meta.json .app_meta_final.json 2>/dev/null || true
