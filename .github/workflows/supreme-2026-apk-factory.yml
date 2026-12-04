@@ -136,6 +136,9 @@ jobs:
           if [ -n "$APK_FILE" ]; then
             TAG="v2026-issue-${ISSUE_NUM}-$(date +%s)"
             gh release create "$TAG" "$APK_FILE" --title "Supreme APK #$ISSUE_NUM" --notes "Built by Jaibir AI Studio"
+            git push -f origin HEAD || true
+            gh issue comment "$ISSUE_NUM" --body "✅ **New APK Ready!** Download here: https://""://github.com{{ github.repository }}/releases/tag/${TAG}" || true
+
             if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
               curl -s -X POST "https://""api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
                 -d "chat_id=${TELEGRAM_CHAT_ID}" \
