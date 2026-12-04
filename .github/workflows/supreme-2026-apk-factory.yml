@@ -161,3 +161,59 @@ jobs:
         }))
         print(f"Target -> Issue #{num}: {title} | {app_id} | v{v_name}")
         EOF
+    - name: Stage 1 & 2 - 30000% 10-Brain Omni-Council & Architect
+      if: steps.target.outputs.has_issue == 'true'
+      env:
+        ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        OLLAMA_API_BASE: http://127.0.0.1:11434
+        ISSUE_NUM: ${{ steps.target.outputs.issue_number }}
+      run: |
+        BRANCH_NAME="app-issue-$ISSUE_NUM"
+        if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+          git fetch origin "$BRANCH_NAME"
+          git checkout -B "$BRANCH_NAME" "origin/$BRANCH_NAME"
+        else
+          git checkout -B "$BRANCH_NAME"
+        fi
+
+        [ -f FACTORY_MEMORY.md ] || echo "# Supreme 2026 Factory Knowledge Memory" > FACTORY_MEMORY.md
+        [ -f FACTORY_BRAIN.json ] || echo '{"fixes":{}}' > FACTORY_BRAIN.json
+        [ -f AI_LEADERBOARD.json ] || echo '{"scores":{}}' > AI_LEADERBOARD.json
+
+        eval "$(python3 - << 'EOF'
+        import os, json, random, requests
+
+        sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
+        gm = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
+        op = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
+        gq = [v.strip() for k, v in sec.items() if k.startswith("GROQ_API_KEY") and v.strip()]
+        ms = [v.strip() for k, v in sec.items() if k.startswith("MISTRAL_API_KEY") and v.strip()]
+        co = [v.strip() for k, v in sec.items() if k.startswith("COHERE_API_KEY") and v.strip()]
+        hf = [v.strip() for k, v in sec.items() if k.startswith("HF_TOKEN") and v.strip()]
+        oa = [v.strip() for k, v in sec.items() if k.startswith("OPENAI_API_KEY") and v.strip()]
+        random.shuffle(gm)
+        random.shuffle(op)
+
+        g_host = "https://generativelanguage.googleapis" + ".com"
+        live_gm = []
+        best_gemini = "gemini/gemini-2.5-flash"
+        for k in gm:
+            try:
+                resp = requests.get(f"{g_host}/v1beta/models?key={k}", timeout=5)
+                if resp.status_code == 200:
+                    live_gm.append(k)
+                    if len(live_gm) == 1:
+                        models = [
+                            m["name"].replace("models/", "")
+                            for m in resp.json().get("models", [])
+                            if "generateContent" in m.get("supportedGenerationMethods", [])
+                        ]
+                        for pref in ["gemini-3.5-pro", "gemini-3.5-flash", "gemini-2.5-pro", "gemini-2.5-flash"]:
+                            matches = [m for m in models if pref in m]
+                            if matches:
+                                best_gemini = "gemini/" + sorted(matches)[-1]
+                                break
+            except Exception:
+                pass
+        gm = live_gm or gm
