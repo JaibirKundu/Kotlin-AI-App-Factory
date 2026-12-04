@@ -50,7 +50,16 @@ jobs:
 
       - name: Install AI Coding Tools
         run: |
-          pip install --quiet aider-chat pillow requests pyyaml
+          pip install --quiet aider-chat pillow requests pyyaml    
+      - name: Switch to App Branch
+        env:
+          ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
+        run: |
+          git config user.name "Jaibir AI Studio"
+          git config user.email "studio@jaibir.ai"
+          git fetch origin || true
+          git checkout "app-issue-${ISSUE_NUM}" 2>/dev/null || git checkout -b "app-issue-${ISSUE_NUM}"
+
       - name: AI Architect & Code Builder
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
