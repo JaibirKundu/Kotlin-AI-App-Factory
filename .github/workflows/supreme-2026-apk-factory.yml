@@ -73,7 +73,8 @@ jobs:
             aider --model "gemini/gemini-2.5-pro" --yes-always --auto-commits --message "$PROMPT" || \
             aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$PROMPT" || true
           else
-            OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://github.ai" \
+            OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
+
             aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$PROMPT" || true
           fi
       - name: Compile APK with Auto-Healer
@@ -92,7 +93,8 @@ jobs:
               if [ -n "$GEMINI_API_KEY" ]; then
                 aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error without removing features:\n$ERR" || true
               else
-                OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://github.ai" \
+                OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="https://""models.github.ai/inference" \
+
                 aider --model "openai/gpt-4o" --yes-always --auto-commits --message "Fix this exact Android Gradle compile error:\n$ERR" || true
               fi
             fi
