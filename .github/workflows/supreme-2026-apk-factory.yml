@@ -114,9 +114,9 @@ jobs:
             gh release create "$TAG" "$APK_FILE" --title "Supreme APK #$ISSUE_NUM" --notes "Built by Jaibir AI Studio"
             if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
               curl -s -X POST "https://""api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-
+                -d "chat_id=${TELEGRAM_CHAT_ID}" \
                 -d "text=New APK Ready: https://""://github.com{{ github.repository }}/releases/tag/${TAG}"
-
-                -d "text=✅ New APK Ready: https://github.com{{ github.repository }}/releases/tag/${TAG}"
             fi
           fi
+
+
