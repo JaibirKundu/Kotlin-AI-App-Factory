@@ -1,59 +1,27 @@
 name: Supreme 2026-2050 Sovereign Omniverse APK Factory
 
 on:
-  issues:
-    types: [opened]
-  issue_comment:
-    types: [created]
-  schedule:
-    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       app_title:
-        description: 'App Title'
-        required: false
+        description: 'App Name / Feature'
+        required: true
         default: 'Haryana Land & Murabba AI'
+      build_prompt:
+        description: 'Build Instructions'
+        required: false
+        default: '/build'
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: write
   issues: write
-  models: read
-
-concurrency:
-  group: apk-factory-${{ github.event.issue.number || github.event_name }}
-  cancel-in-progress: false
 
 jobs:
-  heartbeat:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 kalki_auto_healer.py || true
-
   supreme-2026-factory:
-    if: >
-      github.event_name != 'schedule' &&
-      github.actor == 'JaibirKundu' && !github.event.issue.pull_request && (
-        github.event_name == 'workflow_dispatch' ||
-        github.event_name == 'issues' ||
-        (github.event_name == 'issue_comment' && (
-          startsWith(github.event.comment.body, '/build') ||
-          startsWith(github.event.comment.body, '/feature') ||
-          startsWith(github.event.comment.body, '/fix') ||
-          startsWith(github.event.comment.body, '/evolve')
-        ))
-      )
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -66,10 +34,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-          cache: 'gradle'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.0.0'
 
       - uses: actions/setup-python@v5
         with:
@@ -79,7 +43,7 @@ jobs:
         env:
           ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
         run: |
-          pip install --quiet aider-chat pillow requests pyyaml duckduckgo-search
+          pip install --quiet aider-chat pillow requests pyyaml
           git config user.name "Jaibir AI Studio"
           git config user.email "studio@jaibir.ai"
           git fetch origin --prune || true
@@ -95,11 +59,12 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
           COMMENT_BODY: ${{ github.event.comment.body || '/build' }}
         run: |
-          python3 -c 'import factory_council, json; print(json.dumps(factory_council.convene_10_brain_council("'"$ISSUE_TITLE"'")))' > plan.txt || echo "Compose App" > plan.txt
-          MSG="Build/upgrade app/src/main/java/com/jaibir/aiapp/ for '$ISSUE_TITLE' ($ISSUE_BODY $COMMENT_BODY). Plan: $(cat plan.txt). Rules: Zero TODOs, Royal Emerald (#041E17) + Gold (#F59E0B), Hindi+English toggle, offline DataStore, NASA POWER & Open-Meteo APIs."
-          [ -n "$GEMINI_API_KEY" ] && (aider --model "gemini/gemini-3.8-flash" --map-tokens 4096 --yes-always --auto-commits --message "$MSG" || true)
-          [ -n "$OPENROUTER_API_KEY" ] && OPENAI_API_KEY="$OPENROUTER_API_KEY" OPENAI_API_BASE="https://openrouter.ai" aider --model "openai/deepseek/deepseek-v4-pro" --yes-always --auto-commits --message "Audit & polish app/src/main/java/com/jaibir/aiapp/ for $ISSUE_TITLE" || true
-          [ -n "$MISTRAL_API_KEY" ] && OPENAI_API_KEY="$MISTRAL_API_KEY" OPENAI_API_BASE="https://mistral.ai" aider --model "openai/codestral-latest" --yes-always --auto-commits --message "Fix Kotlin imports & syntax in app/src/main/java/com/jaibir/aiapp/" || true
+          PLAN=$(python3 -c "import factory_council, json; print(json.dumps(factory_council.convene_10_brain_council('''$ISSUE_TITLE''', '''$ISSUE_BODY''', '''$COMMENT_BODY''')))")
+          TARGET="app/src/main/java/com/jaibir/aiapp/MainActivity.kt"
+          MSG="Upgrade ONLY $TARGET for '$ISSUE_TITLE' ($ISSUE_BODY $COMMENT_BODY). Plan: $PLAN. Output ONLY valid Kotlin code for package com.jaibir.aiapp."
+          [ -n "$GEMINI_API_KEY" ] && aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$MSG" "$TARGET"
+          [ -n "$OPENROUTER_API_KEY" ] && OPENAI_API_KEY="$OPENROUTER_API_KEY" OPENAI_API_BASE="https://openrouter.ai" aider --model "openai/deepseek/deepseek-chat" --yes-always --auto-commits --message "$MSG" "$TARGET"
+          [ -n "$MISTRAL_API_KEY" ] && OPENAI_API_KEY="$MISTRAL_API_KEY" OPENAI_API_BASE="https://mistral.ai" aider --model "openai/codestral-latest" --yes-always --auto-commits --message "$MSG" "$TARGET"
           python3 kalki_auto_healer.py || true
 
       - name: Build APK & Publish Release
@@ -111,18 +76,20 @@ jobs:
           ISSUE_NUM: ${{ github.event.issue.number || 'auto' }}
           REPO: ${{ github.repository }}
         run: |
-          [ ! -f "./gradlew" ] && (gradle wrapper --gradle-version 9.0.0 || gradle wrapper || true)
+          find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
+          if [ ! -f "./gradlew" ]; then
+            curl -sL https://gradle.org -o gradle.zip && unzip -q gradle.zip && ./gradle-9.0.0/bin/gradle wrapper --gradle-version 9.0.0 && rm -rf gradle.zip gradle-9.0.0
+          fi
           chmod +x gradlew
           for i in 1 2 3; do
             ./gradlew assembleDebug --no-daemon > build.log 2>&1 && break
             ERR=$(tail -n 45 build.log)
-            [ -n "$GEMINI_API_KEY" ] && aider --model "gemini/gemini-3.8-flash" --yes-always --auto-commits --message "Fix Gradle error:\n$ERR" || true
+            [ -n "$GEMINI_API_KEY" ] && aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "Fix Kotlin compile error in app/src/main/java/com/jaibir/aiapp/MainActivity.kt: $ERR" "app/src/main/java/com/jaibir/aiapp/MainActivity.kt"
           done
           APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
-          [ -z "$APK" ] && tail -n 60 build.log && exit 1
+          [ -z "$APK" ] && tail -n 40 build.log && exit 1
           TAG="v2026-${ISSUE_NUM}-$(date +%s)"
-          URL="https://github.com{REPO}/releases/tag/${TAG}"
-          git push -f origin HEAD || true
-          gh release create "$TAG" "$APK" --title "Supreme APK #${ISSUE_NUM}" --notes "Built by Jaibir AI Factory"
-          [ "$ISSUE_NUM" != "auto" ] && gh issue comment "$ISSUE_NUM" --body "✅ **APK Ready:** ${URL}" || true
-          [ -n "$TELEGRAM_BOT_TOKEN" ] && curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage" -d "chat_id=${TELEGRAM_CHAT_ID}" -d "text=🚀 APK Ready: ${URL}" || true
+          gh release create "$TAG" "$APK" --title "Supreme APK #${ISSUE_NUM}" --notes "Built by Jaibir 10-Brain AI Factory" || true
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage" -d chat_id="$TELEGRAM_CHAT_ID" -d text="🚀 New APK Ready: https://github.com{REPO}/releases/tag/${TAG}" || true
+          fi
