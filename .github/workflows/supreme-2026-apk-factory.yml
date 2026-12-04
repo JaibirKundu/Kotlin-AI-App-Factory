@@ -684,3 +684,48 @@ jobs:
             OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_MODELS_BASE" aider --model "openai/gpt-4o" --yes-always --auto-commits --message "$FIX_MSG" || true
           fi
         done
+        if [ "$BUILD_OK" -eq 1 ] && [ "$HAD_ERRORS" -eq 1 ]; then
+          OPENAI_API_KEY="$GH_TOKEN" OPENAI_API_BASE="$GH_MODELS_BASE" \
+            aider --model "openai/gpt-4o-mini" --yes-always --auto-commits \
+            --message "Append a 2-line concise lesson learned about the Gradle/Kotlin error fixed into FACTORY_MEMORY.md." || true
+        fi
+
+        if [ "$BUILD_OK" -eq 1 ]; then
+          python3 - << 'EOF'
+          import os, glob, json, hashlib
+          apks = glob.glob("app/build/outputs/apk/debug/*.apk")
+          meta = json.load(open(".app_meta.json")) if os.path.exists(".app_meta.json") else {}
+          if apks:
+              sha = hashlib.sha256(open(apks[0], "rb").read()).hexdigest()
+              sz = round(os.path.getsize(apks[0]) / (1024 * 1024), 2)
+              meta["sha256"] = sha
+              meta["size_mb"] = sz
+              open(".app_meta.json", "w").write(json.dumps(meta))
+              row = f"| {meta.get('title','App')} | `{meta.get('app_id','')}` | v{meta.get('version_name','1.0')} | {sz} MB | `{sha[:12]}...` |\n"
+              hdr = "# Supreme 2026-2050 Sovereign App Portfolio\n\n| App Name | Package ID | Version | Size | SHA-256 |\n|---|---|---|---|---|\n"
+              old = open("README.md").read() if os.path.exists("README.md") else hdr
+              if "| App Name |" not in old:
+                  old = hdr + old
+              if meta.get("app_id", "") not in old:
+                  open("README.md", "w").write(old + row)
+              print("Portfolio README & SHA-256 Updated:", sha[:16])
+          EOF
+        fi
+
+        cp .app_meta.json .app_meta_final.json 2>/dev/null || true
+        rm -f .issue_title.txt .issue_body.txt .issue_cmd.txt .app_meta.json
+        BRANCH_NAME="app-issue-$ISSUE_NUM"
+        git add README.md FACTORY_MEMORY.md 2>/dev/null || true
+        git commit -m "Update Sovereign Portfolio & Brain Memory" 2>/dev/null || true
+        git push -f origin "$BRANCH_NAME" || true
+        if [ "$BUILD_OK" -ne 1 ]; then
+          cat build_log.txt
+          exit 1
+        fi
+
+    - name: Upload Ready-to-Install 2026 Private APK
+      if: steps.target.outputs.has_issue == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: Supreme-2026-App-Issue-${{ steps.target.outputs.issue_number }}-APK
+        path: app/build/outputs/apk/debug/*.apk
