@@ -76,13 +76,15 @@ jobs:
           clean_name = re.sub(r'[^\w\s\u0900-\u097F-]', '', title).strip() or "Supreme App"
           os.makedirs("app/src/main/res/values", exist_ok=True)
           open("app/src/main/res/values/strings.xml", "w").write(f'<resources><string name="app_name">{clean_name}</string></resources>')
-          from PIL import Image, ImageDraw
+          from PIL import Image, ImageDraw, ImageFont
+          letter = (clean_name[0] if clean_name else "S").upper()
           for d in ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
               os.makedirs(f"app/src/main/res/{d}", exist_ok=True)
               img = Image.new("RGBA", (192, 192), (4, 30, 23, 255))
               draw = ImageDraw.Draw(img)
-              draw.rounded_rectangle([12, 12, 180, 180], radius=40, outline=(245, 158, 11, 255), width=8)
-              draw.ellipse([56, 56, 136, 136], fill=(245, 158, 11, 255))
+              draw.rounded_rectangle([10, 10, 182, 182], radius=44, fill=(10, 46, 36, 255), outline=(245, 158, 11, 255), width=8)
+              draw.rounded_rectangle([24, 24, 168, 168], radius=34, outline=(245, 158, 11, 110), width=3)
+              draw.text((76, 62), letter, fill=(245, 158, 11, 255), font=ImageFont.load_default(size=64))
               img.save(f"app/src/main/res/{d}/ic_launcher.png")
               img.save(f"app/src/main/res/{d}/ic_launcher_round.png")
 
