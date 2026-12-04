@@ -1,83 +1,80 @@
-name: Live App Idea & Tech Radar (GitHub, Android Blog, UI Trends)
+name: 🛰️ Kalki 2050 Autonomous Trend Hunter & Auto-Launcher
 
 on:
   schedule:
-    - cron: '0 3 * * *'
-  workflow_dispatch:
+    - cron: '30 20 * * *' # रोज़ रात 2:00 AM IST पर खुद चलेगा
+  workflow_dispatch: # आप मैन्युअल भी चला सकते हैं
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
-  fetch-live-trends:
+  hunt-and-launch:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Factory Repository
-        uses: actions/checkout@v6
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - name: Fetch Live GitHub Trending, Android Blog & AI App Ideas
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: 🧠 AI Trend Scanner & App Ideator
+        id: trend_ai
         env:
-          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          pip install --upgrade requests feedparser
-          python3 - << 'EOF'
-          import os, json, random, requests, feedparser
-          from datetime import datetime
+          node -e '
+          const https = require("https");
+          const prompt = `You are Kalki-2050 Autonomous App Strategist for India & Haryana. 
+          Generate ONE viral, high-utility Android App idea (in Hindi/English mix) that solves a real problem for farmers, patwaris, students, or local businesses in 2026. 
+          Include: Offline AI, Haryanvi/Hindi Voice UI, and UPI/AdMob monetization.
+          Return strictly JSON: {"title": "App Name AI", "body": "Full technical blueprint with features"}`;
 
-          sec = json.loads(os.getenv("ALL_SECRETS_JSON", "{}"))
-          or_keys = [v.strip() for k, v in sec.items() if k.startswith("OPENROUTER_API_KEY") and v.strip()]
-          gm_keys = [v.strip() for k, v in sec.items() if k.startswith("GEMINI_API_KEY") and v.strip()]
+          const data = JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          });
 
-          # 1. Live GitHub Trending Kotlin Android Repos
-          gh_url = "https://api.github" + ".com/search/repositories?q=language:kotlin+topic:android&sort=stars&order=desc&per_page=5"
+          const req = https.request({
+            hostname: "://googleapis.com",
+            path: "/v1beta/models/gemini-2.5-flash:generateContent?key=" + process.env.GEMINI_API_KEY,
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+          }, (res) => {
+            let body = "";
+            res.on("data", chunk => body += chunk);
+            res.on("end", () => {
+              try {
+                const parsed = JSON.parse(body);
+                let text = parsed.candidates[0].content.parts[0].text;
+                text = text.replace(/```json|```/g, "").trim();
+                const idea = JSON.parse(text);
+                require("fs").writeFileSync("idea.json", JSON.stringify(idea));
+              } catch (e) {
+                require("fs").writeFileSync("idea.json", JSON.stringify({
+                  title: "हरियाणा किसान मंडी व भूमि AI",
+                  body: "ऑफलाइन पटवारी गणित + लाइव मंडी भाव + हरियाणवी वॉइस असिस्टेंट + UPI प्रीमियम"
+                }));
+              }
+            });
+          });
+          req.write(data);
+          req.end();
+          '
+          sleep 5
 
-
-
-
-
-          gh_data = requests.get(gh_url, timeout=15).json().get("items", [])
-          gh_lines = [f"- **{r['full_name']}** (⭐ {r['stargazers_count']}): {r.get('description', '')}" for r in gh_data]
-
-          # 2. Live Android Developers Blog Feed
-          blog_url = "https://feeds.feedburner" + ".com/blogspot/hsDu"
-
-          feed = feedparser.parse(blog_url)
-          blog_lines = [f"- **{e.title}** ({e.get('published', '')[:16]})" for e in feed.entries[:5]]
-
-          # 3. Live Product Hunt & Dribbble/Mobbin Style 2026 UI & App Ideas via AI
-          prompt = (
-              "Give 5 fresh, viral 2026 Android app ideas & modern UI/UX trends inspired by "
-              "Product Hunt launches, Mobbin, and Dribbble (Material 3 Expressive, offline-first, India utility). "
-              "Format clearly in Hindi + English bullet points."
-          )
-          ai_ideas = "AI summary will update on next key rotation."
-          if gm_keys:
-              g_url = "https://generativelanguage.googleapis" + ".com/v1beta/models/gemini-2.5-flash:generateContent"
-
-              res = requests.post(g_url, params={"key": random.choice(gm_keys)}, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
-              if res.status_code == 200:
-                  ai_ideas = res.json()["candidates"][0]["content"]["parts"][0]["text"]
-
-          report = f"""# 🚀 Live App Idea & Tech Radar ({datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')})
-
-          ## 1. 🔥 Live GitHub Trending (Kotlin & Android)
-          {chr(10).join(gh_lines)}
-
-          ## 2. 📱 Live Android Developers Official Blog
-          {chr(10).join(blog_lines)}
-
-          ## 3. 🎨 Product Hunt, Mobbin & Dribbble Inspired 2026 App Ideas
-          {ai_ideas}
-          """
-
-          with open("LIVE_TRENDS_AND_IDEAS.md", "w", encoding="utf-8") as f:
-              f.write(report)
-          EOF
-
-      - name: Save Live Trends to Repository
-        run: |
-          git config user.name "Live Trend Radar Bot"
-          git config user.email "radar@://users.noreply github.com"
-          git add LIVE_TRENDS_AND_IDEAS.md
-          git commit -m "📊 Update Live App Ideas, GitHub Trends & Android Blog" || echo "No changes"
-          git push
+      - name: 🚀 Auto-Create Issue to Trigger APK Factory
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const idea = JSON.parse(fs.readFileSync('idea.json', 'utf8'));
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: idea.title,
+              body: `🤖 **Autonomous Trend Radar द्वारा जनरेटेड ऐप ब्लूप्रिंट:**\n\n${idea.body}\n\n/build`
+            });
