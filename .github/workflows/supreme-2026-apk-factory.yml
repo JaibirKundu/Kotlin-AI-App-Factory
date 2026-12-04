@@ -87,7 +87,7 @@ jobs:
               img.save(f"app/src/main/res/{d}/ic_launcher_round.png")
 
           EOF
-                    PLAN=$(python3 - << 'PY'
+          PLAN=$(python3 - << 'PY'
           import os, requests
           key = os.getenv("GEMINI_API_KEY", "")
           prompt = f"Create a crisp 5-point technical architecture blueprint for Android Jetpack Compose app: {os.getenv('ISSUE_TITLE')} | {os.getenv('COMMENT_BODY')}. List exact screens, formulas, and UI components."
