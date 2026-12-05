@@ -418,3 +418,75 @@ def _omni_world_search(self, query: str) -> str:
 
 QuantumAIRoot.web_search = _omni_world_search
 QuantumAIRoot._live_web_research = _omni_world_search
+import base64 as _b64_studio
+
+_STUDIO_G_URL = "https" + "://generativelanguage" + ".googleapis" + ".com/v1beta/models"
+
+
+def _analyze_vision_reference(self) -> str:
+    img_path = ".factory_state/vision_ref.b64"
+    if not os.path.exists(img_path):
+        return ""
+    try:
+        with open(img_path, "r", encoding="utf-8") as f:
+            b64_data = f.read().strip()
+        if not b64_data:
+            return ""
+        g_keys = self.ai.key_pools.get("gemini", [])
+        if not g_keys:
+            return ""
+        mdl = self.ai._discover_gemini_model(g_keys[0])
+        url = f"{_STUDIO_G_URL}/{mdl}:generateContent?key={g_keys[0]}"
+        payload = {
+            "contents": [{
+                "parts": [
+                    {"text": "Extract exact UI layout, colors, tabs, icons, buttons, and features from this screenshot/sketch to build a matching Jetpack Compose Material 3 Android app."},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_data}}
+                ]
+            }]
+        }
+        r = requests.post(url, json=payload, timeout=35)
+        if r.status_code == 200:
+            desc = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            print("[AI Studio Vision] Extracted UI design from uploaded image!")
+            return f"\n\n[UPLOADED SCREENSHOT / UI SKETCH SPEC]:\n{desc}\n"
+    except Exception as e:
+        print(f"[AI Studio Vision] Skipped image parse: {e}")
+    return ""
+
+
+def _read_existing_app_snapshot() -> str:
+    src_root = "app/src/main/java/com/jaibir/aiapp"
+    if not os.path.exists(src_root):
+        return ""
+    blobs = []
+    for root_dir, _, files in os.walk(src_root):
+        for fn in sorted(files):
+            if fn.endswith(".kt"):
+                full = os.path.join(root_dir, fn)
+                rel = os.path.relpath(full, src_root)
+                with open(full, "r", encoding="utf-8") as f:
+                    blobs.append(f"// FILE: {rel}\n" + f.read()[:6000])
+    return "\n\n".join(blobs)[:24000]
+
+
+_PRE_STUDIO_BUILD = FactoryCouncil.build_from_idea
+def _ai_studio_supreme_build(self, idea: str):
+    vision_spec = _analyze_vision_reference(self)
+    is_edit = idea.strip().upper().startswith("[EDIT]")
+    extra_ctx = vision_spec
+    if is_edit:
+        clean_req = idea.strip()[6:].strip()
+        old_code = _read_existing_app_snapshot()
+        if old_code:
+            print("[AI Studio Edit Mode] Modifying existing app code iteratively!")
+            extra_ctx += (
+                "\n\n[ITERATIVE CHAT EDIT MODE — KEEP EXISTING APP & APPLY THIS CHANGE]:\n"
+                f"USER REQUESTED CHANGE: {clean_req}\n"
+                f"CURRENT APP KOTLIN CODE:\n{old_code}\n"
+            )
+            idea = clean_req
+    return _PRE_STUDIO_BUILD(self, idea + extra_ctx)
+
+
+FactoryCouncil.build_from_idea = _ai_studio_supreme_build
