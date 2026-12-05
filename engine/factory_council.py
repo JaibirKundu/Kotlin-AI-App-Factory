@@ -322,6 +322,33 @@ def run_factory(user_prompt: str):
     res = _CLEAN_BASE_RUN(user_prompt)
     _clean_all_kt_headers()
     return res
+def _smart_prompt_icon_designer(prompt: str):
+    p = prompt.lower()
+    if any(k in p for k in ("krishi", "farm", "kisan", "कृषि", "किसान", "fasal")):
+        bg, fg = ((5, 150, 105), (16, 185, 129))
+    elif any(k in p for k in ("car", "race", "game", "3d", "गेम")):
+        bg, fg = ((220, 38, 38), (245, 158, 11))
+    elif "jaibir" in p:
+        bg, fg = ((15, 23, 42), (0, 240, 255))
+    else:
+        bg, fg = ((30, 27, 75), (123, 44, 191))
+    try:
+        from PIL import Image, ImageDraw
+        for d in ("mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"):
+            os.makedirs(f"app/src/main/res/{d}", exist_ok=True)
+            img = Image.new("RGBA", (192, 192), bg)
+            drw = ImageDraw.Draw(img)
+            drw.rounded_rectangle([16, 16, 176, 176], radius=48, outline=fg, width=10)
+            drw.ellipse([54, 54, 138, 138], fill=fg)
+            img.save(f"app/src/main/res/{d}/ic_launcher.png")
+            img.save(f"app/src/main/res/{d}/ic_launcher_round.png")
+    except Exception: pass
+
+_ICON_BASE_RUN = run_factory
+def run_factory(user_prompt: str):
+    res = _ICON_BASE_RUN(user_prompt)
+    _smart_prompt_icon_designer(user_prompt)
+    return res
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
