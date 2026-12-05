@@ -496,3 +496,27 @@ QuantumAIRoot._call_single = _call_single_8keys
 QuantumAIRoot._recall_lessons = lambda self, limit=4: self.recall(limit=limit)
 QuantumAIRoot._live_web_research = lambda self, query: self.web_search(query)
 QuantumAIRoot._save_lesson = lambda self, key, val: self.remember(key, val)
+def _SmartGeminiRotator(self, prompt, sys_p, temp, json_mode=False):
+    import random
+    pool = [k for k in getattr(self, "gemini_pool", [self.keys.get("gemini", "")]) if k]
+    random.shuffle(pool)
+    for gk in pool:
+        self.keys["gemini"] = gk
+        try:
+            ans = self._run_gemini(prompt, sys_p, temp, json_mode)
+            if ans and len(ans.strip()) > 5:
+                return ans
+        except Exception:
+            continue
+    return ""
+
+_orig_safe_gen = QuantumAIRoot.generate
+def _unstoppable_generate(self, prompt, system_prompt="You are an elite architect.", temperature=0.2, json_mode=False, mode="swarm"):
+    try:
+        return _orig_safe_gen(self, prompt, system_prompt, temperature, json_mode, mode)
+    except Exception:
+        ans = _SmartGeminiRotator(self, prompt, system_prompt, temperature, False)
+        if ans:
+            return self._repair_json(ans, json_mode) or ans
+        raise
+QuantumAIRoot.generate = _unstoppable_generate
