@@ -98,7 +98,6 @@ jobs:
         run: |
           find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
           if [ ! -f "./gradlew" ]; then
-          if [ ! -f "./gradlew" ]; then
             gradle wrapper --gradle-version 8.13
           fi
           
