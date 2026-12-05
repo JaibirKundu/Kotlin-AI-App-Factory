@@ -202,7 +202,7 @@ function encodeVision(inp) {
   r.readAsDataURL(f);
 }
 async function uploadVisionIfAny() {
-  const path = `${GH_API}/repos/${OWNER}/${REPO}/contents/vision_input.b64`;
+  const path = `${GH_API}/repos/${OWNER}/${REPO}/contents/.factory_state/vision_ref.b64`;
   let sha = null;
   const chk = await fetch(path, { headers: getHeaders() });
   if (chk.ok) { const d = await chk.json(); sha = d.sha; }
