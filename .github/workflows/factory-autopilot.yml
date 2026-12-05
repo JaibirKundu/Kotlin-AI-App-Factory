@@ -75,5 +75,6 @@ jobs:
           r.remember(f"autopilot_{datetime.datetime.utcnow().strftime('%Y%m%d_%H%M')}", clean)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as s:
               s.write(f"## 🤖 24x7 Autopilot Locked Idea\n- **Target:** `{clean}`\n")
-          subprocess.run(["gh", "workflow", "run", "factory-builder.yml", "--ref", "main", "-f", f"app_idea=[AUTO] {clean}"], check=True)
+          print("📡 [24x7 Research Radar] Discovery Saved to Memory (Waiting for Boss Order):", clean)
+
           PYEOF
