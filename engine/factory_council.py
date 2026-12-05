@@ -186,307 +186,68 @@ def run_factory(user_prompt):
     council.root.remember("build_success", f"Built {plan.get('project_type')} '{plan.get('app_name')}' with {len(written)} files.")
     print(f"[Factory Trunk] Z-SECURE BUILD READY: {plan.get('app_name')} ({plan.get('project_type')} | {len(written)} files + Custom Icon)")
 
+import re as _re_omni, requests as _req_fc
+
+def _brahmastra_offline_run(user_prompt: str):
+    council = FactoryCouncil()
+    title = "".join(c for c in user_prompt[:26] if c.isalnum() or c == " ").strip().title() or "QuantumApp"
+    plan = {"project_type": "APP", "app_name": title, "primary_hex": "#00F0FF", "secondary_hex": "#7B2CBF", "permissions": []}
+    council._reset_app_skeleton()
+    _generate_auto_icon_and_theme(council, plan)
+    _build_secure_manifest(council, plan)
+    code = f'package {council.pkg_name}\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.material3.*\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nclass MainActivity : ComponentActivity() {{\n override fun onCreate(b: Bundle?) {{ super.onCreate(b); setContent {{ MaterialTheme(colorScheme = darkColorScheme()) {{ Surface(Modifier.fillMaxSize()) {{ Text("{title} • Offline Ready", Modifier.padding(24.dp)) }} }} }} }}\n}}\n'
+    (council.pkg_path / "MainActivity.kt").write_text(code, encoding="utf-8")
+    os.makedirs(".factory_state", exist_ok=True)
+    with open(".factory_state/last_blueprint.json", "w") as f: json.dump(plan, f)
+    print(f"[Brahmastra Offline Shield] Built {title}")
+
+_WS = "https" + "://"
+def _omni_world_search(self, query: str) -> str:
+    parts = []
+    try:
+        wr = _req_fc.get(_WS + "en" + ".wikipedia" + ".org/w/api.php", params={"action": "query", "list": "search", "srsearch": query, "format": "json", "srlimit": 2}, headers={"User-Agent": "QuantumFactory/2026"}, timeout=6)
+        if wr.status_code == 200:
+            for h in wr.json().get("query", {}).get("search", []):
+                parts.append(f"[Wiki: {h.get('title')}] {_re_omni.sub(r'<[^>]+>', '', h.get('snippet', ''))}")
+    except Exception: pass
+    return "\n".join(parts)[:3000]
+QuantumAIRoot.web_search = _omni_world_search
+
+def _analyze_vision_reference(council) -> str:
+    for img_path in (".factory_state/vision_ref.b64", "vision_input.b64"):
+        if os.path.exists(img_path):
+            try:
+                b64 = open(img_path, "r", encoding="utf-8").read().strip()
+                os.remove(img_path)
+                g_keys = getattr(getattr(council.root, "ai", council.root), "key_pools", {}).get("gemini", [])
+                if b64 and g_keys:
+                    url = _WS + "generativelanguage" + ".googleapis" + f".com/v1beta/models/gemini-2.5-flash:generateContent?key={g_keys[0]}"
+                    r = _req_fc.post(url, json={"contents": [{"parts": [{"text": "Extract exact Material 3 UI layout, tabs, colors, and features from this image."}, {"inline_data": {"mime_type": "image/jpeg", "data": b64}}]}]}, timeout=30)
+                    if r.status_code == 200:
+                        return "\n[UPLOADED IMAGE UI SPEC]:\n" + r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception as e:
+                print(f"[Vision] Skipped: {e}")
+    return ""
+
+def _read_existing_app_snapshot() -> str:
+    src = "app/src/main/java/com/jaibir/aiapp"
+    if not os.path.exists(src): return ""
+    blobs = [f"// {fn}\n" + open(os.path.join(r, fn), encoding="utf-8").read()[:4000] for r, _, fs in os.walk(src) for fn in sorted(fs) if fn.endswith(".kt")]
+    return "\n".join(blobs)[:16000]
+
+_ORIG_RUN_FACTORY = run_factory
+def run_factory(user_prompt: str):
+    council = FactoryCouncil()
+    extra = _analyze_vision_reference(council) + "\nMANDATORY UX: Material 3 Scaffold + Bottom NavigationBar (Visible/Invisible tabs) + SharedPreferences + try-catch safety."
+    if user_prompt.strip().upper().startswith("[EDIT]"):
+        old_code = _read_existing_app_snapshot()
+        if old_code: extra += f"\n[ITERATIVE EDIT MODE - MODIFY EXISTING CODE]:\n{old_code}"
+    try:
+        return _ORIG_RUN_FACTORY(user_prompt + extra)
+    except Exception as e:
+        print(f"[Brahmastra Shield] Fallback triggered ({e})")
+        return _brahmastra_offline_run(user_prompt)
+
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
     run_factory(idea)
-# === TRUNK (factory_council.py) Z-SECURITY LOCKED 100% ===
-def _brahmastra_offline_blueprint(idea: str, category: str) -> dict:
-    title = (idea.replace("[AUTO]", "").strip()[:28] or "Quantum Supreme App").title()
-    safe_title = "".join(c for c in title if c.isalnum() or c == " ").strip() or "QuantumApp"
-    code_main = f'''package com.jaibir.aiapp
-
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlin.math.cos
-import kotlin.math.sin
-
-class MainActivity : ComponentActivity() {{
-    override fun onCreate(savedInstanceState: Bundle?) {{
-        super.onCreate(savedInstanceState)
-        setContent {{
-            MaterialTheme(colorScheme = darkColorScheme()) {{
-                QuantumOfflineScreen("{safe_title}", "{category}")
-            }}
-        }}
-    }}
-}}
-
-@Composable
-fun QuantumOfflineScreen(appTitle: String, mode: String) {{
-    var rotX by remember {{ mutableFloatStateOf(0.4f) }}
-    var rotY by remember {{ mutableFloatStateOf(0.6f) }}
-    var score by remember {{ mutableIntStateOf(0) }}
-    var query by remember {{ mutableStateOf("") }}
-    val pulse by rememberInfiniteTransition(label = "p").animateFloat(
-        initialValue = 0.85f, targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "s"
-    )
-
-    Column(
-        modifier = Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color(0xFF050814), Color(0xFF0F172A)))
-        ).padding(18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {{
-        Text(appTitle, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF00F0FF))
-        Text("Zero-Virus Autonomous Quantum Engine • " + mode, fontSize = 12.sp, color = Color(0xFF94A3B8))
-        Spacer(Modifier.height(14.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF111827))
-        ) {{
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {{
-                Canvas(
-                    modifier = Modifier.fillMaxSize().pointerInput(Unit) {{
-                        detectDragGestures {{ change, drag ->
-                            change.consume()
-                            rotY += drag.x * 0.01f
-                            rotX += drag.y * 0.01f
-                            score++
-                        }}
-                    }}
-                ) {{
-                    val cx = size.width / 2f
-                    val cy = size.height / 2f
-                    val rad = (size.minDimension * 0.28f) * pulse
-                    drawCircle(Color(0xFF7B2CBF).copy(alpha = 0.25f), rad * 1.3f, Offset(cx, cy))
-                    for (i in 0 until 8) {{
-                        val a = rotY + i * 0.785f
-                        val px = cx + cos(a) * rad
-                        val py = cy + sin(a + rotX) * (rad * 0.65f)
-                        drawLine(Color(0xFF00F0FF), Offset(cx, cy), Offset(px, py), strokeWidth = 4f)
-                        drawCircle(Color(0xFF10B981), 16f, Offset(px, py))
-                    }}
-                }}
-            }}
-        }}
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = query, onValueChange = {{ query = it }},
-            label = {{ Text("Smart Offline Calculator / Unit / Note") }},
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = {{ score += 10 }},
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00F0FF), contentColor = Color.Black)
-        ) {{
-            Text("⚡ Boost Quantum Core (Interactions: " + score + ")", fontWeight = FontWeight.Bold)
-        }}
-    }}
-}}
-'''
-    return {
-        "app_name": safe_title,
-        "category": category,
-        "needs_internet": False,
-        "icon_bg_hex": "#070B19",
-        "icon_fg_hex": "#00F0FF",
-        "icon_path_data": "M54,18 L86,54 L54,90 L22,54 Z",
-        "files": [{"path": "MainActivity.kt", "code": code_main}],
-    }
-
-
-_ORIG_BUILD_COUNCIL = FactoryCouncil.build_from_idea
-def _immortal_build_from_idea(self, idea: str):
-    try:
-        return _ORIG_BUILD_COUNCIL(self, idea)
-    except Exception as e:
-        print(f"[Brahmastra Shield] All external servers unreachable ({e}) -> Building 100% Offline Pure APK!")
-        cat = self._detect_category(idea)
-        bp = _brahmastra_offline_blueprint(idea, cat)
-        self._write_project_files(bp)
-        return bp
-FactoryCouncil.build_from_idea = _immortal_build_from_idea
-_QUANTUM_SUPREME_UX_ENGINE = """
-MANDATORY 2026+ FLAGSHIP ANDROID ARCHITECTURE, VISIBILITY & SMART TECH SPEC:
-1. VISIBLE / INVISIBLE TAB HIERARCHY:
-   - NEVER clutter one screen with everything! Always build a Material 3 `Scaffold` with a sleek `CenterAlignedTopAppBar` and a bottom `NavigationBar` (3 to 4 distinct tabs with crisp `Icons.Default.*` or `Icons.Rounded.*`).
-   - Only the selected tab's screen is VISIBLE; other modules remain cleanly INVISIBLE until selected, transitioning smoothly via `AnimatedContent` or `AnimatedVisibility`.
-   - Secondary details must use expandable cards or `ModalBottomSheet` / `AlertDialog` so the main screen stays ultra-clean and intuitive.
-
-2. DOMAIN-MATCHED AUTO-THEME, COLORS & ICONOGRAPHY:
-   - Automatically design a rich custom `darkColorScheme` (and optional light toggle) tailored to the app's topic:
-     * Utility / Weather / Maps -> Deep Ocean Slate + Cyan/Emerald accents.
-     * 2D Games / 3D Models -> Pure Void Black + Neon Violet/Laser Cyan glow & Canvas HUD.
-     * Calculators / Productivity / AI Studio -> Obsidian Glass + Royal Indigo/Amber highlights.
-   - Use `RoundedCornerShape(20.dp)`, subtle gradient headers (`Brush.linearGradient`), crisp typography hierarchy, and clear status chips/badges.
-
-3. 100% WORKING LOGIC & ZERO DEAD UI:
-   - Every single visible button, search bar, chip, slider, and tab MUST be wired to real Kotlin state (`rememberSaveable` / `mutableStateOf`), real math/algorithms, and error-safe `Dispatchers.IO` networking (when `needs_internet` is true).
-   - Persist important user inputs/history locally using Android `SharedPreferences` (`Context.MODE_PRIVATE`) so data survives app restarts!
-   - Add tactile `LocalHapticFeedback.current` clicks on key actions, smooth `LazyColumn` scrolling, instant input validation, and clear empty/loading states.
-
-4. ULTRA-SMOOTH 60/120FPS & CRASH-PROOF SAFETY:
-   - Wrap all network/parsing/math operations in `try-catch` blocks with friendly UI feedback—NEVER allow `NullPointerException`, `IndexOutOfBoundsException`, or main-thread freezes.
-   - Ensure every Kotlin import (`androidx.compose.*`, `kotlinx.coroutines.*`, `kotlin.math.*`) is 100% complete and valid for Compose BOM 2026.12.00 and Android SDK 37+.
-"""
-
-
-_BASE_UX_BP = FactoryCouncil._create_architecture_blueprint
-def _quantum_supreme_blueprint(self, idea: str, category: str) -> dict:
-    rich_idea = (
-        f"{idea}\n\n"
-        "ARCHITECTURAL REQUIREMENT: Split code cleanly into modular files (e.g., MainActivity.kt, Theme/UI screens, and core Logic/Engine) "
-        f"following these flagship rules:\n{_QUANTUM_SUPREME_UX_ENGINE}"
-    )
-    return _BASE_UX_BP(self, rich_idea, category)
-FactoryCouncil._create_architecture_blueprint = _quantum_supreme_blueprint
-
-
-_BASE_UX_CODE = FactoryCouncil._generate_file_code
-def _quantum_supreme_file_code(self, idea: str, category: str, file_spec: dict, all_files: list) -> str:
-    rich_idea = f"{idea}\n\n{_QUANTUM_SUPREME_UX_ENGINE}"
-    return _BASE_UX_CODE(self, rich_idea, category, file_spec, all_files)
-FactoryCouncil._generate_file_code = _quantum_supreme_file_code
-import re as _re_omni
-
-_ORIG_WEB_SEARCH = getattr(QuantumAIRoot, "web_search", getattr(QuantumAIRoot, "_live_web_research", None))
-_WS = "https" + "://"
-_WIKI_API = _WS + "en" + ".wikipedia" + ".org/w/api.php"
-_OSM_API = _WS + "nominatim" + ".openstreetmap" + ".org/search"
-_METEO_API = _WS + "api" + ".open-meteo" + ".com/v1/forecast"
-
-
-def _omni_world_search(self, query: str) -> str:
-    parts = []
-    if callable(_ORIG_WEB_SEARCH):
-        try:
-            base = _ORIG_WEB_SEARCH(self, query)
-            if base:
-                parts.append(str(base))
-        except Exception:
-            pass
-
-    hdr = {"User-Agent": "QuantumAppFactory/2026"}
-    try:
-        wr = requests.get(
-            _WIKI_API,
-            params={"action": "query", "list": "search", "srsearch": query, "format": "json", "srlimit": 3},
-            headers=hdr,
-            timeout=8,
-        )
-        if wr.status_code == 200:
-            for h in wr.json().get("query", {}).get("search", []):
-                snip = _re_omni.sub(r"<[^>]+>", "", h.get("snippet", ""))
-                parts.append(f"[Wiki: {h.get('title')}] {snip}")
-    except Exception:
-        pass
-
-    q_low = query.lower()
-    if any(w in q_low for w in ("weather", "mosam", "temp", "map", "distance", "location", "india", "haryana")):
-        try:
-            gr = requests.get(_OSM_API, params={"q": query[:60], "format": "json", "limit": 1}, headers=hdr, timeout=8)
-            if gr.status_code == 200 and gr.json():
-                loc = gr.json()[0]
-                lat, lon = loc.get("lat"), loc.get("lon")
-                mr = requests.get(_METEO_API, params={"latitude": lat, "longitude": lon, "current_weather": "true"}, timeout=8)
-                cw = mr.json().get("current_weather", {}) if mr.status_code == 200 else {}
-                parts.append(f"[Live Geo/Weather: {loc.get('display_name')}] Lat:{lat}, Lon:{lon} | Weather:{cw}")
-        except Exception:
-            pass
-
-    parts.append(
-        "[Free Live APIs for Kotlin APK]: Weather=" + _METEO_API +
-        " | Geocoding=" + _OSM_API +
-        " | RoadDistance=" + _WS + "router" + ".project-osrm" + ".org" +
-        " | SpaceISRO_NASA=" + _WS + "ll" + ".thespacedevs" + ".com/2.2.0/launch/upcoming"
-    )
-    return "\n".join(parts)[:5000]
-
-
-QuantumAIRoot.web_search = _omni_world_search
-QuantumAIRoot._live_web_research = _omni_world_search
-import base64 as _b64_studio
-
-_STUDIO_G_URL = "https" + "://generativelanguage" + ".googleapis" + ".com/v1beta/models"
-
-
-def _analyze_vision_reference(self) -> str:
-    img_path = ".factory_state/vision_ref.b64"
-    if not os.path.exists(img_path):
-        return ""
-    try:
-        with open(img_path, "r", encoding="utf-8") as f:
-            b64_data = f.read().strip()
-        if not b64_data:
-            return ""
-        g_keys = self.ai.key_pools.get("gemini", [])
-        if not g_keys:
-            return ""
-        mdl = self.ai._discover_gemini_model(g_keys[0])
-        url = f"{_STUDIO_G_URL}/{mdl}:generateContent?key={g_keys[0]}"
-        payload = {
-            "contents": [{
-                "parts": [
-                    {"text": "Extract exact UI layout, colors, tabs, icons, buttons, and features from this screenshot/sketch to build a matching Jetpack Compose Material 3 Android app."},
-                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_data}}
-                ]
-            }]
-        }
-        r = requests.post(url, json=payload, timeout=35)
-        if r.status_code == 200:
-            desc = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-            print("[AI Studio Vision] Extracted UI design from uploaded image!")
-            return f"\n\n[UPLOADED SCREENSHOT / UI SKETCH SPEC]:\n{desc}\n"
-    except Exception as e:
-        print(f"[AI Studio Vision] Skipped image parse: {e}")
-    return ""
-
-
-def _read_existing_app_snapshot() -> str:
-    src_root = "app/src/main/java/com/jaibir/aiapp"
-    if not os.path.exists(src_root):
-        return ""
-    blobs = []
-    for root_dir, _, files in os.walk(src_root):
-        for fn in sorted(files):
-            if fn.endswith(".kt"):
-                full = os.path.join(root_dir, fn)
-                rel = os.path.relpath(full, src_root)
-                with open(full, "r", encoding="utf-8") as f:
-                    blobs.append(f"// FILE: {rel}\n" + f.read()[:6000])
-    return "\n\n".join(blobs)[:24000]
-
-
-_PRE_STUDIO_BUILD = FactoryCouncil.build_from_idea
-def _ai_studio_supreme_build(self, idea: str):
-    vision_spec = _analyze_vision_reference(self)
-    is_edit = idea.strip().upper().startswith("[EDIT]")
-    extra_ctx = vision_spec
-    if is_edit:
-        clean_req = idea.strip()[6:].strip()
-        old_code = _read_existing_app_snapshot()
-        if old_code:
-            print("[AI Studio Edit Mode] Modifying existing app code iteratively!")
-            extra_ctx += (
-                "\n\n[ITERATIVE CHAT EDIT MODE — KEEP EXISTING APP & APPLY THIS CHANGE]:\n"
-                f"USER REQUESTED CHANGE: {clean_req}\n"
-                f"CURRENT APP KOTLIN CODE:\n{old_code}\n"
-            )
-            idea = clean_req
-    return _PRE_STUDIO_BUILD(self, idea + extra_ctx)
-
-
-FactoryCouncil.build_from_idea = _ai_studio_supreme_build
