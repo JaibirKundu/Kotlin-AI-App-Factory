@@ -51,7 +51,7 @@ jobs:
           git config user.email "studio@jaibir.ai"
           git fetch origin --prune || true
           git checkout -B "app-issue-${ISSUE_NUM}"
-          git checkout origin/main -- app/
+          git checkout origin/main -- app/build.gradle.kts settings.gradle.kts
 
       - name: Run 10-Brain AI Builder & Self-Healer
         env:
