@@ -98,26 +98,25 @@
     }
 
     async function launchBuild() {
-      const token = document.getElementById("ghToken").value.trim();
-      const rawIdea = document.getElementById("ideaInput").value.trim();
-      const mode = document.getElementById("modeSelect").value;
-      if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
-      if (!rawIdea) return setStatus("⚠️ Please enter your App, Game, or 3D idea!");
+  const token = document.getElementById("ghToken").value.trim();
+  const rawIdea = document.getElementById("ideaInput").value.trim();
+  const mode = document.getElementById("modeSelect").value;
+  if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
+  if (!rawIdea) return setStatus("⚠️ Please enter your App, Game, or 3D idea!");
+  const isEdit = document.getElementById("editMode").checked;
+  const finalIdea = (isEdit ? "[EDIT] " : "") + rawIdea;
+  updateLivePreview(finalIdea);
+  if (_VISION_B64) {
+    setStatus("🖼️ Uploading Sketch to Swarm Vision...");
+    await uploadVisionIfAny();
+  }
+  setStatus("🚀 Dispatching to Quantum Swarm Council...");
+  const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-builder.yml/dispatches`;
+  const res = await fetch(url, { method: "POST", headers: getHeaders(), body: JSON.stringify({ ref: "main", inputs: { app_idea: mode + " " + finalIdea } }) });
+  if (res.status === 204) { setStatus("✅ Build Started! Coding & compiling APK..."); setTimeout(refreshAll, 5000); }
+  else { setStatus("❌ Error " + res.status + ": Check Token permissions."); }
+}
 
-      setStatus("⚡ Dispatching to Quantum Swarm Council...");
-      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-builder.yml/dispatches`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: getHeaders(),
-        body: JSON.stringify({ ref: "main", inputs: { app_idea: mode + rawIdea } })
-      });
-      if (res.status === 204) {
-        setStatus("✅ Build Started! Quantum AI is coding & compiling your APK (takes ~3-5 mins).");
-        setTimeout(refreshAll, 5000);
-      } else {
-        setStatus("❌ Error " + res.status + ": Check Token permissions (needs workflow & repo scope).");
-      }
-    }
 
     async function triggerAutopilot() {
       const token = document.getElementById("ghToken").value.trim();
