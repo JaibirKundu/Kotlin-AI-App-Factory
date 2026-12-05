@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2126 Quantum AI Studio — App, Game & 3D Factory</title>
+  <style>
+    :root { --bg: #0b0f19; --card: #131a2a; --accent: #00f0ff; --accent2: #7b2cbf; --text: #e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #1e293b; }
+    .badge { background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #000; font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+    .card { background: var(--card); border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-top: 16px; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
+    input, textarea, select { width: 100%; background: #090d16; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 10px; font-size: 15px; outline: none; }
+    textarea { min-height: 100px; resize: vertical; }
+    .btn { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, #00f0ff, #3b82f6); color: #000; }
+    .btn-sec { background: #1e293b; color: var(--accent); margin-top: 8px; }
+    .item { background: #090d16; border: 1px solid #1e293b; padding: 12px; border-radius: 10px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .dl { background: #10b981; color: #000; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .status { font-size: 13px; color: var(--accent); margin-top: 10px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h2 style="margin:0;font-size:19px;">⚡ Quantum AI Factory</h2>
+      <span class="badge">24x7 GOD-MODE</span>
+    </div>
+
+    <div class="card">
+      <label>🔑 GitHub Token (Saved safely in your phone browser only)</label>
+      <input type="password" id="ghToken" placeholder="Paste ghp_... token once" onchange="saveToken()" />
+      <label style="margin-top:12px;">🎯 Mode & Prompt (App / 2D Game / 3D Model)</label>
+      <select id="modeSelect" style="margin-bottom:10px;">
+        <option value="Android Material 3 App: ">📱 Android App (Material 3 UI)</option>
+        <option value="60fps 2D Arcade Game: ">🎮 2D Game (Compose Canvas)</option>
+        <option value="Interactive 3D Model & 360 Viewer: ">🧊 3D Model / 3D Scene</option>
+      </select>
+      <textarea id="ideaInput" placeholder="Describe what you want to build (e.g., 3D Solar System with touch rotation or AI Expense Tracker)..."></textarea>
+      <button class="btn" onclick="launchBuild()">🚀 Build APK Now (Swarm AI + Auto-Icon)</button>
+      <button class="btn btn-sec" onclick="triggerAutopilot()">🤖 Trigger 24x7 Trend Autopilot</button>
+      <div class="status" id="statusBox">Ready.</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>📦 Live Builds & Ready APKs</strong>
+        <button onclick="refreshAll()" style="background:none;border:1px solid #334155;color:#fff;padding:4px 10px;border-radius:6px;cursor:pointer;">↻ Refresh</button>
+      </div>
+      <div id="buildsList" style="margin-top:8px;font-size:14px;color:#94a3b8;">Loading live status...</div>
+    </div>
+  </div>
+  <script>
+    const OWNER = "JaibirKundu";
+    const REPO = "Kotlin-AI-App-Factory";
+    const GH_API = "https" + "://api." + "github.com";
+
+    document.getElementById("ghToken").value = localStorage.getItem("qf_gh_token") || "";
+
+    function saveToken() {
+      localStorage.setItem("qf_gh_token", document.getElementById("ghToken").value.trim());
+      setStatus("🔑 Token saved securely in browser.");
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusBox").innerText = msg;
+    }
+
+    function getHeaders() {
+      const t = document.getElementById("ghToken").value.trim();
+      const h = { "Accept": "application/vnd.github+json", "Content-Type": "application/json" };
+      if (t) h["Authorization"] = "Bearer " + t;
+      return h;
+    }
+
+    async function launchBuild() {
+      const token = document.getElementById("ghToken").value.trim();
+      const rawIdea = document.getElementById("ideaInput").value.trim();
+      const mode = document.getElementById("modeSelect").value;
+      if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
+      if (!rawIdea) return setStatus("⚠️ Please enter your App, Game, or 3D idea!");
+
+      setStatus("⚡ Dispatching to Quantum Swarm Council...");
+      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-builder.yml/dispatches`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({ ref: "main", inputs: { app_idea: mode + rawIdea } })
+      });
+      if (res.status === 204) {
+        setStatus("✅ Build Started! Quantum AI is coding & compiling your APK (takes ~3-5 mins).");
+        setTimeout(refreshAll, 5000);
+      } else {
+        setStatus("❌ Error " + res.status + ": Check Token permissions (needs workflow & repo scope).");
+      }
+    }
+
+    async function triggerAutopilot() {
+      const token = document.getElementById("ghToken").value.trim();
+      if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
+      setStatus("🤖 Waking up 24x7 Trend Autopilot...");
+      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-autopilot.yml/dispatches`;
+      const res = await fetch(url, { method: "POST", headers: getHeaders(), body: JSON.stringify({ ref: "main" }) });
+      setStatus(res.status === 204 ? "✅ 24x7 Autopilot Triggered! Searching live trends..." : "❌ Failed: " + res.status);
+    }
+
+    async function refreshAll() {
+      const box = document.getElementById("buildsList");
+      try {
+        const [runsRes, relRes] = await Promise.all([
+          fetch(`${GH_API}/repos/${OWNER}/${REPO}/actions/runs?per_page=3`, { headers: getHeaders() }),
+          fetch(`${GH_API}/repos/${OWNER}/${REPO}/releases?per_page=5`, { headers: getHeaders() })
+        ]);
+        const runs = (await runsRes.json()).workflow_runs || [];
+        const rels = await relRes.json() || [];
+        let html = "";
+        runs.forEach(r => {
+          const icon = r.status === "completed" ? (r.conclusion === "success" ? "✅" : "❌") : "⏳";
+          html += `<div class="item"><div><strong>${icon} ${r.name}</strong><br><small>${r.status} (${r.conclusion || "running"})</small></div></div>`;
+        });
+        rels.forEach(rel => {
+          const apk = (rel.assets || []).find(a => a.name.endsWith(".apk"));
+          const btn = apk ? `<a class="dl" href="${apk.browser_download_url}">⬇ Download APK</a>` : `<small>No APK</small>`;
+          html += `<div class="item"><div><strong>📦 ${rel.name}</strong><br><small>${(rel.body || "").slice(0, 65)}...</small></div>${btn}</div>`;
+        });
+        box.innerHTML = html || "No builds yet. Launch your first App/Game/3D Model above!";
+      } catch (e) {
+        box.innerText = "Could not fetch live status. Check internet or token.";
+      }
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 15000);
+  </script>
+</body>
+</html>
