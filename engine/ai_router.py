@@ -493,3 +493,4 @@ def _call_single_8keys(self, name, prompt, sys_p, temp, json_mode):
             return name, clean
     return _orig_call_single(self, name, prompt, sys_p, temp, json_mode)
 QuantumAIRoot._call_single = _call_single_8keys
+QuantumAIRoot._recall_lessons = lambda self, limit=4: self.recall(limit=limit)
