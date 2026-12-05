@@ -95,11 +95,11 @@ jobs:
         run: |
           find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
           if [ ! -f "./gradlew" ]; then
-            wget -q https://gradle.org -O gradle.zip
-            unzip -q gradle.zip
-            ./gradle-9.0.0/bin/gradle wrapper --gradle-version 9.0.0
-            rm -rf gradle.zip gradle-9.0.0
+            source "$HOME/.sdkman/bin/sdkman-init.sh" || true
+            sdk install gradle 9.0.0 || sdk install gradle
+            gradle wrapper
           fi
+
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon > build.log 2>&1 || (tail -n 50 build.log && exit 1)
           APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
