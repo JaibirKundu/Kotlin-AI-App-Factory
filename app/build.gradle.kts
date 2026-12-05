@@ -3,8 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val installedSdk = java.io.File("${System.getenv("ANDROID_HOME")}/platforms").listFiles()?.mapNotNull { it.name.removePrefix("android-").substringBefore(".").toIntOrNull() }?.maxOrNull() ?: 36
-val latestSdk = installedSdk.coerceIn(35, 36)
+val latestSdk = 36
 
 
 android {
@@ -15,7 +14,8 @@ android {
         applicationId = "com.jaibir.aiapp"
         minSdk = 26
         targetSdk = latestSdk
-        versionCode = (System.currenTieMil0000L).toInt()
+        versionCode = (System.currentTimeMillis() / 10000L).toInt()
+
         versionName = "2026.${latestSdk}.1"
         multiDexEnabled = true
         vectorDrawables {
