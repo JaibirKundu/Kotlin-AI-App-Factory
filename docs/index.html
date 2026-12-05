@@ -50,6 +50,15 @@
         <option value="Interactive 3D Model & 360 Viewer: ">🧊 3D Model / 3D Scene</option>
       </select>
       <textarea id="ideaInput" placeholder="Describe what you want to build (e.g., 3D Solar System with touch rotation or AI Expense Tracker)..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+  <input type="file" id="visionFile" accept="image/*" onchange="encodeVision(this)" style="font-size:12px;">
+  <button class="btn-sec" style="padding:8px;border-radius:8px;border:none;" onclick="startVoice()">🎙️</button>
+  <label style="margin:0;font-size:12px;"><input type="checkbox" id="editMode"> [EDIT]</label>
+</div>
+<div id="livePreview" style="margin-top:10px;border:3px solid #7b2cbf;border-radius:18px;padding:10px;background:#090d16;min-height:90px;font-size:12px;">
+  📱 <b>Live AI Studio Preview:</b> Type or speak idea to preview UI...
+</div>
+
       <button class="btn" onclick="launchBuild()">🚀 Build APK Now (Swarm AI + Auto-Icon)</button>
       <button class="btn" style="background:linear-gradient(90deg,#059669,#10b981);" onclick="evolveFactory()">🧬 Upgrade My Entire Factory Automatically</button>
 
