@@ -349,6 +349,28 @@ def run_factory(user_prompt: str):
     res = _ICON_BASE_RUN(user_prompt)
     _smart_prompt_icon_designer(user_prompt)
     return res
+def _autonomous_rd_engineer(prompt: str) -> str:
+    inv_file = ".factory_state/inventions.json"
+    os.makedirs(".factory_state", exist_ok=True)
+    inventions = []
+    if os.path.exists(inv_file):
+        try: inventions = json.load(open(inv_file, encoding="utf-8"))
+        except Exception: pass
+    trend_tip = "Material3 Expressive Motion + Offline Room/Prefs Sync"
+    try:
+        r = _req_fc.get(_WS + "api.github" + ".com/search/repositories?q=jetpack+compose+created:>2026-01-01&sort=stars&per_page=2", timeout=5)
+        if r.status_code == 200:
+            items = r.json().get("items", [])
+            if items: trend_tip = " | ".join(f"{i['name']}: {str(i.get('description',''))[:60]}" for i in items)
+    except Exception: pass
+    new_tech = f"JaibirEngine-v{len(inventions)+1}: Adaptive-AI-Canvas + {trend_tip}"
+    inventions.append(new_tech)
+    json.dump(inventions[-20:], open(inv_file, "w", encoding="utf-8"))
+    return f"\n[AUTONOMOUS R&D ENGINEER]: Invented & applying -> {new_tech}. Architect custom reusable Kotlin components & next-gen UX automatically!"
+
+_RD_BASE_RUN = run_factory
+def run_factory(user_prompt: str):
+    return _RD_BASE_RUN(user_prompt + _autonomous_rd_engineer(user_prompt))
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
