@@ -47,7 +47,7 @@ jobs:
           git config user.name "Jaibir AI Studio"
           git config user.email "studio@jaibir.ai"
           git fetch origin --prune || true
-          git checkout -B "app-issue-${ISSUE_NUM}" "origin/app-issue-${ISSUE_NUM}" 2>/dev/null || git checkout -B "app-issue-${ISSUE_NUM}"
+          git checkout -B "app-issue-${ISSUE_NUM}"
 
       - name: Run 10-Brain AI Builder & Self-Healer
         env:
