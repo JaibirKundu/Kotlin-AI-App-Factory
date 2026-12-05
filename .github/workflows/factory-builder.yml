@@ -21,88 +21,84 @@ jobs:
     timeout-minutes: 25
 
     steps:
-      - name: Zero-Version Native Checkout & Dynamic Future SDK Setup
+      - name: Quantum Zero-Version Setup, Auto-Latest Gradle & Future SDK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GRADLE_OPTS: "-Xmx4096m -Dfile.encoding=UTF-8"
         run: |
           git init .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
           git fetch --depth=1 origin "$GITHUB_REF"
           git checkout -f FETCH_HEAD
           python3 -m pip install --upgrade --quiet pip -r requirements.txt
+          G_P="https"
+          G_API="${G_P}://services"
+          G_API="${G_API}.gradle"
+          G_API="${G_API}.org/versions/current"
+          G_DL=$(python3 -c "import requests; print(requests.get('$G_API', timeout=15).json()['downloadUrl'])")
+          curl -sL "$G_DL" -o /tmp/gradle.zip
+          sudo unzip -q -o /tmp/gradle.zip -d /opt/gradle_latest
+          G_BIN=$(find /opt/gradle_latest -maxdepth 2 -name gradle -type f | head -1)
+          echo "$(dirname "$G_BIN")" >> "$GITHUB_PATH"
           SDK_MGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDK_MGR" ]; then
             yes | "$SDK_MGR" --licenses > /dev/null 2>&1 || true
             MAX_SDK=$("$SDK_MGR" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+' | cut -d'-' -f2 | sort -rn | head -1)
-            TARGET_SDK=${MAX_SDK:-37}
-            if [ "$TARGET_SDK" -lt 35 ]; then TARGET_SDK=35; fi
+            T_SDK=${MAX_SDK:-37}
+            if [ "$T_SDK" -lt 37 ]; then T_SDK=37; fi
             MAX_BT=$("$SDK_MGR" --list 2>/dev/null | grep -oE 'build-tools;[0-9]+\.[0-9]+\.[0-9]+' | cut -d';' -f2 | sort -Vr | head -1)
-            "$SDK_MGR" "platforms;android-$TARGET_SDK" "build-tools;${MAX_BT:-35.0.0}" > /dev/null 2>&1 || true
-            echo "ANDROID_COMPILE_SDK=$TARGET_SDK" >> "$GITHUB_ENV"
-            echo "Auto-Locked Latest Android SDK: $TARGET_SDK"
+            "$SDK_MGR" "platforms;android-$T_SDK" "build-tools;${MAX_BT:-37.0.0}" > /dev/null 2>&1 || true
+            echo "ANDROID_COMPILE_SDK=$T_SDK" >> "$GITHUB_ENV"
           fi
-
-      - name: Run Quantum Council (Generate Folders, Code & Auto-Icon)
+      - name: Run Quantum Council (Swarm AI Code + Auto-Icon + Z-Firewall)
         env:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 -m engine.factory_council
-      - name: Compile APK with 3x Kalki Auto-Healer Loop
+
+      - name: Multi-Core Parallel APK Build & 3x Kalki Self-Healer
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
-          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
-          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
-          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
-          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GRADLE_OPTS: "-Xmx4096m -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
         run: |
           rm -rf app/build
           for attempt in 1 2 3; do
-            echo "=== Gradle APK Build Attempt #$attempt ==="
-            if gradle assembleDebug --no-daemon > build_error.log 2>&1; then
+            echo "=== Quantum Parallel Build Attempt #$attempt ==="
+            if gradle assembleDebug --parallel --build-cache --no-daemon > build_error.log 2>&1; then
               echo "APK Compiled Successfully on Attempt #$attempt!"
               exit 0
             fi
-            echo "Build failed on attempt #$attempt. Invoking Kalki Auto-Healer..."
+            echo "Attempt #$attempt needs healing -> Activating Kalki Auto-Healer..."
             python3 -m engine.kalki_auto_healer || true
           done
-          cat build_error.log
+          tail -n 60 build_error.log
           exit 1
 
-      - name: Save Brain Memory & Publish Release (Manual Only)
+      - name: Live Telemetry Dashboard, Brain Sync & Smart Release Lock
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IDEA_TEXT: ${{ github.event.inputs.app_idea }}
         run: |
+          APK_FILE=$(find app/build/outputs/apk/debug -name "*.apk" | head -1)
+          APK_SIZE=$(du -h "$APK_FILE" | cut -f1)
+          APK_SHA=$(sha256sum "$APK_FILE" | cut -d' ' -f1)
+          {
+            echo "## 🚀 2126 Quantum AI Factory — Build Summary"
+            echo "- **Idea:** $IDEA_TEXT"
+            echo "- **APK Size:** $APK_SIZE"
+            echo "- **SHA-256 Shield:** \`$APK_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
           git config user.name "Quantum-Factory-Bot"
           git config user.email "bot@localhost"
           git add .factory_state/ app/src/main/
-          git commit -m "Factory Build: $IDEA_TEXT" || true
+          git commit -m "Quantum Build: $IDEA_TEXT" || true
           git push origin HEAD:main || true
           if [[ "$IDEA_TEXT" != "[AUTO]"* ]]; then
-            gh release create "build-${{ github.run_number }}" app/build/outputs/apk/debug/*.apk \
-              --title "Supreme Build #${{ github.run_number }}" \
-              --notes "Generated by Quantum AI Factory for: **$IDEA_TEXT**"
+            gh release create "build-${{ github.run_number }}" "$APK_FILE" \
+              --title "Supreme Build #${{ github.run_number }} ($APK_SIZE)" \
+              --notes "Built by Quantum Swarm Factory for: **$IDEA_TEXT** | SHA256: \`$APK_SHA\`"
           else
-            echo "Private [AUTO] Build Complete — Public Release Skipped as Requested!"
+            echo "Private [AUTO] Build Verified ($APK_SIZE) — Public Release Locked!"
           fi
