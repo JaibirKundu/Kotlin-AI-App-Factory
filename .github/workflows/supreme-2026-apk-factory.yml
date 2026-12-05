@@ -95,10 +95,12 @@ jobs:
         run: |
           find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
           if [ ! -f "./gradlew" ]; then
-            source "$HOME/.sdkman/bin/sdkman-init.sh" || true
-            sdk install gradle 9.0.0 || sdk install gradle
-            gradle wrapper
+            curl -fL https://gradle.org -o gradle.zip
+            unzip -q gradle.zip
+            ./gradle-8.13/bin/gradle wrapper
+            rm -rf gradle.zip gradle-8.13
           fi
+
 
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon > build.log 2>&1 || (tail -n 50 build.log && exit 1)
