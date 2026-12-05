@@ -51,7 +51,9 @@ jobs:
               'Invent 1 unique, viral, high-utility Android App, 2D Arcade Game, or 3D Model Viewer idea trending right now. Reply ONLY with a 10-word app description, nothing else.',
               use_web=True
           )
-          print(ans.strip().replace('\"', ''))
+          lines = [l.strip() for l in ans.splitlines() if l.strip() and 'LOCKED WINNER' not in l]
+          clean = lines[-1] if lines else '3D Solar System Explorer App'
+          print(clean.replace('\"', '').replace(\"'\", ''))
           ")
           echo "idea=$IDEA" >> $GITHUB_OUTPUT
           echo "Discovered 24x7 Autopilot Idea: $IDEA"
