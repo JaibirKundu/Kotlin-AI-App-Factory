@@ -429,3 +429,55 @@ def _live_web_research_locked(self, query, max_results=5):
 
 QuantumAIRoot.web_search = _live_web_research_locked
 # === ALL URLS Z-SECURITY VERIFIED & LOCKED ===
+# === Z-SECURITY 8-KEY VAULT EXPANSION (GEMINI 1-4 + MISTRAL + COHERE) ===
+URLS["mistral_models"] = _S + "api" + ".mistral" + ".ai/v1/models"
+URLS["mistral_chat"] = _S + "api" + ".mistral" + ".ai/v1/chat/completions"
+URLS["cohere_chat"] = _S + "api" + ".cohere" + ".com/v2/chat"
+
+def _collect_all_gemini_keys(self):
+    all_g = []
+    for kname in ("GEMINI_API_KEY", "GEMINI_API_KEY_1", "GEMINI_API_KEY_2", "GEMINI_API_KEY_3", "GEMINI_API_KEY_4"):
+        raw = os.getenv(kname, "").strip()
+        if raw:
+            all_g.extend([x.strip() for x in raw.split(",") if x.strip()])
+    random.shuffle(all_g)
+    return list(dict.fromkeys(all_g))
+
+def _run_mistral(self, p, s, t):
+    keys = self.key_pools.get("mistral", [])
+    if not keys:
+        raise ValueError("No Mistral key")
+    ms = ["codestral-latest", "mistral-large-latest"]
+    try:
+        r = requests.get(URLS["mistral_models"], headers={"Authorization": f"Bearer {keys[0]}"}, timeout=10)
+        if r.status_code == 200:
+            live = [m["id"] for m in r.json().get("data", []) if any(k in m["id"] for k in ("large", "codestral", "medium"))]
+            if live:
+                ms = live[:3]
+    except Exception:
+        pass
+    return self._openai_compat(URLS["mistral_chat"], keys, ms, p, s, t)
+
+def _run_cohere(self, p, s, t):
+    keys = self.key_pools.get("cohere", [])
+    if not keys:
+        raise ValueError("No Cohere key")
+    for k in keys:
+        hdr = {"Authorization": f"Bearer {k}", "Content-Type": "application/json"}
+        payload = {"model": "command-a-03-2025", "messages": [{"role": "system", "content": s}, {"role": "user", "content": p}], "temperature": t}
+        r = requests.post(URLS["cohere_chat"], headers=hdr, json=payload, timeout=110)
+        if r.status_code == 200:
+            return r.json()["message"]["content"][0]["text"]
+    raise RuntimeError("Cohere busy")
+
+_orig_init = QuantumAIRoot.__init__
+def _upgraded_init_8keys(self):
+    _orig_init(self)
+    self.key_pools["gemini"] = _collect_all_gemini_keys(self)
+    self.key_pools["mistral"] = self._parse_keys("MISTRAL_API_KEY")
+    self.key_pools["cohere"] = self._parse_keys("COHERE_API_KEY")
+
+QuantumAIRoot.__init__ = _upgraded_init_8keys
+QuantumAIRoot._run_mistral = _run_mistral
+QuantumAIRoot._run_cohere = _run_cohere
+# === ALL 8 REPOSITORY SECRETS LOCKED & ACTIVE ===
