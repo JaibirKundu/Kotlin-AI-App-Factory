@@ -371,6 +371,17 @@ def _autonomous_rd_engineer(prompt: str) -> str:
 _RD_BASE_RUN = run_factory
 def run_factory(user_prompt: str):
     return _RD_BASE_RUN(user_prompt + _autonomous_rd_engineer(user_prompt))
+def _nextgen_edge_ai_injector(prompt: str) -> str:
+    return (
+        "\n[2026+ NEXT-GEN EDGE AI & MULTIMODAL ENGINE]: "
+        "1) ON-DEVICE OFFLINE AI: Include a local rule-based + neural heuristic offline intelligence engine inside Kotlin so the app works 100% even in Airplane Mode without internet. "
+        "2) LIVE CAMERA & VOICE: Integrate CameraX / ActivityResultContracts.TakePicturePreview() + Android SpeechRecognizer & TextToSpeech (hi-IN) with a floating mic/camera action button. "
+        "3) HYPER-LOCAL READY: Auto-adapt for Indian users (Haryana/Kharak Gagar default fallback if GPS off) with Hindi/English toggle."
+    )
+
+_EDGE_BASE_RUN = run_factory
+def run_factory(user_prompt: str):
+    return _EDGE_BASE_RUN(user_prompt + _nextgen_edge_ai_injector(user_prompt))
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
