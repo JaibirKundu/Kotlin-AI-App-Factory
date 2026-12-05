@@ -59,13 +59,30 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
           COMMENT_BODY: ${{ github.event.comment.body || '/build' }}
         run: |
-          PLAN=$(python3 -c "import factory_council, json; print(json.dumps(factory_council.convene_10_brain_council('''$ISSUE_TITLE''', '''$ISSUE_BODY''', '''$COMMENT_BODY''')))")
-          TARGET="app/src/main/java/com/jaibir/aiapp/MainActivity.kt"
-          MSG="Upgrade ONLY $TARGET for '$ISSUE_TITLE' ($ISSUE_BODY $COMMENT_BODY). Plan: $PLAN. Output ONLY valid Kotlin code for package com.jaibir.aiapp."
-          [ -n "$GEMINI_API_KEY" ] && aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "$MSG" "$TARGET"
-          [ -n "$OPENROUTER_API_KEY" ] && OPENAI_API_KEY="$OPENROUTER_API_KEY" OPENAI_API_BASE="https://openrouter.ai" aider --model "openai/deepseek/deepseek-chat" --yes-always --auto-commits --message "$MSG" "$TARGET"
-          [ -n "$MISTRAL_API_KEY" ] && OPENAI_API_KEY="$MISTRAL_API_KEY" OPENAI_API_BASE="https://mistral.ai" aider --model "openai/codestral-latest" --yes-always --auto-commits --message "$MSG" "$TARGET"
-          python3 kalki_auto_healer.py || true
+          python3 - << 'EOF'
+          import os, factory_council
+          title = os.getenv("ISSUE_TITLE", "Haryana Land & Murabba AI")
+          body = os.getenv("ISSUE_BODY", "")
+          comment = os.getenv("COMMENT_BODY", "/build")
+          ctx = factory_council.fetch_live_context()
+          prompt = f"""
+          Generate a complete, single-file production Android Kotlin + Jetpack Compose MainActivity.kt for package `com.jaibir.aiapp`.
+          App Title: {title}
+          Details: {body} {comment}
+          Live Context: {ctx}
+          Features: Haryana Land & Murabba Calculator (Kanal, Marla, Karam, Bigha, Acre), Mandi & GST Calculator, and Live Agro-Weather Card in Royal Dark Emerald (#041E17) & Royal Gold (#F59E0B) Material3 UI.
+          CRITICAL: Output ONLY valid compilable Kotlin code starting with `package com.jaibir.aiapp`.
+          """
+          kt = factory_council.run_agent("ui", prompt, slot=0, check_kt=True)
+          target = "app/src/main/java/com/jaibir/aiapp/MainActivity.kt"
+          if kt and factory_council.verify_kotlin_ast(kt):
+              os.makedirs(os.path.dirname(target), exist_ok=True)
+              with open(target, "w", encoding="utf-8") as f:
+                  f.write(kt)
+              print("✅ Pure verified Kotlin code written to MainActivity.kt")
+          else:
+              print("⚠️ Keeping existing safe MainActivity.kt")
+          EOF
 
       - name: Build APK & Publish Release
         env:
@@ -77,18 +94,18 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
-          gradle wrapper --gradle-version 9.2.1 || true
-
+          if [ ! -f "./gradlew" ]; then
+            wget -q https://gradle.org -O gradle.zip
+            unzip -q gradle.zip
+            ./gradle-9.0.0/bin/gradle wrapper --gradle-version 9.0.0
+            rm -rf gradle.zip gradle-9.0.0
+          fi
           chmod +x gradlew
-          for i in 1 2 3; do
-            ./gradlew assembleDebug --no-daemon > build.log 2>&1 && break
-            ERR=$(tail -n 45 build.log)
-            [ -n "$GEMINI_API_KEY" ] && aider --model "gemini/gemini-2.5-flash" --yes-always --auto-commits --message "Fix Kotlin compile error in app/src/main/java/com/jaibir/aiapp/MainActivity.kt: $ERR" "app/src/main/java/com/jaibir/aiapp/MainActivity.kt"
-          done
+          ./gradlew assembleDebug --no-daemon > build.log 2>&1 || (tail -n 50 build.log && exit 1)
           APK=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           [ -z "$APK" ] && tail -n 40 build.log && exit 1
           TAG="v2026-${ISSUE_NUM}-$(date +%s)"
           gh release create "$TAG" "$APK" --title "Supreme APK #${ISSUE_NUM}" --notes "Built by Jaibir 10-Brain AI Factory" || true
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
-            curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendMessage" -d chat_id="$TELEGRAM_CHAT_ID" -d text="🚀 New APK Ready: https://github.com{REPO}/releases/tag/${TAG}" || true
+            curl -s -X POST "https://telegram.org{TELEGRAM_BOT_TOKEN}/sendDocument" -F chat_id="${TELEGRAM_CHAT_ID}" -F document=@"${APK}" || true
           fi
