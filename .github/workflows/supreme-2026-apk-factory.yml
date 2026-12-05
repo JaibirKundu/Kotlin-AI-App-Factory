@@ -77,12 +77,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
-          if [ ! -f "./gradlew" ]; then
-            curl -fSL "https://gradle.org" -o gradle.zip && unzip -q gradle.zip && ./gradle-8.13/bin/gradle wrapper && rm -rf gradle.zip gradle-8.13
-          fi
-
-            curl -fSL "$G_URL" -o gradle.zip && unzip -q gradle.zip && ./gradle-*/bin/gradle wrapper && rm -rf gradle.zip gradle-*
-          fi
+          gradle wrapper --gradle-version 9.2.1 || true
 
           fi
           chmod +x gradlew
