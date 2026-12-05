@@ -37,6 +37,21 @@ def awaken_cosmic_guru(prompt: str = "") -> str:
     Path(".factory_state/cosmic_guru_state.json").write_text(json.dumps(directive, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"  ✨ [2526 Guru] Locked Domain={domain} | Palette={palette} | {live_fact}")
     return json.dumps(directive, ensure_ascii=False)
+def upgrade_infinite_memory(new_discovery: str):
+    brain_path = Path(".factory_state/infinite_brain.json")
+    os.makedirs(".factory_state", exist_ok=True)
+    brain = {"iq_level": 100, "master_gems": [], "latest_tech": []}
+    if brain_path.exists():
+        try: brain = json.loads(brain_path.read_text(encoding="utf-8"))
+        except Exception: pass
+    brain["iq_level"] += 5
+    if new_discovery and new_discovery not in brain["latest_tech"]:
+        brain["latest_tech"].append(new_discovery)
+    brain["latest_tech"] = brain["latest_tech"][-60:]
+    brain["master_gems"] = list(dict.fromkeys(brain["master_gems"] + [new_discovery[:100]]))[-40:]
+    brain_path.write_text(json.dumps(brain, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"🧠 [Infinite Brain] IQ={brain['iq_level']} | Zero-Overflow Fast Memory Updated!")
 
 if __name__ == "__main__":
     awaken_cosmic_guru(os.getenv("APP_IDEA", "Universal 2526 Smart App"))
+    upgrade_infinite_memory(os.getenv("APP_IDEA", "2526 Tech Discovery"))
