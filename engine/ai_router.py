@@ -329,3 +329,71 @@ QuantumAIRoot.remember = _remember_lesson
 QuantumAIRoot.recall = _recall_lessons
 QuantumAIRoot.generate_supreme = _generate_supreme
 # === SUPREME QUANTUM ROOT 100% COMPLETE & LOCKED ===
+# === FINAL ANTI-CRASH TIMEOUT & JSON LIST SHIELD ===
+def _safe_repair_json_v2(self, text, json_mode):
+    if not text or len(text.strip()) < 2:
+        return None
+    text = text.strip()
+    if json_mode:
+        text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+        text = re.sub(r"\s*```$", "", text).strip()
+        try:
+            json.loads(text)
+        except json.JSONDecodeError:
+            m = re.search(r"(\{.*\}|\[.*\])", text, flags=re.DOTALL)
+            if m:
+                text = m.group(1)
+                json.loads(text)
+            else:
+                return None
+    return text
+
+def _safe_generate_v2(self, prompt, system_prompt="You are a 2126 Quantum Android Architect.", temperature=0.2, json_mode=False, mode="fast"):
+    if json_mode:
+        system_prompt += "\nCRITICAL: Output ONLY valid JSON. Zero markdown, zero explanation."
+    active = [p for p, keys in self.key_pools.items() if keys]
+    if not active:
+        raise RuntimeError("No API Keys found in GitHub Secrets!")
+
+    if mode == "swarm" and len(active) >= 2:
+        proposals = []
+        ex = ThreadPoolExecutor(max_workers=min(4, len(active)))
+        futs = [ex.submit(self._call_single, p, prompt, system_prompt, temperature, json_mode) for p in active[:4]]
+        try:
+            for f in as_completed(futs, timeout=125):
+                try:
+                    pname, ans = f.result()
+                    proposals.append(f"--- {pname.upper()} ---\n{ans}")
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        finally:
+            ex.shutdown(wait=False, cancel_futures=True)
+        if len(proposals) >= 2:
+            jp = f"Task:\n{prompt}\n\nMerge the best, bug-free code from these AI proposals:\n\n" + "\n\n".join(proposals)
+            return self._safe_generate_v2(jp, system_prompt, 0.1, json_mode, mode="fast")
+        elif len(proposals) == 1:
+            return proposals[0].split("\n", 1)[1]
+
+    for i in range(0, len(active), 2):
+        batch = active[i:i+2]
+        ex = ThreadPoolExecutor(max_workers=len(batch))
+        futs = [ex.submit(self._call_single, p, prompt, system_prompt, temperature, json_mode) for p in batch]
+        try:
+            for f in as_completed(futs, timeout=125):
+                try:
+                    winner, ans = f.result()
+                    print(f"[Quantum Root] LOCKED WINNER -> {winner.upper()}")
+                    return ans
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        finally:
+            ex.shutdown(wait=False, cancel_futures=True)
+    raise RuntimeError("All Quantum AI nodes exhausted!")
+
+QuantumAIRoot._repair_json = _safe_repair_json_v2
+QuantumAIRoot.generate = _safe_generate_v2
+# === 100% BULLETPROOF QUANTUM ROOT SEALED ===
