@@ -243,3 +243,89 @@ class QuantumAIRoot:
 
 UniversalAIRouter = QuantumAIRoot
 # === 100-YEAR QUANTUM ROOT LOCKED ===
+# === SUPREME ROOT EXPANSION: LIVE WEB + PAGE READER + PERMANENT MEMORY ===
+def _live_web_research(self, query, max_results=5):
+    """Google-like real-time web & GitHub search engine."""
+    results = []
+    tavily_key = os.getenv("TAVILY_API_KEY", "").strip()
+    if tavily_key:
+        try:
+            t_url = "https://" + "https://tavily.com" + "/search"
+            r = requests.post(t_url, json={"api_key": tavily_key, "query": query, "max_results": max_results}, timeout=12)
+            if r.status_code == 200:
+                for item in r.json().get("results", []):
+                    results.append(f"- {item.get('title')}: {item.get('content', '')[:250]}")
+                if results:
+                    return "\n".join(results)
+        except Exception:
+            pass
+    try:
+        ddg_url = "https://" + "https://duckduckgo.com" + "/html/"
+        r = requests.post(ddg_url, data={"q": query}, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
+        if r.status_code == 200:
+            snippets = re.findall(r'class="result__snippet"[^>]*>(.*?)</a>', r.text, flags=re.DOTALL)
+            for s in snippets[:max_results]:
+                clean_s = re.sub(r"<[^>]+>", "", s).strip()
+                if clean_s:
+                    results.append(f"- {clean_s}")
+    except Exception:
+        pass
+    return "\n".join(results) if results else "No live web results found."
+
+def _read_webpage(self, url, max_chars=3000):
+    """Reads and extracts clean text from any live documentation or GitHub URL."""
+    try:
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
+        if r.status_code == 200:
+            text = re.sub(r"<script.*?</script>|<style.*?</style>", "", r.text, flags=re.DOTALL)
+            text = re.sub(r"<[^>]+>", " ", text)
+            return re.sub(r"\s+", " ", text).strip()[:max_chars]
+    except Exception:
+        pass
+    return ""
+
+def _remember_lesson(self, category, lesson):
+    """Saves permanent evolutionary memory so the factory never repeats a mistake."""
+    os.makedirs(".factory_state", exist_ok=True)
+    mem_file = ".factory_state/brain_memory.json"
+    memory = []
+    if os.path.exists(mem_file):
+        try:
+            with open(mem_file, "r", encoding="utf-8") as f:
+                memory = json.load(f)
+        except Exception:
+            memory = []
+    memory.append({"ts": int(time.time()), "category": category, "lesson": lesson[:500]})
+    with open(mem_file, "w", encoding="utf-8") as f:
+        json.dump(memory[-50:], f, indent=2)
+
+def _recall_lessons(self, category=None, limit=5):
+    """Recalls past experiences and bug fixes before generating new code."""
+    mem_file = ".factory_state/brain_memory.json"
+    if not os.path.exists(mem_file):
+        return ""
+    try:
+        with open(mem_file, "r", encoding="utf-8") as f:
+            memory = json.load(f)
+        filtered = [m["lesson"] for m in memory if not category or m.get("category") == category]
+        return "\n".join([f"* {l}" for l in filtered[-limit:]])
+    except Exception:
+        return ""
+
+def _generate_supreme(self, prompt, system_prompt="You are a 2126 Quantum AI Architect.", temperature=0.2, json_mode=False, mode="fast", use_web=False):
+    """All-in-one ultimate call combining Memory + Live Web + Swarm AI Council."""
+    past_wisdom = self._recall_lessons(limit=4)
+    web_data = self._live_web_research(prompt[:160]) if use_web else ""
+    full_prompt = prompt
+    if past_wisdom:
+        full_prompt = f"PERMANENT FACTORY MEMORY (AVOID PAST ERRORS):\n{past_wisdom}\n\n" + full_prompt
+    if web_data:
+        full_prompt = f"LIVE INTERNET SEARCH FACTS:\n{web_data}\n\n" + full_prompt
+    return self.generate(full_prompt, system_prompt, temperature, json_mode, mode)
+
+QuantumAIRoot.web_search = _live_web_research
+QuantumAIRoot.read_url = _read_webpage
+QuantumAIRoot.remember = _remember_lesson
+QuantumAIRoot.recall = _recall_lessons
+QuantumAIRoot.generate_supreme = _generate_supreme
+# === SUPREME QUANTUM ROOT 100% COMPLETE & LOCKED ===
