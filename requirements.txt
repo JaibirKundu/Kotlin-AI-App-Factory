@@ -1,2 +1,6 @@
-requests
-pyyaml
+# === 2126 QUANTUM FACTORY AUTO-UPDATING DEPENDENCIES ===
+requests>=2.32.0
+httpx>=0.28.0
+beautifulsoup4>=4.12.0
+pyyaml>=6.0.2
+certifi>=2025.1.31
