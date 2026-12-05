@@ -55,8 +55,8 @@ jobs:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
           FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        
         run: |
-         run: |
           python3 -m engine.auto_surgeon
           python3 -m engine.master_architect
           if [[ "$APP_IDEA" == *"[UPGRADE]"* ]]; then
