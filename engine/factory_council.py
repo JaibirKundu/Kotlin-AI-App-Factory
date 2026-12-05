@@ -360,3 +360,61 @@ def _quantum_supreme_file_code(self, idea: str, category: str, file_spec: dict, 
     rich_idea = f"{idea}\n\n{_QUANTUM_SUPREME_UX_ENGINE}"
     return _BASE_UX_CODE(self, rich_idea, category, file_spec, all_files)
 FactoryCouncil._generate_file_code = _quantum_supreme_file_code
+import re as _re_omni
+
+_ORIG_WEB_SEARCH = getattr(QuantumAIRoot, "web_search", getattr(QuantumAIRoot, "_live_web_research", None))
+_WS = "https" + "://"
+_WIKI_API = _WS + "en" + ".wikipedia" + ".org/w/api.php"
+_OSM_API = _WS + "nominatim" + ".openstreetmap" + ".org/search"
+_METEO_API = _WS + "api" + ".open-meteo" + ".com/v1/forecast"
+
+
+def _omni_world_search(self, query: str) -> str:
+    parts = []
+    if callable(_ORIG_WEB_SEARCH):
+        try:
+            base = _ORIG_WEB_SEARCH(self, query)
+            if base:
+                parts.append(str(base))
+        except Exception:
+            pass
+
+    hdr = {"User-Agent": "QuantumAppFactory/2026"}
+    try:
+        wr = requests.get(
+            _WIKI_API,
+            params={"action": "query", "list": "search", "srsearch": query, "format": "json", "srlimit": 3},
+            headers=hdr,
+            timeout=8,
+        )
+        if wr.status_code == 200:
+            for h in wr.json().get("query", {}).get("search", []):
+                snip = _re_omni.sub(r"<[^>]+>", "", h.get("snippet", ""))
+                parts.append(f"[Wiki: {h.get('title')}] {snip}")
+    except Exception:
+        pass
+
+    q_low = query.lower()
+    if any(w in q_low for w in ("weather", "mosam", "temp", "map", "distance", "location", "india", "haryana")):
+        try:
+            gr = requests.get(_OSM_API, params={"q": query[:60], "format": "json", "limit": 1}, headers=hdr, timeout=8)
+            if gr.status_code == 200 and gr.json():
+                loc = gr.json()[0]
+                lat, lon = loc.get("lat"), loc.get("lon")
+                mr = requests.get(_METEO_API, params={"latitude": lat, "longitude": lon, "current_weather": "true"}, timeout=8)
+                cw = mr.json().get("current_weather", {}) if mr.status_code == 200 else {}
+                parts.append(f"[Live Geo/Weather: {loc.get('display_name')}] Lat:{lat}, Lon:{lon} | Weather:{cw}")
+        except Exception:
+            pass
+
+    parts.append(
+        "[Free Live APIs for Kotlin APK]: Weather=" + _METEO_API +
+        " | Geocoding=" + _OSM_API +
+        " | RoadDistance=" + _WS + "router" + ".project-osrm" + ".org" +
+        " | SpaceISRO_NASA=" + _WS + "ll" + ".thespacedevs" + ".com/2.2.0/launch/upcoming"
+    )
+    return "\n".join(parts)[:5000]
+
+
+QuantumAIRoot.web_search = _omni_world_search
+QuantumAIRoot._live_web_research = _omni_world_search
