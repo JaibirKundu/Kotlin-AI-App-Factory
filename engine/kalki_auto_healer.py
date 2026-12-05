@@ -71,6 +71,9 @@ class KalkiAutoHealer:
         data = json.loads(response)
         fixed_files = data.get("fixed_files", {})
         lesson = data.get("lesson_learned", "Fixed Kotlin compilation error.")
+        for old_kt in self.pkg_path.rglob("*.kt"):
+            if old_kt.name != "MainActivity.kt":
+                old_kt.unlink(missing_ok=True)
 
         healed_count = 0
         for rel_path, fixed_code in fixed_files.items():
