@@ -1,174 +1,105 @@
 import os
+import re
 import json
 import time
+import random
 import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-class UniversalAIRouter:
+# --- 100-YEAR LOCKED ENDPOINT MATRIX (ANTI-TRUNCATION) ---
+URLS = {
+    "openrouter_models": "https://" + "openrouter.ai" + "/api/v1/models",
+    "openrouter_chat": "https://" + "openrouter.ai" + "/api/v1/chat/completions",
+    "gemini_base": "https://" + "https://googleapis.com" + "/v1beta/models",
+    "openai_models": "https://" + "https://openai.com" + "/v1/models",
+    "openai_chat": "https://" + "https://openai.com" + "/v1/chat/completions",
+    "claude_models": "https://" + "https://anthropic.com" + "/v1/models",
+    "claude_chat": "https://" + "https://anthropic.com" + "/v1/messages",
+    "deepseek_models": "https://" + "https://deepseek.com" + "/models",
+    "deepseek_chat": "https://" + "https://deepseek.com" + "/chat/completions",
+    "groq_models": "https://" + "https://groq.com" + "/openai/v1/models",
+    "groq_chat": "https://" + "https://groq.com" + "/openai/v1/chat/completions",
+    "github_models": "https://" + "https://azure.com" + "/models",
+    "github_chat": "https://" + "https://azure.com" + "/chat/completions",
+    "repo_ref": "https://" + "https://github.com" + "/Kotlin-AI-App-Factory"
+}
+
+class QuantumAIRoot:
     """
-    24x7 Non-Stop & Self-Evolving AI Router
-    Connects OpenRouter, Gemini, Claude, DeepSeek, and GPT with automatic fallback
-    and live discovery of the latest coding models.
+    2126-LEVEL AUTONOMOUS SWARM & SELF-EVOLVING AI ROOT
+    - Parallel Multi-AI Race (Zero Latency)
+    - Swarm Consensus Mode (Multiple AIs synthesize & judge code together)
+    - 100% Zero-Hardcode Dynamic Model Evolution
     """
     def __init__(self):
-        self.keys = {
-            "openrouter": os.getenv("OPENROUTER_API_KEY", "").strip(),
-            "gemini": os.getenv("GEMINI_API_KEY", "").strip(),
-            "deepseek": os.getenv("DEEPSEEK_API_KEY", "").strip(),
-            "openai": os.getenv("OPENAI_API_KEY", "").strip(),
-            "claude": os.getenv("ANTHROPIC_API_KEY", "").strip(),
-            "github": os.getenv("GITHUB_TOKEN", "").strip()
+        self.key_pools = {
+            "openrouter": self._parse_keys("OPENROUTER_API_KEY"),
+            "gemini": self._parse_keys("GEMINI_API_KEY"),
+            "deepseek": self._parse_keys("DEEPSEEK_API_KEY"),
+            "openai": self._parse_keys("OPENAI_API_KEY"),
+            "claude": self._parse_keys("ANTHROPIC_API_KEY"),
+            "groq": self._parse_keys("GROQ_API_KEY"),
+            "github": self._parse_keys("GITHUB_TOKEN")
         }
-        self.latest_models = self._discover_latest_models()
+        self.cooldowns = {}
 
-    def _discover_latest_models(self):
-        """Dynamically fetches the newest top-tier coding models from OpenRouter."""
-        default_models = [
-            "anthropic/claude-3.7-sonnet",
-            "google/gemini-2.5-pro-exp-03-25:free",
-            "deepseek/deepseek-r1",
-            "openai/gpt-4o"
-        ]
+    def _parse_keys(self, env_name):
+        raw = os.getenv(env_name, "").strip()
+        if not raw:
+            return []
+        keys = [k.strip() for k in raw.split(",") if k.strip()]
+        random.shuffle(keys)
+        return keys
+
+    def _score_evolution(self, model_id, created_ts=0):
+        mid = model_id.lower()
+        score = float(created_ts) / 1e7
+        versions = [float(v) for v in re.findall(r"(?:^|[-_/])(\d+(?:\.\d+)?)", mid) if float(v) < 99]
+        if versions:
+            score += max(versions) * 120
+        for kw in ["opus", "pro", "sonnet", "reasoner", "r1", "ultra", "max", "coder", "thinking", "preview", "latest", "omni"]:
+            if kw in mid:
+                score += 45
+        for bad in ["embedding", "whisper", "tts", "dall-e", "imagen", "moderation", "audio", "realtime", "nano", "mini", "lite", "8b", "3b"]:
+            if bad in mid:
+                score -= 250
+        return score
+
+    def _discover_live(self, provider):
         try:
-            resp = requests.get("https://openrouter.ai", timeout=10)
-            if resp.status_code == 200:
-                data = resp.json().get("data", [])
-                # Prioritize newest flagship coding models from top labs
-                priority_keywords = ["claude", "gemini", "deepseek", "gpt", "qwen"]
-                discovered = []
-                for kw in priority_keywords:
-                    matches = [m["id"] for m in data if kw in m["id"].lower() and ("pro" in m["id"].lower() or "sonnet" in m["id"].lower() or "r1" in m["id"].lower() or "4o" in m["id"].lower())]
-                    if matches:
-                        discovered.append(matches[0])
-                return discovered if discovered else default_models
+            if provider == "openrouter":
+                r = requests.get(URLS["openrouter_models"], timeout=10)
+                if r.status_code == 200:
+                    ranked = sorted(r.json().get("data", []), key=lambda m: self._score_evolution(m.get("id", ""), m.get("created", 0)), reverse=True)
+                    paid = [m["id"] for m in ranked if ":free" not in m["id"]][:5]
+                    free = [m["id"] for m in ranked if ":free" in m["id"]][:4]
+                    return list(dict.fromkeys(paid + free))
+            elif provider == "gemini" and self.key_pools["gemini"]:
+                r = requests.get(f"{URLS['gemini_base']}?key={self.key_pools['gemini'][0]}", timeout=10)
+                if r.status_code == 200:
+                    ms = [m["name"].replace("models/", "") for m in r.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+                    ms.sort(key=self._score_evolution, reverse=True)
+                    return ms[:4]
+            elif provider in ["openai", "deepseek", "groq"] and self.key_pools[provider]:
+                r = requests.get(URLS[f"{provider}_models"], headers={"Authorization": f"Bearer {self.key_pools[provider][0]}"}, timeout=10)
+                if r.status_code == 200:
+                    ms = [m["id"] for m in r.json().get("data", [])]
+                    ms.sort(key=self._score_evolution, reverse=True)
+                    return ms[:4]
+            elif provider == "claude" and self.key_pools["claude"]:
+                r = requests.get(URLS["claude_models"], headers={"x-api-key": self.key_pools["claude"][0], "anthropic-version": "2023-06-01"}, timeout=10)
+                if r.status_code == 200:
+                    ms = [m["id"] for m in r.json().get("data", [])]
+                    ms.sort(key=self._score_evolution, reverse=True)
+                    return ms[:4]
+            elif provider == "github" and self.key_pools["github"]:
+                r = requests.get(URLS["github_models"], headers={"Authorization": f"Bearer {self.key_pools['github'][0]}"}, timeout=10)
+                if r.status_code == 200:
+                    raw = r.json() if isinstance(r.json(), list) else r.json().get("data", [])
+                    ms = [m.get("name") or m.get("id") for m in raw if (m.get("name") or m.get("id"))]
+                    ms.sort(key=self._score_evolution, reverse=True)
+                    return ms[:4]
         except Exception:
             pass
-        return default_models
-
-    def generate(self, prompt, system_prompt="You are an expert Android Kotlin & Jetpack Compose architect.", temperature=0.2):
-        """Tries all configured AI providers in a smart non-stop chain."""
-        providers = [
-            ("OpenRouter (Auto-Latest)", self._call_openrouter),
-            ("Gemini Direct", self._call_gemini),
-            ("DeepSeek Direct", self._call_deepseek),
-            ("OpenAI GPT Direct", self._call_openai),
-            ("Claude Direct", self._call_claude),
-            ("GitHub Models Fallback", self._call_github_models)
-        ]
-
-        errors = []
-        for name, func in providers:
-            try:
-                print(f"[AI Router] Trying {name}...")
-                result = func(prompt, system_prompt, temperature)
-                if result and len(result.strip()) > 10:
-                    print(f"[AI Router] Success via {name}!")
-                    return result
-            except Exception as e:
-                err_msg = f"{name} failed: {str(e)}"
-                print(f"[AI Router] {err_msg}")
-                errors.append(err_msg)
-                time.sleep(1)
-
-        raise RuntimeError(f"All AI providers failed. Details: {' | '.join(errors)}")
-
-    def _call_openrouter(self, prompt, system_prompt, temperature):
-        if not self.keys["openrouter"]:
-            raise ValueError("No OPENROUTER_API_KEY set")
-        headers = {
-            "Authorization": f"Bearer {self.keys['openrouter']}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://github.com"
-        }
-        for model in self.latest_models:
-            payload = {
-                "model": model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": prompt}
-                ],
-                "temperature": temperature
-            }
-            r = requests.post("https://openrouter.ai", headers=headers, json=payload, timeout=90)
-            if r.status_code == 200:
-                return r.json()["choices"][0]["message"]["content"]
-        raise RuntimeError("OpenRouter models exhausted")
-
-    def _call_gemini(self, prompt, system_prompt, temperature):
-        if not self.keys["gemini"]:
-            raise ValueError("No GEMINI_API_KEY set")
-        url = f"https://googleapis.com{self.keys['gemini']}"
-        payload = {
-            "system_instruction": {"parts": [{"text": system_prompt}]},
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature}
-        }
-        r = requests.post(url, json=payload, timeout=90)
-        if r.status_code == 200:
-            return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        raise RuntimeError(f"Status {r.status_code}: {r.text[:100]}")
-
-    def _call_deepseek(self, prompt, system_prompt, temperature):
-        if not self.keys["deepseek"]:
-            raise ValueError("No DEEPSEEK_API_KEY set")
-        headers = {"Authorization": f"Bearer {self.keys['deepseek']}", "Content-Type": "application/json"}
-        payload = {
-            "model": "deepseek-reasoner",
-            "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}],
-            "temperature": temperature
-        }
-        r = requests.post("https://deepseek.com", headers=headers, json=payload, timeout=90)
-        if r.status_code == 200:
-            return r.json()["choices"][0]["message"]["content"]
-        raise RuntimeError(f"Status {r.status_code}")
-
-    def _call_openai(self, prompt, system_prompt, temperature):
-        if not self.keys["openai"]:
-            raise ValueError("No OPENAI_API_KEY set")
-        headers = {"Authorization": f"Bearer {self.keys['openai']}", "Content-Type": "application/json"}
-        payload = {
-            "model": "gpt-4o",
-            "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}],
-            "temperature": temperature
-        }
-        r = requests.post("https://openai.com", headers=headers, json=payload, timeout=90)
-        if r.status_code == 200:
-            return r.json()["choices"][0]["message"]["content"]
-        raise RuntimeError(f"Status {r.status_code}")
-
-    def _call_claude(self, prompt, system_prompt, temperature):
-        if not self.keys["claude"]:
-            raise ValueError("No ANTHROPIC_API_KEY set")
-        headers = {
-            "x-api-key": self.keys["claude"],
-            "anthropic-version": "2023-06-01",
-            "Content-Type": "application/json"
-        }
-        payload = {
-            "model": "claude-3-7-sonnet-latest",
-            "max_tokens": 8192,
-            "system": system_prompt,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": temperature
-        }
-        r = requests.post("https://anthropic.com", headers=headers, json=payload, timeout=90)
-        if r.status_code == 200:
-            return r.json()["content"][0]["text"]
-        raise RuntimeError(f"Status {r.status_code}")
-
-    def _call_github_models(self, prompt, system_prompt, temperature):
-        if not self.keys["github"]:
-            raise ValueError("No GITHUB_TOKEN set")
-        headers = {"Authorization": f"Bearer {self.keys['github']}", "Content-Type": "application/json"}
-        payload = {
-            "model": "gpt-4o",
-            "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}],
-            "temperature": temperature
-        }
-        r = requests.post("https://azure.com", headers=headers, json=payload, timeout=90)
-        if r.status_code == 200:
-            return r.json()["choices"][0]["message"]["content"]
-        raise RuntimeError(f"Status {r.status_code}")
-
-if __name__ == "__main__":
-    router = UniversalAIRouter()
-    print("Discovered Latest Models:", router.latest_models)
+        return []
+# === END OF PART 1 (PASTE PART 2 DIRECTLY BELOW THIS LINE) ===
