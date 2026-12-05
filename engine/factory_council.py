@@ -12,8 +12,9 @@ class FactoryCouncil:
     def __init__(self):
         self.root = QuantumAIRoot()
         self.app_dir = Path("app/src/main")
-        self.pkg_name = "com.kalki.aifactory.app"
-        self.pkg_path = self.app_dir / "java/com/kalki/aifactory/app"
+        self.pkg_name = "com.jaibir.aiapp"
+        self.pkg_path = self.app_dir / "java/com/jaibir/aiapp"
+
 
     def _reset_app_skeleton(self):
         if self.pkg_path.exists():
