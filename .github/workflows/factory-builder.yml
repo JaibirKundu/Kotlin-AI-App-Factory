@@ -94,7 +94,14 @@ jobs:
           git commit -m "Factory Build: ${{ github.event.inputs.app_idea }}" || echo "No state changes"
           git push || true
 
-      - name: Publish Ready APK to GitHub Releases
+      - name: Save Private APK Artifact (Always)
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-apk-build-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Publish Ready APK to GitHub Releases (Only Manual Trigger)
+        if: ${{ !startsWith(github.event.inputs.app_idea, '[AUTO]') }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
