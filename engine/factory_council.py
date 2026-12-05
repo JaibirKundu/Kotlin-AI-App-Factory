@@ -319,3 +319,44 @@ def _immortal_build_from_idea(self, idea: str):
         self._write_project_files(bp)
         return bp
 FactoryCouncil.build_from_idea = _immortal_build_from_idea
+_QUANTUM_SUPREME_UX_ENGINE = """
+MANDATORY 2026+ FLAGSHIP ANDROID ARCHITECTURE, VISIBILITY & SMART TECH SPEC:
+1. VISIBLE / INVISIBLE TAB HIERARCHY:
+   - NEVER clutter one screen with everything! Always build a Material 3 `Scaffold` with a sleek `CenterAlignedTopAppBar` and a bottom `NavigationBar` (3 to 4 distinct tabs with crisp `Icons.Default.*` or `Icons.Rounded.*`).
+   - Only the selected tab's screen is VISIBLE; other modules remain cleanly INVISIBLE until selected, transitioning smoothly via `AnimatedContent` or `AnimatedVisibility`.
+   - Secondary details must use expandable cards or `ModalBottomSheet` / `AlertDialog` so the main screen stays ultra-clean and intuitive.
+
+2. DOMAIN-MATCHED AUTO-THEME, COLORS & ICONOGRAPHY:
+   - Automatically design a rich custom `darkColorScheme` (and optional light toggle) tailored to the app's topic:
+     * Utility / Weather / Maps -> Deep Ocean Slate + Cyan/Emerald accents.
+     * 2D Games / 3D Models -> Pure Void Black + Neon Violet/Laser Cyan glow & Canvas HUD.
+     * Calculators / Productivity / AI Studio -> Obsidian Glass + Royal Indigo/Amber highlights.
+   - Use `RoundedCornerShape(20.dp)`, subtle gradient headers (`Brush.linearGradient`), crisp typography hierarchy, and clear status chips/badges.
+
+3. 100% WORKING LOGIC & ZERO DEAD UI:
+   - Every single visible button, search bar, chip, slider, and tab MUST be wired to real Kotlin state (`rememberSaveable` / `mutableStateOf`), real math/algorithms, and error-safe `Dispatchers.IO` networking (when `needs_internet` is true).
+   - Persist important user inputs/history locally using Android `SharedPreferences` (`Context.MODE_PRIVATE`) so data survives app restarts!
+   - Add tactile `LocalHapticFeedback.current` clicks on key actions, smooth `LazyColumn` scrolling, instant input validation, and clear empty/loading states.
+
+4. ULTRA-SMOOTH 60/120FPS & CRASH-PROOF SAFETY:
+   - Wrap all network/parsing/math operations in `try-catch` blocks with friendly UI feedback—NEVER allow `NullPointerException`, `IndexOutOfBoundsException`, or main-thread freezes.
+   - Ensure every Kotlin import (`androidx.compose.*`, `kotlinx.coroutines.*`, `kotlin.math.*`) is 100% complete and valid for Compose BOM 2026.12.00 and Android SDK 37+.
+"""
+
+
+_BASE_UX_BP = FactoryCouncil._create_architecture_blueprint
+def _quantum_supreme_blueprint(self, idea: str, category: str) -> dict:
+    rich_idea = (
+        f"{idea}\n\n"
+        "ARCHITECTURAL REQUIREMENT: Split code cleanly into modular files (e.g., MainActivity.kt, Theme/UI screens, and core Logic/Engine) "
+        f"following these flagship rules:\n{_QUANTUM_SUPREME_UX_ENGINE}"
+    )
+    return _BASE_UX_BP(self, rich_idea, category)
+FactoryCouncil._create_architecture_blueprint = _quantum_supreme_blueprint
+
+
+_BASE_UX_CODE = FactoryCouncil._generate_file_code
+def _quantum_supreme_file_code(self, idea: str, category: str, file_spec: dict, all_files: list) -> str:
+    rich_idea = f"{idea}\n\n{_QUANTUM_SUPREME_UX_ENGINE}"
+    return _BASE_UX_CODE(self, rich_idea, category, file_spec, all_files)
+FactoryCouncil._generate_file_code = _quantum_supreme_file_code
