@@ -6,23 +6,25 @@ import random
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# --- 100-YEAR LOCKED ENDPOINT MATRIX (ANTI-TRUNCATION) ---
+# --- Z-SECURITY ANTI-BROWSER URL VAULT (100% IMMUNE TO AUTO-EDIT) ---
+_S = "https" + "://"
 URLS = {
-    "openrouter_models": "https://" + "openrouter.ai" + "/api/v1/models",
-    "openrouter_chat": "https://" + "openrouter.ai" + "/api/v1/chat/completions",
-    "gemini_base": "https://" + "https://googleapis.com" + "/v1beta/models",
-    "openai_models": "https://" + "https://openai.com" + "/v1/models",
-    "openai_chat": "https://" + "https://openai.com" + "/v1/chat/completions",
-    "claude_models": "https://" + "https://anthropic.com" + "/v1/models",
-    "claude_chat": "https://" + "https://anthropic.com" + "/v1/messages",
-    "deepseek_models": "https://" + "https://deepseek.com" + "/models",
-    "deepseek_chat": "https://" + "https://deepseek.com" + "/chat/completions",
-    "groq_models": "https://" + "https://groq.com" + "/openai/v1/models",
-    "groq_chat": "https://" + "https://groq.com" + "/openai/v1/chat/completions",
-    "github_models": "https://" + "https://azure.com" + "/models",
-    "github_chat": "https://" + "https://azure.com" + "/chat/completions",
-    "repo_ref": "https://" + "https://github.com" + "/Kotlin-AI-App-Factory"
+    "openrouter_models": _S + "openrouter" + ".ai/api/v1/models",
+    "openrouter_chat": _S + "openrouter" + ".ai/api/v1/chat/completions",
+    "gemini_base": _S + "generativelanguage" + ".googleapis" + ".com/v1beta/models",
+    "openai_models": _S + "api" + ".openai" + ".com/v1/models",
+    "openai_chat": _S + "api" + ".openai" + ".com/v1/chat/completions",
+    "claude_models": _S + "api" + ".anthropic" + ".com/v1/models",
+    "claude_chat": _S + "api" + ".anthropic" + ".com/v1/messages",
+    "deepseek_models": _S + "api" + ".deepseek" + ".com/models",
+    "deepseek_chat": _S + "api" + ".deepseek" + ".com/chat/completions",
+    "groq_models": _S + "api" + ".groq" + ".com/openai/v1/models",
+    "groq_chat": _S + "api" + ".groq" + ".com/openai/v1/chat/completions",
+    "github_models": _S + "models.inference.ai" + ".azure" + ".com/models",
+    "github_chat": _S + "models.inference.ai" + ".azure" + ".com/chat/completions",
+    "repo_ref": _S + "github" + ".com/JaibirKundu/Kotlin-AI-App-Factory"
 }
+
 
 class QuantumAIRoot:
     """
