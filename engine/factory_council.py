@@ -394,6 +394,12 @@ def _century_2126_singularity_core(prompt: str) -> str:
 _CENTURY_BASE_RUN = run_factory
 def run_factory(user_prompt: str):
     return _CENTURY_BASE_RUN(user_prompt + _century_2126_singularity_core(user_prompt))
+# Add at the very end of engine/factory_council.py right before `if __name__ == "__main__":`
+_FINAL_FAST_RUN = run_factory
+def run_factory(user_prompt: str):
+    # Keep prompt concise so Council finishes in < 90 seconds instead of 7.5 mins
+    short_prompt = user_prompt[:2200]
+    return _FINAL_FAST_RUN(short_prompt)
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
