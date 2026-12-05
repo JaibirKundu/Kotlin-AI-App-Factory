@@ -87,7 +87,7 @@ class KalkiAutoHealer:
                 healed_count += 1
                 print(f"[Auto-Healer] Healed file -> {clean_rel}")
 
-                if healed_count > 0:
+        if healed_count > 0:
             self.root.remember("build_fix", lesson)
             print(f"[Auto-Healer] Saved permanent wisdom to Brain Memory.")
             return True
@@ -96,6 +96,7 @@ class KalkiAutoHealer:
         print("[Auto-Healer] Activating Instant Brahmastra Clean APK Fallback!")
         _brahmastra_offline_run(os.getenv("APP_IDEA", "Quantum Smart App"))
         return True
+
 
 
 if __name__ == "__main__":
