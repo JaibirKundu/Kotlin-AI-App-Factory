@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val latestSdk = 36
+val latestSdk = 37
 
 
 android {
@@ -61,4 +61,7 @@ dependencies {
     implementation("androidx.compose.material3:material3-window-size-class")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
+    implementation("androidx.navigation:navigation-compose:2.9.6")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
 }
