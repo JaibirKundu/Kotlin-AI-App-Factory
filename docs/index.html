@@ -219,6 +219,40 @@ function startVoice() {
   rec.onresult = (e) => { document.getElementById("ideaInput").value = e.results[0][0].transcript; updateLivePreview(e.results[0][0].transcript); };
   rec.start(); setStatus("🎙️ Listening...");
 }
+(function initSingularityStudio() {
+  const md = new Date().toISOString().slice(5, 10);
+  const special = {
+    "01-26": ["🇮🇳 गणतंत्र दिवस विशेष", "#FF9933", "#0b1911"],
+    "08-15": ["🇮🇳 स्वतंत्रता दिवस विशेष", "#FF9933", "#0b1911"],
+    "12-23": ["🌾 किसान दिवस विशेष (हरियाणा)", "#10b981", "#062016"],
+    "10-20": ["🪔 शुभ दीपावली विशेष", "#f59e0b", "#1a1205"]
+  };
+  const [label, accent, bg] = special[md] || ["⚡ 2126 Singularity Studio Active", "#00f0ff", "#070b14"];
+  document.body.style.background = bg;
+  const badge = document.createElement("div");
+  badge.style.cssText = `background:${accent};color:#000;font-weight:bold;text-align:center;padding:6px;font-size:12px;border-radius:8px;margin-bottom:8px;`;
+  badge.innerHTML = `${label} • <button onclick="document.body.style.background='#06281e'" style="border:none;border-radius:4px;padding:2px 6px;">🌾 Krishi</button> <button onclick="document.body.style.background='#070b14'" style="border:none;border-radius:4px;padding:2px 6px;">🌌 Quantum</button>`;
+  document.body.prepend(badge);
+
+  const apkUrl = `https` + `://https://github.com{OWNER}/${REPO}/releases`;
+  const qrBox = document.createElement("div");
+  qrBox.style.cssText = "margin-top:12px;padding:10px;background:#0b1324;border:1px solid #00f0ff;border-radius:14px;text-align:center;";
+  qrBox.innerHTML = `<div style="color:#00f0ff;font-weight:bold;font-size:12px;margin-bottom:6px;">📲 Scan QR to Download Latest APK</div><img src="https` + `://https://qrserver.com{encodeURIComponent(apkUrl)}" style="border-radius:8px;border:3px solid #fff;">`;
+  document.querySelector(".wrap").appendChild(qrBox);
+})();
+
+const _prevSim = updateLivePreview;
+updateLivePreview = function(txt) {
+  _prevSim(txt);
+  document.getElementById("livePreview").innerHTML = `
+    <div style="background:#059669;padding:6px;border-radius:8px;font-weight:bold;color:#fff;">📱 ${txt.slice(0,26)} (Live 1s App)</div>
+    <div style="padding:8px;text-align:left;font-size:12px;">
+      <div style="background:#111827;padding:6px;border-radius:6px;margin-bottom:6px;">📍 Kharak Gagar, Haryana • 22°C Clear</div>
+      <input id="simInp" placeholder="यहाँ लिखें..." style="width:90%;padding:5px;border-radius:5px;border:none;margin-bottom:5px;">
+      <button onclick="document.getElementById('simOut').innerText='✅ '+document.getElementById('simInp').value" style="background:#00f0ff;color:#000;border:none;padding:4px 10px;border-radius:5px;font-weight:bold;">Test Live</button>
+      <div id="simOut" style="margin-top:4px;color:#10b981;"></div>
+    </div>`;
+};
 
   </script>
 </body>
