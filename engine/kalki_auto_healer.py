@@ -12,7 +12,8 @@ class KalkiAutoHealer:
     """
     def __init__(self):
         self.root = QuantumAIRoot()
-        self.pkg_path = Path("app/src/main/java/com/kalki/aifactory/app")
+        self.pkg_path = Path("app/src/main/java/com/jaibir/aiapp")
+
 
     def _collect_kotlin_files(self):
         files_map = {}
