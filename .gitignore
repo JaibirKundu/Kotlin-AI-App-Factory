@@ -1,1 +1,40 @@
+# === 2126 QUANTUM FACTORY Z-SECURITY & ZERO-CLUTTER SHIELD ===
+
+# 1. Z-Security Secret & Key Protection (Never leak credentials)
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+local.properties
+secrets.json
+
+# 2. Android & Gradle Heavy Build Clutter
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.ap_
+*.aab
+*.dex
+
+# 3. Runtime Error Logs & Temp Scratch Files
+build_error.log
+*.log
+*.tmp
+*.bak
 .aider*
+
+# 4. Python & IDE Cache Clutter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
