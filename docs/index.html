@@ -195,6 +195,32 @@
     }
 
     setInterval(refreshAll, 15000);
+  let _VISION_B64 = "";
+function encodeVision(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { _VISION_B64 = r.result.split(",")[1]; setStatus("🖼️ Sketch Ready!"); };
+  r.readAsDataURL(f);
+}
+async function uploadVisionIfAny() {
+  const path = `${GH_API}/repos/${OWNER}/${REPO}/contents/vision_input.b64`;
+  let sha = null;
+  const chk = await fetch(path, { headers: getHeaders() });
+  if (chk.ok) { const d = await chk.json(); sha = d.sha; }
+  await fetch(path, { method: "PUT", headers: getHeaders(), body: JSON.stringify({ message: "[AUTO] vision", content: _VISION_B64, ...(sha && { sha }) }) });
+  _VISION_B64 = "";
+}
+function updateLivePreview(txt) {
+  document.getElementById("livePreview").innerHTML = `<div style="color:#00f0ff;font-weight:bold;">📱 Material 3 Live Preview</div><div style="margin:6px 0;">${txt}</div><span style="background:#10b981;color:#000;padding:3px 8px;border-radius:6px;font-weight:bold;">Interactive Ready</span>`;
+}
+function startVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return setStatus("⚠️ Voice not supported in this browser");
+  const rec = new SR(); rec.lang = "hi-IN";
+  rec.onresult = (e) => { document.getElementById("ideaInput").value = e.results[0][0].transcript; updateLivePreview(e.results[0][0].transcript); };
+  rec.start(); setStatus("🎙️ Listening...");
+}
+
   </script>
 </body>
 </html>
