@@ -79,7 +79,6 @@ jobs:
           find app/src/main/java -name "*.kt" ! -name "MainActivity.kt" -delete || true
           gradle wrapper --gradle-version 9.2.1 || true
 
-          fi
           chmod +x gradlew
           for i in 1 2 3; do
             ./gradlew assembleDebug --no-daemon > build.log 2>&1 && break
