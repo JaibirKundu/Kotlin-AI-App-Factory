@@ -55,7 +55,10 @@ jobs:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
           FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 -m engine.factory_council
+        run: |
+          python3 -m engine.auto_updater
+          python3 -m engine.factory_council
+
 
       - name: Multi-Core Parallel APK Build & 3x Kalki Self-Healer
         env:
