@@ -66,6 +66,7 @@ jobs:
               workflow_id: 'factory-builder.yml',
               ref: 'main',
               inputs: {
-                app_idea: `${{ steps.radar.outputs.idea }}`
+                app_idea: `[AUTO] ${{ steps.radar.outputs.idea }}`
+
               }
             });
