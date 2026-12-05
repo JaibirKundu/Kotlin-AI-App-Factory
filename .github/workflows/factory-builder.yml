@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build-supreme-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
 
     steps:
       - name: Quantum Zero-Version Setup, Auto-Latest Gradle & Future SDK
@@ -56,12 +56,16 @@ jobs:
           FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 -m engine.auto_updater
-          if [[ "$APP_IDEA" == "[UPGRADE]"* ]]; then
+         run: |
+          python3 -m engine.auto_surgeon
+          python3 -m engine.master_architect
+          if [[ "$APP_IDEA" == *"[UPGRADE]"* ]]; then
             EVOLVE_GOAL="$APP_IDEA" python3 -m engine.self_evolver
           else
             python3 -m engine.factory_council
           fi
+          python3 -m engine.singularity_command
+
 
       - name: Multi-Core Parallel APK Build & 3x Kalki Self-Healer
         if: ${{ !startsWith(github.event.inputs.app_idea, '[UPGRADE]') }}
