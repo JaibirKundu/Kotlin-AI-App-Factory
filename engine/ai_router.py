@@ -520,3 +520,47 @@ def _unstoppable_generate(self, prompt, system_prompt="You are an elite architec
             return self._repair_json(ans, json_mode) or ans
         raise
 QuantumAIRoot.generate = _unstoppable_generate
+def _auto_absorb_all_future_secrets(self):
+    import os, json
+    vault_raw = os.getenv("FACTORY_SECRETS_JSON", "{}")
+    try:
+        vault = json.loads(vault_raw) if vault_raw else {}
+    except Exception:
+        vault = {}
+    merged = {**os.environ, **{k: str(v) for k, v in vault.items() if v}}
+    self.multi_pools = {"gemini": [], "openrouter": [], "groq": [], "mistral": [], "cohere": [], "deepseek": [], "openai": []}
+    for k, v in merged.items():
+        ku, val = k.upper(), str(v).strip()
+        if not val or val.startswith("$"):
+            continue
+        for brand in self.multi_pools:
+            if brand.upper() in ku and "KEY" in ku:
+                if val not in self.multi_pools[brand]:
+                    self.multi_pools[brand].append(val)
+                if not self.keys.get(brand):
+                    self.keys[brand] = val
+    if self.multi_pools["gemini"]:
+        self.gemini_pool = self.multi_pools["gemini"]
+
+_prev_init_vault = QuantumAIRoot.__init__
+def _future_proof_vault_init(self):
+    _prev_init_vault(self)
+    _auto_absorb_all_future_secrets(self)
+QuantumAIRoot.__init__ = _future_proof_vault_init
+
+_prev_gen_vault = QuantumAIRoot.generate
+def _unstoppable_pool_generate(self, prompt, system_prompt="You are an elite architect.", temperature=0.2, json_mode=False, mode="swarm"):
+    import random
+    for brand, pool in getattr(self, "multi_pools", {}).items():
+        if pool:
+            self.keys[brand] = random.choice(pool)
+    try:
+        return _prev_gen_vault(self, prompt, system_prompt, temperature, json_mode, mode)
+    except Exception:
+        for gk in getattr(self, "gemini_pool", []):
+            self.keys["gemini"] = gk
+            ans = self._run_gemini(prompt, system_prompt, temperature, False)
+            if ans and len(ans.strip()) > 5:
+                return self._repair_json(ans, json_mode) or ans
+        raise
+QuantumAIRoot.generate = _unstoppable_pool_generate
