@@ -288,6 +288,25 @@ def run_factory(user_prompt: str):
     res = _HYPER_BASE_RUN(user_prompt + hyper_brain)
     _audit_kotlin_code()
     return res
+def _quantum_adversarial_dna(prompt: str) -> str:
+    dna_file = ".factory_state/quantum_dna.json"
+    os.makedirs(".factory_state", exist_ok=True)
+    dna = {"builds": 0, "best_patterns": ["Material3", "BottomNav5", "Coroutines", "OfflineCache"]}
+    if os.path.exists(dna_file):
+        try: dna = json.load(open(dna_file, encoding="utf-8"))
+        except Exception: pass
+    dna["builds"] = dna.get("builds", 0) + 1
+    json.dump(dna, open(dna_file, "w", encoding="utf-8"))
+    return (
+        f"\n[QUANTUM GOD-MODE DEBATE #{dna['builds']}]: "
+        "1) ARCHITECT: Design flagship 5-tab Material 3 app with custom Canvas graphics & live APIs. "
+        "2) HACKER AUDIT: Eliminate all null pointers, missing imports, unresolved references, and network-on-main-thread crashes. "
+        "3) JUDGE: Enforce zero-error compilation on SDK 36 + AGP 9.5.3 + Kotlin 2.5.0."
+    )
+
+_GOD_BASE_RUN = run_factory
+def run_factory(user_prompt: str):
+    return _GOD_BASE_RUN(user_prompt + _quantum_adversarial_dna(user_prompt))
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
