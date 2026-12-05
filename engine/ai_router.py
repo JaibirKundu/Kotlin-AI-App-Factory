@@ -481,3 +481,15 @@ QuantumAIRoot.__init__ = _upgraded_init_8keys
 QuantumAIRoot._run_mistral = _run_mistral
 QuantumAIRoot._run_cohere = _run_cohere
 # === ALL 8 REPOSITORY SECRETS LOCKED & ACTIVE ===
+_orig_call_single = QuantumAIRoot._call_single
+def _call_single_8keys(self, name, prompt, sys_p, temp, json_mode):
+    if name == "mistral":
+        clean = self._repair_json(self._run_mistral(prompt, sys_p, temp), json_mode)
+        if clean:
+            return name, clean
+    elif name == "cohere":
+        clean = self._repair_json(self._run_cohere(prompt, sys_p, temp), json_mode)
+        if clean:
+            return name, clean
+    return _orig_call_single(self, name, prompt, sys_p, temp, json_mode)
+QuantumAIRoot._call_single = _call_single_8keys
