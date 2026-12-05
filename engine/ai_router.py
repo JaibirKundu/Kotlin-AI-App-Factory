@@ -496,71 +496,91 @@ QuantumAIRoot._call_single = _call_single_8keys
 QuantumAIRoot._recall_lessons = lambda self, limit=4: self.recall(limit=limit)
 QuantumAIRoot._live_web_research = lambda self, query: self.web_search(query)
 QuantumAIRoot._save_lesson = lambda self, key, val: self.remember(key, val)
-def _SmartGeminiRotator(self, prompt, sys_p, temp, json_mode=False):
-    import random
-    pool = [k for k in getattr(self, "gemini_pool", [self.keys.get("gemini", "")]) if k]
-    random.shuffle(pool)
-    for gk in pool:
-        self.keys["gemini"] = gk
-        try:
-            ans = self._run_gemini(prompt, sys_p, temp, json_mode)
-            if ans and len(ans.strip()) > 5:
-                return ans
-        except Exception:
-            continue
-    return ""
+import hashlib as _hl
 
-_orig_safe_gen = QuantumAIRoot.generate
-def _unstoppable_generate(self, prompt, system_prompt="You are an elite architect.", temperature=0.2, json_mode=False, mode="swarm"):
+_OMEGA_RAM_CACHE = {}
+_DEAD_KEYS = {}
+_PROVIDER_SPEED = {}
+_HTTP_FAST = requests.Session()
+_HTTP_FAST.headers.update({"Connection": "keep-alive"})
+requests.post = lambda url, **kw: _HTTP_FAST.post(url, **{**{"timeout": 40}, **kw})
+requests.get = lambda url, **kw: _HTTP_FAST.get(url, **{**{"timeout": 15}, **kw})
+
+
+def _omega_sync_all_keys(self):
+    raw = os.getenv("FACTORY_SECRETS_JSON", "{}")
     try:
-        return _orig_safe_gen(self, prompt, system_prompt, temperature, json_mode, mode)
-    except Exception:
-        ans = _SmartGeminiRotator(self, prompt, system_prompt, temperature, False)
-        if ans:
-            return self._repair_json(ans, json_mode) or ans
-        raise
-QuantumAIRoot.generate = _unstoppable_generate
-def _auto_absorb_all_future_secrets(self):
-    import os, json
-    vault_raw = os.getenv("FACTORY_SECRETS_JSON", "{}")
-    try:
-        vault = json.loads(vault_raw) if vault_raw else {}
+        vault = json.loads(raw) if raw else {}
     except Exception:
         vault = {}
     merged = {**os.environ, **{k: str(v) for k, v in vault.items() if v}}
-    self.multi_pools = {"gemini": [], "openrouter": [], "groq": [], "mistral": [], "cohere": [], "deepseek": [], "openai": []}
-    for k, v in merged.items():
-        ku, val = k.upper(), str(v).strip()
-        if not val or val.startswith("$"):
-            continue
-        for brand in self.multi_pools:
-            if brand.upper() in ku and "KEY" in ku:
-                if val not in self.multi_pools[brand]:
-                    self.multi_pools[brand].append(val)
-                if not self.keys.get(brand):
-                    self.keys[brand] = val
-    if self.multi_pools["gemini"]:
-        self.gemini_pool = self.multi_pools["gemini"]
+    brand_map = {
+        "gemini": "GEMINI", "openrouter": "OPENROUTER", "groq": "GROQ",
+        "mistral": "MISTRAL", "cohere": "COHERE", "deepseek": "DEEPSEEK",
+        "openai": "OPENAI", "claude": "ANTHROPIC", "github": "GITHUB_TOKEN"
+    }
+    now = time.time()
+    for pool_name, tag in brand_map.items():
+        found = list(self.key_pools.get(pool_name, []))
+        for k, v in merged.items():
+            ku, val = k.upper(), str(v).strip()
+            if not val or val.startswith("$"):
+                continue
+            if (tag in ku and "KEY" in ku) or ku == tag:
+                for part in val.split(","):
+                    ck = part.strip()
+                    if ck and ck not in found:
+                        found.append(ck)
+        healthy = [x for x in found if _DEAD_KEYS.get(x, 0) < now] or found
+        if healthy:
+            random.shuffle(healthy)
+            self.key_pools[pool_name] = healthy
 
-_prev_init_vault = QuantumAIRoot.__init__
-def _future_proof_vault_init(self):
-    _prev_init_vault(self)
-    _auto_absorb_all_future_secrets(self)
-QuantumAIRoot.__init__ = _future_proof_vault_init
 
-_prev_gen_vault = QuantumAIRoot.generate
-def _unstoppable_pool_generate(self, prompt, system_prompt="You are an elite architect.", temperature=0.2, json_mode=False, mode="swarm"):
-    import random
-    for brand, pool in getattr(self, "multi_pools", {}).items():
-        if pool:
-            self.keys[brand] = random.choice(pool)
+_BASE_INIT_498 = QuantumAIRoot.__init__
+def _omega_auto_init(self):
+    _BASE_INIT_498(self)
+    _omega_sync_all_keys(self)
+QuantumAIRoot.__init__ = _omega_auto_init
+
+
+_BASE_GEN_498 = QuantumAIRoot.generate
+def _omega_auto_generate(self, prompt, system_prompt="You are a 2126 Quantum Android Architect.", temperature=0.2, json_mode=False, mode="swarm"):
+    ckey = _hl.sha256(f"{prompt}|{system_prompt}|{json_mode}".encode("utf-8")).hexdigest()
+    if ckey in _OMEGA_RAM_CACHE:
+        return _OMEGA_RAM_CACHE[ckey]
+
+    _omega_sync_all_keys(self)
+    t0 = time.time()
     try:
-        return _prev_gen_vault(self, prompt, system_prompt, temperature, json_mode, mode)
+        ans = _BASE_GEN_498(self, prompt, system_prompt, temperature, json_mode, mode)
+        if ans and len(ans.strip()) > 4:
+            _PROVIDER_SPEED["last_ms"] = int((time.time() - t0) * 1000)
+            _OMEGA_RAM_CACHE[ckey] = ans
+            return ans
     except Exception:
-        for gk in getattr(self, "gemini_pool", []):
-            self.keys["gemini"] = gk
-            ans = self._run_gemini(prompt, system_prompt, temperature, False)
-            if ans and len(ans.strip()) > 5:
-                return self._repair_json(ans, json_mode) or ans
-        raise
-QuantumAIRoot.generate = _unstoppable_pool_generate
+        pass
+
+    backup_runners = [
+        ("gemini", self._run_gemini),
+        ("mistral", self._run_mistral),
+        ("cohere", self._run_cohere),
+        ("openrouter", self._run_openrouter),
+        ("github", self._run_github),
+    ]
+    for pname, fn in backup_runners:
+        for k in list(self.key_pools.get(pname, [])):
+            if _DEAD_KEYS.get(k, 0) > time.time():
+                continue
+            self.key_pools[pname] = [k]
+            try:
+                raw = fn(prompt, system_prompt, temperature)
+                clean = self._repair_json(raw, json_mode)
+                if clean and len(clean.strip()) > 4:
+                    _OMEGA_RAM_CACHE[ckey] = clean
+                    return clean
+            except Exception:
+                _DEAD_KEYS[k] = time.time() + 90
+                continue
+    raise RuntimeError("Quantum Omega: All AI keys cooling down, auto-retrying shortly.")
+QuantumAIRoot.generate = _omega_auto_generate
