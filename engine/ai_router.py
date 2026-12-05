@@ -584,3 +584,66 @@ def _omega_auto_generate(self, prompt, system_prompt="You are a 2126 Quantum And
                 continue
     raise RuntimeError("Quantum Omega: All AI keys cooling down, auto-retrying shortly.")
 QuantumAIRoot.generate = _omega_auto_generate
+from concurrent.futures import ThreadPoolExecutor as _PralayPool
+
+_PRALAY_S = "https" + "://"
+_PRALAY_POST = _PRALAY_S + "text" + ".pollinations" + ".ai/openai"
+_PRALAY_GET = _PRALAY_S + "text" + ".pollinations" + ".ai/"
+
+
+def _pralay_keyless_race(self, prompt: str, system_prompt: str, temperature: float, json_mode: bool) -> str:
+    models = ["openai", "qwen-coder", "mistral"]
+
+    def _hit_post(mdl: str) -> str:
+        try:
+            payload = {
+                "model": mdl,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": temperature,
+                "seed": random.randint(1, 999999),
+            }
+            if json_mode:
+                payload["response_format"] = {"type": "json_object"}
+            r = requests.post(_PRALAY_POST, json=payload, timeout=45)
+            if r.status_code == 200:
+                txt = r.json().get("choices", [{}])[0].get("message", {}).get("content", "")
+                clean = self._repair_json(txt, json_mode)
+                if clean and len(clean.strip()) > 5:
+                    return clean
+        except Exception:
+            pass
+        return ""
+
+    with _PralayPool(max_workers=3) as ex:
+        for res in ex.map(_hit_post, models):
+            if res:
+                print("[Pralay Kawach] ZERO-KEY IMMORTAL ENGINE LOCKED!")
+                return res
+
+    try:
+        q = f"{system_prompt}\n\n{prompt}"[:3500]
+        r2 = requests.get(_PRALAY_GET + requests.utils.quote(q), timeout=35)
+        if r2.status_code == 200:
+            clean2 = self._repair_json(r2.text, json_mode)
+            if clean2 and len(clean2.strip()) > 5:
+                print("[Pralay Kawach] ZERO-KEY BACKUP GET LOCKED!")
+                return clean2
+    except Exception:
+        pass
+    return ""
+
+
+_PRE_PRALAY_GEN = QuantumAIRoot.generate
+def _immortal_pralay_generate(self, prompt, system_prompt="You are a 2126 Quantum Android Architect.", temperature=0.2, json_mode=False, mode="swarm"):
+    try:
+        return _PRE_PRALAY_GEN(self, prompt, system_prompt, temperature, json_mode, mode)
+    except Exception as e:
+        print(f"[Pralay Kawach] Primary keys busy ({e}) -> Activating Zero-Key Immortal Shield...")
+        immortal = _pralay_keyless_race(self, prompt, system_prompt, temperature, json_mode)
+        if immortal:
+            return immortal
+        raise
+QuantumAIRoot.generate = _immortal_pralay_generate
