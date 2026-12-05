@@ -65,6 +65,7 @@ jobs:
             python3 -m engine.factory_council
           fi
           python3 -m engine.singularity_command
+          python3 -m engine.cosmic_guru_2526
 
 
       - name: Multi-Core Parallel APK Build & 3x Kalki Self-Healer
