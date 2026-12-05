@@ -307,6 +307,21 @@ def _quantum_adversarial_dna(prompt: str) -> str:
 _GOD_BASE_RUN = run_factory
 def run_factory(user_prompt: str):
     return _GOD_BASE_RUN(user_prompt + _quantum_adversarial_dna(user_prompt))
+def _clean_all_kt_headers():
+    src = "app/src/main/java/com/jaibir/aiapp"
+    for r, _, fs in os.walk(src):
+        for fn in fs:
+            if fn.endswith(".kt"):
+                p = os.path.join(r, fn)
+                lines = [l for l in open(p, encoding="utf-8").read().splitlines() if not l.strip().startswith("```")]
+                idx = next((i for i, l in enumerate(lines) if l.strip().startswith("package ")), 0)
+                open(p, "w", encoding="utf-8").write("\n".join(lines[idx:]) + "\n")
+
+_CLEAN_BASE_RUN = run_factory
+def run_factory(user_prompt: str):
+    res = _CLEAN_BASE_RUN(user_prompt)
+    _clean_all_kt_headers()
+    return res
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
