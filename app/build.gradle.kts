@@ -4,6 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val buildNum = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 android {
     namespace = "com.jaibir.aiapp"
     compileSdk = 37
@@ -12,8 +14,8 @@ android {
         applicationId = "com.jaibir.aiapp"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = buildNum
+        versionName = "2126.0.$buildNum"
     }
 
     buildTypes {
