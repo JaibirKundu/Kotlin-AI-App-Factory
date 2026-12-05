@@ -382,6 +382,18 @@ def _nextgen_edge_ai_injector(prompt: str) -> str:
 _EDGE_BASE_RUN = run_factory
 def run_factory(user_prompt: str):
     return _EDGE_BASE_RUN(user_prompt + _nextgen_edge_ai_injector(user_prompt))
+def _century_2126_singularity_core(prompt: str) -> str:
+    return (
+        "\n[CENTURY-2126 OMEGA SINGULARITY & PRINCIPAL ENGINEER CORE]: "
+        "Think 100 years ahead (2026->2126) with predictive intelligence! Autonomously architect: "
+        "1) PREDICTIVE NEXT-STEP AI: Anticipate what the user needs NEXT before they ask (e.g., for farming/Kharak Gagar: auto-calculate 21-day CRI irrigation, spray wind-safety <12km/h, and mandi trend alerts). "
+        "2) FULL ANDROID ENTERPRISE STACK: Use local SQLite/SharedPreferences high-speed storage, Android PdfDocument + Intent.ACTION_SEND for 1-tap WhatsApp PDF report sharing, and AlarmManager/Coroutine background smart reminders. "
+        "3) ZERO-FRICTION HUMAN UX: Ultra-clean Material 3 Expressive cards, Hindi/Haryanvi+English bilingual clarity, voice readout (TTS), and 100% offline resilience."
+    )
+
+_CENTURY_BASE_RUN = run_factory
+def run_factory(user_prompt: str):
+    return _CENTURY_BASE_RUN(user_prompt + _century_2126_singularity_core(user_prompt))
 
 if __name__ == "__main__":
     idea = os.getenv("APP_IDEA", "Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation")
