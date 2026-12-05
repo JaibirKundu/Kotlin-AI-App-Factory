@@ -75,7 +75,7 @@ jobs:
           GRADLE_OPTS: "-Xmx4096m -Dorg.gradle.parallel=true -Dorg.gradle.caching=true"
         run: |
           rm -rf app/build
-          for attempt in 1 2 3; do
+          for attempt in 1 2; do
             echo "=== Quantum Parallel Build Attempt #$attempt ==="
             if gradle assembleDebug --parallel --build-cache --no-daemon > build_error.log 2>&1; then
               echo "APK Compiled Successfully on Attempt #$attempt!"
