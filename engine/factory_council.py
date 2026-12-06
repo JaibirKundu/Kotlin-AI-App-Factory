@@ -132,7 +132,7 @@ def _generate_auto_icon_and_theme(council, plan):
     (council.app_dir / "res/mipmap-anydpi-v26/ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
 
 def _build_secure_manifest(council, plan):
-        allowed = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"}
+    allowed = {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"}
  
     safe_perms = [p for p in plan.get("permissions", []) if p in allowed]
     perms_xml = "\n".join([f'    <uses-permission android:name="{p}" />' for p in safe_perms])
