@@ -1,5 +1,5 @@
 {
-  "iq_level": 375,
+  "iq_level": 400,
   "master_gems": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git",
     "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Stu",
@@ -11,7 +11,8 @@
     "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py",
     "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.",
     "[UPGRADE] Hyper-Speed Instant Math & Lens Solver: Upgrade engine/factory_council.py and docs/index.h",
-    "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and doc"
+    "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and doc",
+    "[UPGRADE] Permanent Play Store Commercial & AdMob Monetization Engine: Upgrade engine/factory_counci"
   ],
   "latest_tech": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
@@ -24,7 +25,8 @@
     "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py to add (1) Real-time Live Web Search & Grounding via DuckDuckGo/Wikipedia APIs, (2) Instant Live In-Browser HTML5/Canvas App & Game Sandbox Preview before APK compilation, (3) Continuous Live Camera Stream & Voice Assistant mode, and (4) Persistent LocalStorage Multi-Turn Chat & Project Memory without deleting any existing code.",
     "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.html so that if all paid/free API keys (Gemini, OpenRouter, Groq, Cohere) hit rate limits, the factory and generated apps automatically connect to keyless public online AI & web endpoints (Pollinations Text & Image AI, DuckDuckGo Live Search, Wikipedia API, and Open-Meteo) to stay 100% online before falling back to _brahmastra_offline_run, without deleting existing code.",
     "[UPGRADE] Hyper-Speed Instant Math & Lens Solver: Upgrade engine/factory_council.py and docs/index.html to integrate an instant Step-by-Step Mathematical & Scientific Solver engine (handling arithmetic, algebra, trigonometry, calculus, fractions, word problems, and live Camera/Gallery Math OCR scan) with sub-second offline & online answers in Hindi and English, without deleting existing code.",
-    "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and docs/index.html to integrate ML Kit Face Detection & Emotion/Sentiment Analysis (detecting happy, sad, angry, tired, stressed, or surprised states from live camera & voice/text tone) so generated apps respond with empathetic, mood-adaptive Hindi/Haryanvi/English guidance without deleting existing code."
+    "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and docs/index.html to integrate ML Kit Face Detection & Emotion/Sentiment Analysis (detecting happy, sad, angry, tired, stressed, or surprised states from live camera & voice/text tone) so generated apps respond with empathetic, mood-adaptive Hindi/Haryanvi/English guidance without deleting existing code.",
+    "[UPGRADE] Permanent Play Store Commercial & AdMob Monetization Engine: Upgrade engine/factory_council.py, app/build.gradle.kts, and .github/workflows/factory-builder.yml so every future generated app or game automatically includes clean Google AdMob Banner & Rewarded Ad integration (with test IDs ready to swap with real AdMob IDs), an in-app Privacy Policy & About screen required by Google Play, and builds both installable APK and signed Play Store AAB files without deleting existing code."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",

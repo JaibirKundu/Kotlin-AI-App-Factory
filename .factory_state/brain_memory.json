@@ -53,5 +53,10 @@
     "ts": 1796546587,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and docs/index.html to integrate ML Kit Face Detection & Emotion/Sentiment Analysis (detecting happy, sad, angry, tired, stressed, or surprised states from live camera & voice/text tone) so generated apps respond with empathetic, mood-adaptive Hindi/Haryanvi/English guidance without deleting existing code. -> Integrated ML Kit Face Detection & Emotion/Sentiment Analysis into engine/factory_council.py and"
+  },
+  {
+    "ts": 1796547324,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Permanent Play Store Commercial & AdMob Monetization Engine: Upgrade engine/factory_council.py, app/build.gradle.kts, and .github/workflows/factory-builder.yml so every future generated app or game automatically includes clean Google AdMob Banner & Rewarded Ad integration (with test IDs ready to swap with real AdMob IDs), an in-app Privacy Policy & About screen required by Google Play, and builds both installable APK and signed Play Store AAB files without deleting existing code. -> Pe"
   }
 ]
