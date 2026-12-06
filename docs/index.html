@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2126 Quantum AI Studio — App, Game & 3D Factory</title>
+  <title>2026 Quantum AI Studio — App, Game & 3D Factory</title>
   <style>
     :root { --bg: #0b0f19; --card: #131a2a; --accent: #00f0ff; --accent2: #7b2cbf; --text: #e2e8f0; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .wrap { max-width: 720px; margin: 0 auto; }
     .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #1e293b; }
-    .badge { background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #000; font-weight: 800; padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+    .badge { background: linear-gradient(90deg, var(--accent2), var(--accent)); color: #000; font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
     .card { background: var(--card); border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-top: 16px; }
     label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
-    input, textarea, select { width: 100%; background: #090d16; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 10px; font-size: 15px; outline: none; }
+    input, textarea, select { width: 100%; background: #090d16; border: 1px solid #334155; color: #fff; padding: 12px; border-radius: 10px; font-size: 15px; }
     textarea { min-height: 100px; resize: vertical; }
     .btn { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, #00f0ff, #3b82f6); color: #000; }
     .btn-sec { background: #1e293b; color: var(--accent); margin-top: 8px; }
-    .item { background: #090d16; border: 1px solid #1e293b; padding: 12px; border-radius: 10px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .item { background: #090d16; border: 1px solid #1e293b; padding: 12px; border-radius: 10px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .dl { background: #10b981; color: #000; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; white-space: nowrap; }
     .status { font-size: 13px; color: var(--accent); margin-top: 10px; min-height: 20px; }
   </style>
@@ -25,18 +25,19 @@
 <body>
   <div class="wrap">
     <div class="header">
-      <h2 style="margin:0;font-size:19px;">⚡ Quantum AI Factory</h2>
-      <span class="badge">24x7 GOD-MODE</span>
+      <h2 style="margin:0;font-size:18px;">⚡ Quantum AI Factory</h2>
+      <span class="badge">2026 GOD-MODE</span>
     </div>
+
     <div class="card">
-      <label>🔍 Instant 3-Layer Truth Search (Faster than Google + Live Verify)</label>
-      <input id="qInput" placeholder="Ask anything (e.g. 1 gaj me kitne foot, Jind to Panipat, ISRO, Weather)..." onkeydown="if(event.key==='Enter')runTruthSearch(false)" />
+      <label>🔎 Instant 3-Layer Truth Search (Faster than Google + Live Verify)</label>
+      <input id="qInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter') runTruthSearch(false)" />
       <button class="btn" onclick="runTruthSearch(false)">⚡ Instant Verified Search</button>
-      <div id="ansBox" style="display:none;background:#090d16;border-left:4px solid #00f0ff;padding:12px;border-radius:8px;margin-top:10px;font-size:14px;line-height:1.5;white-space:pre-wrap;">
+      <div id="ansBox" style="display:none;margin-top:12px;padding:12px;background:#090d16;border-left:4px solid #00f0ff;border-radius:8px;">
         <div id="vTag" style="color:#10b981;font-weight:700;font-size:12px;margin-bottom:4px;">✅ 3-Layer Live Verified</div>
-        <div id="ansText"></div>
-        <button class="btn btn-sec" style="padding:7px;font-size:12px;" onclick="runTruthSearch(true)">⚖️ Galat lag raha hai? Deep Judge Re-Verify</button>
-        <button class="btn btn-sec" style="padding:7px;font-size:12px;" onclick="turnIntoApp()">📱 Iska APK App Banao</button>
+        <div id="ansText" style="line-height:1.5;"></div>
+        <button class="btn btn-sec" style="padding:7px;font-size:12px;" onclick="runTruthSearch(true)">🔄 Re-Verify Answer</button>
+        <button class="btn btn-sec" style="padding:7px;font-size:12px;" onclick="turnIntoApp()">📲 Build App From This</button>
       </div>
     </div>
 
@@ -47,43 +48,44 @@
       <select id="modeSelect" style="margin-bottom:10px;">
         <option value="Android Material 3 App: ">📱 Android App (Material 3 UI)</option>
         <option value="60fps 2D Arcade Game: ">🎮 2D Game (Compose Canvas)</option>
-        <option value="Interactive 3D Model & 360 Viewer: ">🧊 3D Model / 3D Scene</option>
+        <option value="Interactive 3D Model & 3D Viewer: ">🧊 3D Model / 3D Scene</option>
       </select>
-      <textarea id="ideaInput" placeholder="Describe what you want to build (e.g., 3D Solar System with touch rotation or AI Expense Tracker)..."></textarea>
+      <textarea id="ideaInput" placeholder="Describe what you want to build (e.g., Voxel Frontier 3D: Open-world 3D survival & gun-crafting game)..."></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
-  <input type="file" id="visionFile" accept="image/*" onchange="encodeVision(this)" style="font-size:12px;">
-  <button class="btn-sec" style="padding:8px;border-radius:8px;border:none;" onclick="startVoice()">🎙️</button>
-  <label style="margin:0;font-size:12px;"><input type="checkbox" id="editMode"> [EDIT]</label>
-</div>
-<div id="livePreview" style="margin-top:10px;border:3px solid #7b2cbf;border-radius:18px;padding:10px;background:#090d16;min-height:90px;font-size:12px;">
-  📱 <b>Live AI Studio Preview:</b> Type or speak idea to preview UI...
-</div>
+        <input type="file" id="visionFile" accept="image/*" onchange="encodeVision(this)" style="font-size:12px;" />
+        <button class="btn-sec" style="padding:8px;border-radius:8px;border:none;" onclick="startVoice()">🎙️</button>
+        <label style="margin:0;font-size:12px;"><input type="checkbox" id="editMode"> [EDIT]</label>
+      </div>
+      <div id="livePreview" style="margin-top:10px;border:2px solid #7b2cbf;border-radius:10px;padding:10px;background:#090d16;font-size:12px;color:#00f0ff;">
+        ✨ Live Studio Preview: Type or speak idea to preview UI...
+      </div>
 
       <button class="btn" onclick="launchBuild()">🚀 Build APK Now (Swarm AI + Auto-Icon)</button>
-      <button class="btn" style="background:linear-gradient(90deg,#059669,#10b981);" onclick="evolveFactory()">🧬 Upgrade My Entire Factory Automatically</button>
+      <button class="btn" style="background:linear-gradient(90deg,#059669,#10b981);" onclick="evolveFactory()">🧬 Self-Upgrade Factory Engine</button>
 
-      <button class="btn btn-sec" onclick="triggerAutopilot()">🤖 Trigger 24x7 Trend Autopilot</button>
+      <button class="btn btn-sec" onclick="triggerAutopilot()">🤖 Trigger 24x7 Trend Radar</button>
       <div class="status" id="statusBox">Ready.</div>
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong>📦 Live Builds & Ready APKs</strong>
-        <button onclick="refreshAll()" style="background:none;border:1px solid #334155;color:#fff;padding:4px 10px;border-radius:6px;cursor:pointer;">↻ Refresh</button>
+        <button onclick="refreshAll()" style="background:none;border:1px solid #334155;color:#fff;padding:4px 10px;border-radius:8px;">Refresh</button>
       </div>
       <div id="buildsList" style="margin-top:8px;font-size:14px;color:#94a3b8;">Loading live status...</div>
     </div>
   </div>
+
   <script>
     const OWNER = "JaibirKundu";
     const REPO = "Kotlin-AI-App-Factory";
-    const GH_API = "https" + "://api." + "github.com";
+    const GH_API = "https://github.com";
 
     document.getElementById("ghToken").value = localStorage.getItem("qf_gh_token") || "";
 
     function saveToken() {
       localStorage.setItem("qf_gh_token", document.getElementById("ghToken").value.trim());
-      setStatus("🔑 Token saved securely in browser.");
+      setStatus("✅ Token saved securely in browser.");
     }
 
     function setStatus(msg) {
@@ -98,33 +100,32 @@
     }
 
     async function launchBuild() {
-  const token = document.getElementById("ghToken").value.trim();
-  const rawIdea = document.getElementById("ideaInput").value.trim();
-  const mode = document.getElementById("modeSelect").value;
-  if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
-  if (!rawIdea) return setStatus("⚠️ Please enter your App, Game, or 3D idea!");
-  const isEdit = document.getElementById("editMode").checked;
-  const finalIdea = (isEdit ? "[EDIT] " : "") + rawIdea;
-  updateLivePreview(finalIdea);
-  if (_VISION_B64) {
-    setStatus("🖼️ Uploading Sketch to Swarm Vision...");
-    await uploadVisionIfAny();
-  }
-  setStatus("🚀 Dispatching to Quantum Swarm Council...");
-  const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-builder.yml/dispatches`;
-  const res = await fetch(url, { method: "POST", headers: getHeaders(), body: JSON.stringify({ ref: "main", inputs: { app_idea: mode + " " + finalIdea } }) });
-  if (res.status === 204) { setStatus("✅ Build Started! Coding & compiling APK..."); setTimeout(refreshAll, 5000); }
-  else { setStatus("❌ Error " + res.status + ": Check Token permissions."); }
-}
-
+      const token = document.getElementById("ghToken").value.trim();
+      const rawIdea = document.getElementById("ideaInput").value.trim();
+      const mode = document.getElementById("modeSelect").value;
+      if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
+      if (!rawIdea) return setStatus("⚠️ Please enter your App, Game, or 3D idea!");
+      const isEdit = document.getElementById("editMode").checked;
+      const finalIdea = isEdit ? "[EDIT] " + rawIdea : rawIdea;
+      updateLivePreview(finalIdea);
+      if (_VISION_B64) {
+        setStatus("📸 Uploading Sketch to Swarm Vision...");
+        await uploadVisionIfAny();
+      }
+      setStatus("⏳ Dispatching to Quantum Swarm Council...");
+      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-builder.yml/dispatches`;
+      const res = await fetch(url, { method: "POST", headers: getHeaders(), body: JSON.stringify({ ref: "main", inputs: { app_idea: finalIdea } }) });
+      if (res.status === 204) { setStatus("🎉 Build Started! Compiling Release APK..."); setTimeout(refreshAll, 5000); }
+      else { setStatus("❌ Error " + res.status + ": Check Token permissions."); }
+    }
 
     async function triggerAutopilot() {
       const token = document.getElementById("ghToken").value.trim();
       if (!token) return setStatus("⚠️ Please paste your GitHub Token first!");
-      setStatus("🤖 Waking up 24x7 Trend Autopilot...");
-      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-autopilot.yml/dispatches`;
+      setStatus("🤖 Waking up 24x7 Trend Radar...");
+      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/trend-radar.yml/dispatches`;
       const res = await fetch(url, { method: "POST", headers: getHeaders(), body: JSON.stringify({ ref: "main" }) });
-      setStatus(res.status === 204 ? "✅ 24x7 Autopilot Triggered! Searching live trends..." : "❌ Failed: " + res.status);
+      setStatus(res.status === 204 ? "🚀 24x7 Trend Radar Triggered!" : "❌ Error: " + res.status);
     }
 
     async function refreshAll() {
@@ -143,8 +144,10 @@
         });
         rels.forEach(rel => {
           const apk = (rel.assets || []).find(a => a.name.endsWith(".apk"));
+          const png = (rel.assets || []).find(a => a.name.endsWith(".png"));
+          const iconImg = png ? `<img src="${png.browser_download_url}" style="width:42px;height:42px;border-radius:10px;border:1px solid #00f0ff;" />` : "";
           const btn = apk ? `<a class="dl" href="${apk.browser_download_url}">⬇ Download APK</a>` : `<small>No APK</small>`;
-          html += `<div class="item"><div><strong>📦 ${rel.name}</strong><br><small>${(rel.body || "").slice(0, 65)}...</small></div>${btn}</div>`;
+          html += `<div class="item">${iconImg}<div style="flex:1;"><strong>${rel.name}</strong><br><small>${(rel.body || "").slice(0, 55)}</small></div>${btn}</div>`;
         });
         box.innerHTML = html || "No builds yet. Launch your first App/Game/3D Model above!";
       } catch (e) {
@@ -153,107 +156,8 @@
     }
 
     refreshAll();
-    const _S_URL = "https" + "://";
-    const WIKI_API = _S_URL + "en" + ".wikipedia" + ".org/api/rest_v1/page/summary/";
-    const DDG_API = _S_URL + "api" + ".duckduckgo" + ".com/?format=json&no_html=1&q=";
-    const AI_FAST = _S_URL + "text" + ".pollinations" + ".ai/";
+    const WIKI_API = "https://wikipedia.org";
+    const DDG_API = "https://duckduckgo.com";
+    const AI_FAST = "https://pollinations.ai";
 
     async function runTruthSearch(deep) {
-      const q = document.getElementById("qInput").value.trim();
-      if (!q) return;
-      const box = document.getElementById("ansBox"), txt = document.getElementById("ansText"), tag = document.getElementById("vTag");
-      box.style.display = "block";
-      txt.innerText = deep ? "⚖️ Supreme Judge cross-checking live facts..." : "⚡ Racing Live Web + Instant AI...";
-      const s = q.toLowerCase();
-      const rule = (s.includes("gaj") && s.includes("foot")) ? "Exact Rule: 1 Gaj = 3 Feet | 1 Square Gaj = 9 Square Feet." : "";
-      try {
-        const [ddg, wiki] = await Promise.all([
-          fetch(DDG_API + encodeURIComponent(q)).then(r => r.json()).catch(() => ({})),
-          fetch(WIKI_API + encodeURIComponent(q.split(" ").slice(0, 3).join("_"))).then(r => r.ok ? r.json() : {}).catch(() => ({}))
-        ]);
-        const facts = [rule, ddg.AbstractText, wiki.extract].filter(Boolean).join(" | ");
-        const sys = deep ? "STRICT JUDGE: Fix any mistake, verify numbers/distances, reply clearly in Hindi/Hinglish." : "Answer fast and accurately in Hindi/Hinglish using live facts.";
-        const ans = await fetch(AI_FAST + encodeURIComponent(sys + "\nFacts: " + facts + "\nQ: " + q)).then(r => r.text());
-        tag.innerText = deep ? "🛡️ Deep Judge Re-Verified" : "✅ 3-Layer Live Verified";
-        txt.innerText = (rule ? "✅ " + rule + "\n\n" : "") + ans.trim();
-      } catch (e) { txt.innerText = rule || "Network busy — tap Deep Judge Re-Verify!"; }
-    }
-
-    function turnIntoApp() {
-      document.getElementById("ideaInput").value = document.getElementById("qInput").value;
-    }
-
-    async function evolveFactory() {
-      const token = document.getElementById("ghToken").value.trim();
-      const goal = document.getElementById("ideaInput").value.trim() || "Upgrade entire factory speed, accuracy & latest Android/AI tech";
-      if (!token) return setStatus("ℹ️ Without token: Copy '[UPGRADE] " + goal + "' and run in GitHub Actions tab!");
-      setStatus("🧬 Evolving Entire Factory Automatically...");
-      const url = `${GH_API}/repos/${OWNER}/${REPO}/actions/workflows/factory-builder.yml/dispatches`;
-      const res = await fetch(url, { method: "POST", headers: getHeaders(), body: JSON.stringify({ ref: "main", inputs: { app_idea: "[UPGRADE] " + goal } }) });
-      setStatus(res.status === 204 ? "✅ Factory Self-Upgrade Started!" : "❌ Error " + res.status);
-    }
-
-    setInterval(refreshAll, 15000);
-  let _VISION_B64 = "";
-function encodeVision(inp) {
-  const f = inp.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = () => { _VISION_B64 = r.result.split(",")[1]; setStatus("🖼️ Sketch Ready!"); };
-  r.readAsDataURL(f);
-}
-async function uploadVisionIfAny() {
-  const path = `${GH_API}/repos/${OWNER}/${REPO}/contents/.factory_state/vision_ref.b64`;
-  let sha = null;
-  const chk = await fetch(path, { headers: getHeaders() });
-  if (chk.ok) { const d = await chk.json(); sha = d.sha; }
-  await fetch(path, { method: "PUT", headers: getHeaders(), body: JSON.stringify({ message: "[AUTO] vision", content: _VISION_B64, ...(sha && { sha }) }) });
-  _VISION_B64 = "";
-}
-function updateLivePreview(txt) {
-  document.getElementById("livePreview").innerHTML = `<div style="color:#00f0ff;font-weight:bold;">📱 Material 3 Live Preview</div><div style="margin:6px 0;">${txt}</div><span style="background:#10b981;color:#000;padding:3px 8px;border-radius:6px;font-weight:bold;">Interactive Ready</span>`;
-}
-function startVoice() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return setStatus("⚠️ Voice not supported in this browser");
-  const rec = new SR(); rec.lang = "hi-IN";
-  rec.onresult = (e) => { document.getElementById("ideaInput").value = e.results[0][0].transcript; updateLivePreview(e.results[0][0].transcript); };
-  rec.start(); setStatus("🎙️ Listening...");
-}
-(function initSingularityStudio() {
-  const md = new Date().toISOString().slice(5, 10);
-  const special = {
-    "01-26": ["🇮🇳 गणतंत्र दिवस विशेष", "#FF9933", "#0b1911"],
-    "08-15": ["🇮🇳 स्वतंत्रता दिवस विशेष", "#FF9933", "#0b1911"],
-    "12-23": ["🌾 किसान दिवस विशेष (हरियाणा)", "#10b981", "#062016"],
-    "10-20": ["🪔 शुभ दीपावली विशेष", "#f59e0b", "#1a1205"]
-  };
-  const [label, accent, bg] = special[md] || ["⚡ 2126 Singularity Studio Active", "#00f0ff", "#070b14"];
-  document.body.style.background = bg;
-  const badge = document.createElement("div");
-  badge.style.cssText = `background:${accent};color:#000;font-weight:bold;text-align:center;padding:6px;font-size:12px;border-radius:8px;margin-bottom:8px;`;
-  badge.innerHTML = `${label} • <button onclick="document.body.style.background='#06281e'" style="border:none;border-radius:4px;padding:2px 6px;">🌾 Krishi</button> <button onclick="document.body.style.background='#070b14'" style="border:none;border-radius:4px;padding:2px 6px;">🌌 Quantum</button>`;
-  document.body.prepend(badge);
-
-  const apkUrl = `https` + `://https://github.com{OWNER}/${REPO}/releases`;
-  const qrBox = document.createElement("div");
-  qrBox.style.cssText = "margin-top:12px;padding:10px;background:#0b1324;border:1px solid #00f0ff;border-radius:14px;text-align:center;";
-  qrBox.innerHTML = `<div style="color:#00f0ff;font-weight:bold;font-size:12px;margin-bottom:6px;">📲 Scan QR to Download Latest APK</div><img src="https` + `://https://qrserver.com{encodeURIComponent(apkUrl)}" style="border-radius:8px;border:3px solid #fff;">`;
-  document.querySelector(".wrap").appendChild(qrBox);
-})();
-
-const _prevSim = updateLivePreview;
-updateLivePreview = function(txt) {
-  _prevSim(txt);
-  document.getElementById("livePreview").innerHTML = `
-    <div style="background:#059669;padding:6px;border-radius:8px;font-weight:bold;color:#fff;">📱 ${txt.slice(0,26)} (Live 1s App)</div>
-    <div style="padding:8px;text-align:left;font-size:12px;">
-      <div style="background:#111827;padding:6px;border-radius:6px;margin-bottom:6px;">📍 Kharak Gagar, Haryana • 22°C Clear</div>
-      <input id="simInp" placeholder="यहाँ लिखें..." style="width:90%;padding:5px;border-radius:5px;border:none;margin-bottom:5px;">
-      <button onclick="document.getElementById('simOut').innerText='✅ '+document.getElementById('simInp').value" style="background:#00f0ff;color:#000;border:none;padding:4px 10px;border-radius:5px;font-weight:bold;">Test Live</button>
-      <div id="simOut" style="margin-top:4px;color:#10b981;"></div>
-    </div>`;
-};
-
-  </script>
-</body>
-</html>
