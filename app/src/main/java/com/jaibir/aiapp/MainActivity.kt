@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 JaibirSuperApp(
-                    appTitle = "Jaibir Ai Studio",
+                    appTitle = "Build My Factory  A Unifi",
                     onSpeak = { msg -> tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, null) },
                     onStopSpeak = { tts?.stop() }
                 )
