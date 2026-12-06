@@ -385,6 +385,84 @@ fun JaibirSuperApp(appTitle: String, onSpeak: (String) -> Unit) {{
 fun LensScannerView(resultText: String, onDetected: (String) -> Unit, onSearchThis: () -> Unit, onClose: () -> Unit) {{
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
+    val labeler = remember {{ ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS) }}
+    val recognizer = remember {{ TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }}
+    var lastScan by remember {{ mutableLongStateOf(0L) }}
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {{
+        AndroidView(
+            factory = {{ c ->
+                val pv = PreviewView(c)
+                val fut = ProcessCameraProvider.getInstance(c)
+                fut.addListener({{
+                    val prov = fut.get()
+                    val prev = Preview.Builder().build().also {{ it.surfaceProvider = pv.surfaceProvider }}
+                    val ana = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                    ana.setAnalyzer(ContextCompat.getMainExecutor(c)) {{ proxy ->
+                        val now = System.currentTimeMillis()
+                        val media = proxy.image
+                        if (media != null && now - lastScan > 900) {{
+                            lastScan = now
+                            val img = InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees)
+                            recognizer.process(img).addOnSuccessListener {{ txt ->
+                                val t = txt.text.replace("\\n", " ").trim()
+                                if (t.length >= 2) {{
+                                    val m = evalMath(t)
+                                    onDetected(if (m != null) "Math Solved ($t): $m" else "Book/Page Text: ${{t.take(90)}}")
+                                }} else {{
+                                    labeler.process(img).addOnSuccessListener {{ labels ->
+                                        val top = labels.firstOrNull()
+                                        if (top != null) onDetected("Object Detected: ${{top.text}} (${{(top.confidence * 100).toInt()}}%)")
+                                    }}
+                                }}
+                            }}.addOnCompleteListener {{ proxy.close() }}
+                        }} else {{ proxy.close() }}
+                    }}
+                    try {{ prov.unbindAll(); prov.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, prev, ana) }} catch (_: Exception) {{}}
+                }}, ContextCompat.getMainExecutor(c))
+                pv
+            }},
+            modifier = Modifier.fillMaxSize()
+        )
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xE6141B2D)),
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+        ) {{
+            Column(Modifier.padding(16.dp)) {{
+                Text("Jaibir AI Live Lens (Object + Math + Book OCR)", color = Color(0xFF60A5FA), fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text(resultText, color = Color.White, fontSize = 15.sp)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {{
+                    Button(onClick = onSearchThis) {{ Text("Search Answer") }}
+                    OutlinedButton(onClick = onClose) {{ Text("Close Lens") }}
+                }}
+            }}
+        }}
+    }}
+}}
+
+fun evalMath(expr: String): String? {{
+    val clean = expr.replace(" ", "").replace("×", "*").replace("÷", "/")
+    if (!clean.matches(Regex("[0-9+\\-*/().]+")) || !clean.any {{ it in "+-*/" }}) return null
+    return try {{
+        val parts = clean.split(Regex("(?=[+\\-*/])|(?<=[+\\-*/])")).filter {{ it.isNotBlank() }}
+        var acc = parts[0].toDouble()
+        var i = 1
+        while (i < parts.size - 1) {{
+            val op = parts[i]; val num = parts[i + 1].toDouble()
+            acc = when (op) {{ "+" -> acc + num; "-" -> acc - num; "*" -> acc * num; "/" -> if (num != 0.0) acc / num else return "Undefined"; else -> acc }}
+            i += 2
+        }}
+        if (acc % 1.0 == 0.0) acc.toLong().toString() else String.format("%.2f", acc)
+    }} catch (_: Exception) {{ null }}
+}}
+"""
+    (council.pkg_path / "MainActivity.kt").write_text(code, encoding="utf-8")
+    Path(".factory_state").mkdir(exist_ok=True)
+    Path(".factory_state/last_blueprint.json").write_text(json.dumps(plan), encoding="utf-8")
+    print(f"[Brahmastra Offline Shield] Built {title}")
 
 _WS = "https" + "://"
 def _omni_world_search(self, query: str) -> str:
