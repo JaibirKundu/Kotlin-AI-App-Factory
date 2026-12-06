@@ -1,0 +1,1 @@
+{"type": "APP", "app_name": "3D Solar Explorer", "primary_hex": "#4285F4", "secondary_hex": "#34A853", "permissions": ["android.permission.INTERNET", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"]}
