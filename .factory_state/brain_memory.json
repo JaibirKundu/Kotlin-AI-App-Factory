@@ -108,5 +108,10 @@
     "ts": 1796552855,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Fix Brahmastra Fallback & Enforce Attempt #1 Valid Kotlin Code: Upgrade engine/factory_council.py, engine/auto_surgeon.py, and engine/kalki_healer.py so (1) AI generates strictly valid, standard Jetpack Compose Kotlin code with verified imports so custom apps/games compile on Attempt #1 without falling back to \"3D Solar Explorer\", (2) _brahmastra_offline_run dynamically uses the user's requested app/game title and features instead of hardcoded \"3D Solar Explorer\" or \"Jaibir AI\", and (3"
+  },
+  {
+    "ts": 1796553021,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Smart Genius Auto-Surgeon & Kalki Healer v4.0: Upgrade engine/auto_surgeon.py, engine/kalki_healer.py, and engine/factory_council.py into a Predictive Smart Genius System with: (1) Pre-Compile Kotlin AST & Jetpack Compose Import/Dependency Auto-Resolver (fixing unresolved symbols, Material 3, CameraX, ML Kit, and OpenGL/Canvas APIs BEFORE Gradle runs), (2) Surgical Line-by-Line Compiler Patcher with Self-Learning Error Memory (remembering every past bug forever so it never repeats), (3"
   }
 ]
