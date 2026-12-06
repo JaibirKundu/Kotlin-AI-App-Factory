@@ -48,14 +48,22 @@ def evolve_factory(goal: str):
                 updated = orig.replace(anchor, f"{code}\n{anchor}", 1)
             else:
                 updated = orig + f"\n\n# === AUTO-EVOLVED 100x UPGRADE ===\n{code}\n"
+            if len(updated) <= len(orig):
+                print(f"🛡️ [Self-Evolver Guard] Blocked shrinking/cutting in {path}!")
+                continue
             try:
                 if path.endswith(".py"):
                     ast.parse(updated)
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(updated)
-                print(f"✅ [Self-Evolver 100x] Placed Upgrade in Exact Spot -> {path}")
+                added_lines = len(updated.splitlines()) - len(orig.splitlines())
+                report = f"- **{path}**: +{added_lines} new lines added (0 lines deleted) | Goal: {goal}\n"
+                with open("UPGRADE_HISTORY.md", "a", encoding="utf-8") as hf:
+                    hf.write(report)
+                print(f"✅ [Self-Evolver 100x] Upgraded {path} (+{added_lines} lines, 0 cut) -> Logged in UPGRADE_HISTORY.md")
             except SyntaxError as e:
                 print(f"🛡️ [Self-Evolver 100x] Shield blocked syntax error in {path}: {e}")
+
 
     root.remember("last_factory_evolution", f"{goal} -> {data.get('note', '100x Upgrade Applied')}")
 
