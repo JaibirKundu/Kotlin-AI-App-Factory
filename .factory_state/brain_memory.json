@@ -228,5 +228,10 @@
     "ts": 1796573639,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Evolve engine/self_evolver.py, engine/auto_surgeon.py, engine/kalki_healer.py, and engine/factory_council.py into Cumulative Omni-Dimensional Neural Singularity v5.1 with a strict Zero-Capability Regression Lock (every upgrade must strictly ADD new powers on top of all existing capabilities without ever cutting or weakening any prior feature): (1) Unlimited Scale Routing: Prioritize GEMINI_API_KEY (65k+ output tokens, 1M+ context) for heavy code surgery so 1500+ line files never trunca"
+  },
+  {
+    "ts": 1796574146,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Modify ONLY engine/self_evolver.py: switch API priority to GEMINI_API_KEY (gemini-2.5-flash) first instead of Cohere, remove Zero-Deletion Guard when [UPGRADE] is used, and add a Python regex/AST cleaner function that strips duplicate legacy blocks (ORIG_RUN_FACTORY, HYPER_BASE_RUN, GOD_BASE_RUN, CLEAN_BASE_RUN, ICON_BASE_RUN, RD_BASE_RUN, EDGE_BASE_RUN) and forbidden strings ('Jaibir', 'Kharak Gagar') from target files before saving. -> Implemented API priority switch to GEMINI_API_KE"
   }
 ]
