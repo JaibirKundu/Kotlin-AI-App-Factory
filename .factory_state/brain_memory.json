@@ -28,5 +28,10 @@
     "ts": 1796544468,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code. -> Added Live AI Benchmark & Telemetry Scorer to engine/singularity_command.py, appending the function and its invocation at the end of the file so it runs in every GitHub Actions build log without affecting existing code."
+  },
+  {
+    "ts": 1796544698,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Deep Thinking & Logic Verification) reasoning layer inside engine/factory_council.py and engine/cosmic_guru_2526.py so the AI Swarm solves complex algorithms, physics, and logic step-by-step before generating code, without deleting existing code. -> Added mandatory Multi\u2011Step Chain\u2011of\u2011Thought reasoning layer to engine/factory_council.py and engine/cosmic_guru_2526.py without modifying existing code."
   }
 ]
