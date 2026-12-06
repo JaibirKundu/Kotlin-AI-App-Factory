@@ -168,5 +168,10 @@
     "ts": 1796561854,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Eradicate Legacy \"Jaibir AI Studio\" Fallback Template & Lock True Dynamic App/Game Compilation: Search and completely remove any hardcoded \"Jaibir AI Studio\", \"Kharak Gagar \u2022 100% Offline Ready\", or \"Ask anything, use Mic or Lens!\" UI strings across app/src/main/java/, engine/factory_council.py, engine/auto_surgeon.py, and engine/kalki_healer.py; replace any emergency fallback template with a clean, self-contained, single-file Jetpack Compose interactive UI that dynamically renders the"
+  },
+  {
+    "ts": 1796562840,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Surgical Text Replacement of Legacy Strings: In engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_healer.py, app/src/main/res/values/strings.xml, and every .kt file under app/src/main/java/, perform an exact string replacement changing every occurrence of \"Jaibir AI Studio\", \"Jaibir AI Ready\", \"Kharak Gagar \u2022 100% Offline Ready\", and \"Ask anything, use Mic or Lens!\" into dynamic app_idea title variables and clean generic app UI strings, while increasing file comment/loggi"
   }
 ]
