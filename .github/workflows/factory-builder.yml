@@ -6,7 +6,7 @@ on:
       app_idea:
         description: 'Describe your App, 2D Game, or 3D Model idea'
         required: true
-        default: 'Interactive 3D Solar System & Planet Explorer with 360 Touch Rotation'
+        default: 
 
 permissions:
   contents: write
