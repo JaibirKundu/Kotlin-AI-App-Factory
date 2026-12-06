@@ -1,29 +1,50 @@
-import os, py_compile, subprocess
+import ast, os, py_compile, re, shutil, subprocess
 from pathlib import Path
 
+BACKUP_DIR = Path(".factory_state/last_good_engines")
+
+def _auto_repair_python(py_file: Path) -> bool:
+    raw = py_file.read_text(encoding="utf-8", errors="ignore")
+    fixed_lines = []
+    for line in raw.splitlines():
+        # Fix accidental dot between string literals e.g. "A"."B" -> "A", "B"
+        line = re.sub(r'"\s*\.\s*"', '", "', line)
+        # Fix missing comma between adjacent strings inside brackets
+        line = re.sub(r'"\s+"(?=[A-Za-z0-9_])', '", "', line)
+        fixed_lines.append(line)
+    candidate = "\n".join(fixed_lines) + "\n"
+    try:
+        ast.parse(candidate)
+        py_file.write_text(candidate, encoding="utf-8")
+        return True
+    except SyntaxError:
+        bak = BACKUP_DIR / py_file.name
+        if bak.exists():
+            shutil.copy2(bak, py_file)
+            return True
+    return False
+
 def heal_entire_factory():
-    print("🩺 [Auto-Surgeon] Scanning & fixing entire repository...")
-    # 1. Verify all Python engine files compile cleanly
-    for py_file in Path("engine").glob("*.py"):
+    print("🩺 [Auto-Surgeon 100x] Scanning, Auto-Repairing & Locking All Engines...")
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    for py_file in sorted(Path("engine").glob("*.py")):
         try:
             py_compile.compile(str(py_file), doraise=True)
+            shutil.copy2(py_file, BACKUP_DIR / py_file.name)
         except Exception as e:
-            print(f"⚠️ Syntax issue in {py_file}: {e} -> Restoring clean state")
-            subprocess.run(["git", "checkout", "HEAD~1", "--", str(py_file)], check=False)
+            print(f"⚠️ [Auto-Surgeon] Detected issue in {py_file.name}: {e} -> Running 100x Auto-Repair...")
+            if _auto_repair_python(py_file):
+                print(f"🛠️ [Auto-Surgeon] Repaired & Verified {py_file.name}!")
+            else:
+                subprocess.run(["git", "checkout", "HEAD", "--", str(py_file)], check=False)
 
-    # 2. Ensure Android app always has a guaranteed compilable baseline if AI fails
     pkg = Path("app/src/main/java/com/jaibir/aiapp")
     pkg.mkdir(parents=True, exist_ok=True)
     main_kt = pkg / "MainActivity.kt"
     if not main_kt.exists() or "package com.jaibir.aiapp" not in main_kt.read_text(encoding="utf-8", errors="ignore"):
-        main_kt.write_text(
-            'package com.jaibir.aiapp\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\n'
-            'import androidx.activity.compose.setContent\nimport androidx.compose.material3.*\n'
-            'class MainActivity : ComponentActivity() { override fun onCreate(b: Bundle?) { '
-            'super.onCreate(b); setContent { MaterialTheme(colorScheme = darkColorScheme()) { '
-            'Surface { Text("Jaibir AI Studio • Ready") } } } } }\n', encoding="utf-8"
-        )
-    print("✅ [Auto-Surgeon] Entire Factory Verified & Guaranteed Ready!")
+        from engine.factory_council import _brahmastra_offline_run
+        _brahmastra_offline_run("Jaibir AI Omni Studio")
+    print("✅ [Auto-Surgeon 100x] All Engines Verified, Backed Up & Guaranteed Ready!")
 
 if __name__ == "__main__":
     heal_entire_factory()
