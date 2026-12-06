@@ -1,0 +1,13 @@
+{
+  "xp": 350,
+  "rank_level": 1,
+  "title": "Cadet",
+  "last_promoted": "2026-12-06 07:08:04",
+  "auto_permissions": [
+    "INTERNET",
+    "CAMERA",
+    "RECORD_AUDIO",
+    "VIBRATE",
+    "ACCESS_FINE_LOCATION"
+  ]
+}

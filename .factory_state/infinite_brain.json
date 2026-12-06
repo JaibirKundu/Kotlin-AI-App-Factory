@@ -1,0 +1,14 @@
+{
+  "iq_level": 125,
+  "master_gems": [
+    "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git"
+  ],
+  "latest_tech": [
+    "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons."
+  ],
+  "instant_fix_rules": {
+    "syntax_auto_heal": "Auto-Surgeon 100x active",
+    "permission_lock": "INTERNET, CAMERA, RECORD_AUDIO, VIBRATE, LOCATION",
+    "fallback_shield": "Google-Style Omni Search + Lens + Math OCR"
+  }
+}
