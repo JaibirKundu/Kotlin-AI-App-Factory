@@ -203,5 +203,10 @@
     "ts": 1796570446,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Global repository-wide purge and autonomous generator upgrade across ALL files in engine/, app/, docs/, and .github/workflows/: (1) Scan and permanently delete EVERY hardcoded personal or location string ('Jaibir', 'Jaibir AI', 'Jaibir AI Studio', 'Jaibir AI Supreme Answer', 'Kharak Gagar') from both the online planner (run_factory) and offline engine (_brahmastra_offline_run at line 192), plus all helper scripts and templates; (2) Zero fixed names\u2014automatically synthesize an original,"
+  },
+  {
+    "ts": 1796571503,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Evolve engine/self_evolver.py, engine/auto_surgeon.py, and engine/kalki_healer.py into a 10x Autonomous Code Architect & Doctor with 4 strict operational laws: (1) Command-Authorized Purge Permission: During normal builds, never delete functions and only fix compile/import errors; during explicit [UPGRADE] commands, bypass Zero-Deletion Guard so obsolete/hardcoded code can be cleanly deleted and replaced; (2) Strict Python-vs-Kotlin Language Boundary: Detect and forbid large Kotlin UI "
   }
 ]
