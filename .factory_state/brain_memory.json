@@ -223,5 +223,10 @@
     "ts": 1796572721,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Execute a Full-Factory 5-Pillar Master Overhaul using Supreme Neural Architect v3.0: (1) Doctor & Council: Purge ALL legacy/hardcoded strings across engine/, app/, and docs/, and split engine/factory_council.py into modular Kotlin templates under engine/templates/ (AppShell.kt, CameraLens.kt, Voxel3DEngine.kt, LiveSearchAI.kt, ProceduralAudio.kt); (2) Icon Forge: Make app titles, taglines, and 512x512 procedural 3D glassmorphic icons 100% dynamically synthesized from prompt intent with"
+  },
+  {
+    "ts": 1796573639,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Evolve engine/self_evolver.py, engine/auto_surgeon.py, engine/kalki_healer.py, and engine/factory_council.py into Cumulative Omni-Dimensional Neural Singularity v5.1 with a strict Zero-Capability Regression Lock (every upgrade must strictly ADD new powers on top of all existing capabilities without ever cutting or weakening any prior feature): (1) Unlimited Scale Routing: Prioritize GEMINI_API_KEY (65k+ output tokens, 1M+ context) for heavy code surgery so 1500+ line files never trunca"
   }
 ]
