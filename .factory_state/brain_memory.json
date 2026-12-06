@@ -73,5 +73,10 @@
     "ts": 1796548957,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Clean Commercial App Branding Lock: Upgrade engine/factory_council.py and engine/auto_icon_forge.py so generated apps NEVER hardcode \"Jaibir AI\" or factory names in the app title, package label, UI header, or icon\u2014instead they strictly use the exact commercial app name requested in the user prompt for Play Store readiness, without deleting existing code. -> All upgrades enforce the Clean Commercial App Branding Lock by replacing hardcoded \"Jaibir AI\" or factory names with dynamic value"
+  },
+  {
+    "ts": 1796549388,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Smart ASO & Trend-Based Auto-Naming Engine: Upgrade engine/factory_council.py and engine/auto_icon_forge.py so whenever an app or game is requested without a fixed name, the AI Swarm automatically invents a catchy, high-search-volume Play Store trending ASO commercial name & subtitle (never using factory names), builds a matching 512x512 Play Store icon, and generates full Play Store ASO title/description metadata in Releases, without deleting existing code. -> Added Smart ASO & Trend-"
   }
 ]
