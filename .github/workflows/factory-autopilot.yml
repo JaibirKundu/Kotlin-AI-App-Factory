@@ -1,4 +1,4 @@
-name: 2. 24x7 Autonomous Trend Radar & Autopilot
+name: 2. Reporter
 
 on:
   schedule:
