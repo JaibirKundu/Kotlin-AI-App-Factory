@@ -218,5 +218,10 @@
     "ts": 1796572552,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Evolve engine/self_evolver.py, engine/auto_surgeon.py, and engine/kalki_healer.py into Supreme Neural Architect & Doctor v3.0 with 7 autonomous powers: (1) Command-Authorized Purge: Protect functions during normal builds, but override Zero-Deletion Guard during [UPGRADE] to completely delete obsolete or hardcoded legacy code; (2) Strict Language Isolation: Enforce zero Kotlin code embedded inside Python files by separating Python engines (engine/*.py) from modular Kotlin templates (eng"
+  },
+  {
+    "ts": 1796572721,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Execute a Full-Factory 5-Pillar Master Overhaul using Supreme Neural Architect v3.0: (1) Doctor & Council: Purge ALL legacy/hardcoded strings across engine/, app/, and docs/, and split engine/factory_council.py into modular Kotlin templates under engine/templates/ (AppShell.kt, CameraLens.kt, Voxel3DEngine.kt, LiveSearchAI.kt, ProceduralAudio.kt); (2) Icon Forge: Make app titles, taglines, and 512x512 procedural 3D glassmorphic icons 100% dynamically synthesized from prompt intent with"
   }
 ]
