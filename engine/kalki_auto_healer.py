@@ -31,6 +31,8 @@ class KalkiAutoHealer:
         return "\n".join(lines[-45:])
 
     def heal_from_log(self, log_path="build_error.log"):
+        import os
+
         if not os.path.exists(log_path):
             print("[Auto-Healer] No build_error.log found. System healthy!")
             return False
