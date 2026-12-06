@@ -1,5 +1,5 @@
 {
-  "iq_level": 675,
+  "iq_level": 700,
   "master_gems": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git",
     "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Stu",
@@ -22,7 +22,8 @@
     "[UPGRADE] Smart Genius Auto-Surgeon & Kalki Healer v4.0: Upgrade engine/auto_surgeon.py, engine/kalk",
     "[UPGRADE] Fix Brahmastra Fallback & Enforce Attempt #1 Valid Kotlin Code: Upgrade engine/factory_cou",
     "[UPGRADE] Omega Deep-Thinker & Autonomous Genius v6.0: Upgrade engine/factory_council.py, engine/aut",
-    "Build a clean Daily Expense & Hisab Kitab Tracker App with Material 3 UI, instant income & expense b"
+    "Build a clean Daily Expense & Hisab Kitab Tracker App with Material 3 UI, instant income & expense b",
+    "[UPGRADE] Ultra-Apex Pro-Studio v7.0 (98% Frontier Level): Upgrade engine/factory_council.py, engine"
   ],
   "latest_tech": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
@@ -46,7 +47,8 @@
     "[UPGRADE] Smart Genius Auto-Surgeon & Kalki Healer v4.0: Upgrade engine/auto_surgeon.py, engine/kalki_healer.py, and engine/factory_council.py into a Predictive Smart Genius System with: (1) Pre-Compile Kotlin AST & Jetpack Compose Import/Dependency Auto-Resolver (fixing unresolved symbols, Material 3, CameraX, ML Kit, and OpenGL/Canvas APIs BEFORE Gradle runs), (2) Surgical Line-by-Line Compiler Patcher with Self-Learning Error Memory (remembering every past bug forever so it never repeats), (3) Smart Performance & UI Frame-Rate Optimizer (ensuring smooth 60FPS animations and zero memory leaks), and (4) Guaranteed Attempt #1 Clean APK/AAB Fallback Shield, without deleting existing code.",
     "[UPGRADE] Fix Brahmastra Fallback & Enforce Attempt #1 Valid Kotlin Code: Upgrade engine/factory_council.py, engine/auto_surgeon.py, and engine/kalki_healer.py so (1) AI generates strictly valid, standard Jetpack Compose Kotlin code with verified imports so custom apps/games compile on Attempt #1 without falling back to \"3D Solar Explorer\", (2) _brahmastra_offline_run dynamically uses the user's requested app/game title and features instead of hardcoded \"3D Solar Explorer\" or \"Jaibir AI\", and (3) top bar buttons like \"Clear\" have proper single-line padding without text wrapping, without deleting existing code.",
     "[UPGRADE] Omega Deep-Thinker & Autonomous Genius v6.0: Upgrade engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_healer.py, engine/singularity_command.py, and .github/workflows/factory-builder.yml into an Ultra-Advanced Deep-Reasoning Architecture: (1) Multi-AI Recursive Consensus & Self-Critique Loop across Gemini, OpenRouter, Groq, and Cohere that plans multi-screen state, 3D physics/rendering, and edge-cases before coding, (2) Built-in Procedural 3D Canvas/OpenGL & Real-Time AudioTrack Sound Synthesizer generator so every game/app has rich 3D visuals and dynamic SFX without external assets, (3) Predictive Kotlin AST & UI Layout Guard that prevents text wrapping, null crashes, and missing imports before Gradle runs, (4) Turbo Parallel Gradle Build Cache (--parallel --build-cache --configuration-cache) for 2x faster APK & AAB compilation, and (5) Upgrade Singularity Command telemetry to log Deep-Thinking IQ and Compile Speed while strictly preserving all existing features.",
-    "Build a clean Daily Expense & Hisab Kitab Tracker App with Material 3 UI, instant income & expense balance calculator, category tags (Food, Travel, Bills, Shopping), Hindi & English voice summary (Text-to-Speech) reading the total balance aloud, and offline local transaction history with delete option."
+    "Build a clean Daily Expense & Hisab Kitab Tracker App with Material 3 UI, instant income & expense balance calculator, category tags (Food, Travel, Bills, Shopping), Hindi & English voice summary (Text-to-Speech) reading the total balance aloud, and offline local transaction history with delete option.",
+    "[UPGRADE] Ultra-Apex Pro-Studio v7.0 (98% Frontier Level): Upgrade engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_healer.py, and app/build.gradle.kts to bridge the final 15% gap to Pro Game & App Studios: (1) Add native 3D Rendering, Dynamic Lighting, Shadows, Camera Orbit/Zoom, and 60FPS Physics & Particle Simulation support in Kotlin Jetpack Compose + OpenGL/SceneView without breaking existing dependencies, (2) Upgrade UI/UX Architect to generate modern Pro-Studio layouts with smooth animations, glassmorphic cards, custom vector icons, and zero text-wrapping or null-crash bugs, (3) Strengthen Pre-Compile AST Validator so multi-file 3D games and apps compile cleanly on Attempt #1, and (4) Preserve all existing AdMob, Play Store 2026 compliance, and Zero-Deletion protections."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",
