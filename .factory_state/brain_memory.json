@@ -148,5 +148,10 @@
     "ts": 1796557383,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Quantum Omni-Architect v9.0 (Dedicated engine/factory_council.py Overdrive): Upgrade engine/factory_council.py into an ultra-intelligent, unstoppable AI Code Architect without touching or deleting any existing features: (1) Upgrade Multi-AI Swarm Router (Gemini, OpenRouter, Groq, Cohere + Zero-Key Fallback) with instant failover, parallel consensus voting, and deep architectural planning before code generation, (2) Embed native generators for Spatial Glassmorphism UI, Adaptive Holograp"
+  },
+  {
+    "ts": 1796558027,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Empty Workflow Input Box & Clean README: In .github/workflows/factory-builder.yml, clear or remove the pre-filled default text under workflow_dispatch.inputs.app_idea (set default: \"\") so the input box always opens empty for instant pasting; also move the install2526EdgeLightAndTechEngine JavaScript snippet from README.md into docs/index.html before </body> and replace README.md with clean Markdown project documentation without deleting any existing features. -> Upgraded .github/workfl"
   }
 ]
