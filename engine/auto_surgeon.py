@@ -13,7 +13,7 @@ def _auto_repair_python(py_file: Path) -> bool:
         line = re.sub(r'"\s+"(?=[A-Za-z0-9_])', '", "', line)
         fixed_lines.append(line)
     candidate = "\n".join(fixed_lines) + "\n"
-        for _ in range(15):
+    for _ in range(15):
         try:
             ast.parse(candidate)
             py_file.write_text(candidate, encoding="utf-8")
