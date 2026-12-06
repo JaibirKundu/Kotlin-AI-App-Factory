@@ -23,5 +23,10 @@
     "ts": 1796543936,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engine/factory_council.py, and .github/workflows/factory-builder.yml to lock persistent long-term user & Kharak Gagar Haryana local context memory, build both release-ready APK and Play Store AAB bundles, and add a clean optional AdMob monetization toggle while preserving 100% of existing working code. -> Upgrade #4 adds persistent long\u2011term user & Kharak Gagar Haryana context memory to engine/self_evo"
+  },
+  {
+    "ts": 1796544468,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code. -> Added Live AI Benchmark & Telemetry Scorer to engine/singularity_command.py, appending the function and its invocation at the end of the file so it runs in every GitHub Actions build log without affecting existing code."
   }
 ]

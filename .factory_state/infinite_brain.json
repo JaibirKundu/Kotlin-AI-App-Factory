@@ -1,18 +1,20 @@
 {
-  "iq_level": 225,
+  "iq_level": 250,
   "master_gems": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git",
     "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Stu",
     "I[UPGRADE] Upgrade #2 Multimodal Vision & Haryanvi/Hindi Voice Super-Power: Upgrade docs/index.html ",
     "[UPGRADE] Upgrade #3 Full-Stack Multi-Screen & 3D Game Engine: Upgrade engine/factory_council.py and",
-    "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engin"
+    "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engin",
+    "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and"
   ],
   "latest_tech": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
     "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Studio & Google Search hybrid interface with a 4-color Jaibir AI logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, live interactive AI Chat & Code Preview panel, model selector (Gemini / GPT / Groq / Offline Brahmastra), and 1-tap GitHub Actions APK Build & Releases trigger while preserving all existing scripts and tokens.",
     "I[UPGRADE] Upgrade #2 Multimodal Vision & Haryanvi/Hindi Voice Super-Power: Upgrade docs/index.html and engine/factory_council.py to support real-time Camera Lens photo capture, image upload & OCR analysis, hands-free Haryanvi/Hindi/English Voice Mic input with natural TTS voice reply, and instant multi-modal AI responses while preserving all existing code.",
     "[UPGRADE] Upgrade #3 Full-Stack Multi-Screen & 3D Game Engine: Upgrade engine/factory_council.py and engine/master_architect.py to generate complete multi-screen Jetpack Compose apps (with bottom navigation, local DataStore database, Material 3 animations) and smooth 60FPS 2D/3D OpenGL/Canvas games from a single prompt while preserving all existing offline super-app capabilities.",
-    "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engine/factory_council.py, and .github/workflows/factory-builder.yml to lock persistent long-term user & Kharak Gagar Haryana local context memory, build both release-ready APK and Play Store AAB bundles, and add a clean optional AdMob monetization toggle while preserving 100% of existing working code."
+    "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engine/factory_council.py, and .github/workflows/factory-builder.yml to lock persistent long-term user & Kharak Gagar Haryana local context memory, build both release-ready APK and Play Store AAB bundles, and add a clean optional AdMob monetization toggle while preserving 100% of existing working code.",
+    "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",
