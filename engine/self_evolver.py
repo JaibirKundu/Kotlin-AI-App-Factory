@@ -42,10 +42,10 @@ def evolve_factory(goal: str):
         mode = item.get("mode", "APPEND").upper()
         anchor = item.get("anchor", "").strip()
         code = item.get("code", "").strip()
-        if not path or not code or "os.system" in code:
+        if not path or os.path.isdir(path) or not code or "os.system" in code: continue
             continue
 
-        if os.path.exists(path):
+        if os.path.isfile(path):
             shutil.copy2(path, f".factory_state/upgrade_backups/{Path(path).name}.bak")
             with open(path, "r", encoding="utf-8") as f:
                 orig = f.read()
