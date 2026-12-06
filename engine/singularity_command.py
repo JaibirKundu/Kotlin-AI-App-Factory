@@ -45,6 +45,17 @@ def run_century_command():
     # 5. 📣 RELEASE-HERALD (Auto-Release Manifest & QR Ready)
     apk = Path("app/build/outputs/apk/debug/app-debug.apk")
     print(f"  5) 📣 Release-Herald: APK Ready = {apk.exists()} | QR Sync Armed")
+    # 6. 👑 AUTO-RANK PROMOTION & 100-YEAR NEURAL EVOLUTION ENGINE
+    rank_file = Path(".factory_state/officer_ranks.json")
+    ranks = json.loads(rank_file.read_text(encoding="utf-8")) if rank_file.exists() else {"xp": 100, "rank_level": 1, "title": "Cadet"}
+    ranks["xp"] += 250
+    ranks["rank_level"] = max(1, ranks["xp"] // 250)
+    titles = ["Cadet", "Captain", "Commander", "General", "Grandmaster", "Quantum Overlord", "100-Year Supreme Architect"]
+    ranks["title"] = titles[min(len(titles) - 1, ranks["rank_level"] // 2)]
+    ranks["last_promoted"] = now
+    ranks["auto_permissions"] = ["INTERNET", "CAMERA", "RECORD_AUDIO", "VIBRATE", "ACCESS_FINE_LOCATION"]
+    rank_file.write_text(json.dumps(ranks, indent=2), encoding="utf-8")
+    print(f" 6) 👑 Auto-Rank Engine: Level {ranks['rank_level']} [{ranks['title']}] | XP={ranks['xp']} | 100-Yr Foresight Armed!")
 
 if __name__ == "__main__":
     run_century_command()
