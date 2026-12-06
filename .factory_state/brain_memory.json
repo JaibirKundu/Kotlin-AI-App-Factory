@@ -233,5 +233,10 @@
     "ts": 1796574146,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Modify ONLY engine/self_evolver.py: switch API priority to GEMINI_API_KEY (gemini-2.5-flash) first instead of Cohere, remove Zero-Deletion Guard when [UPGRADE] is used, and add a Python regex/AST cleaner function that strips duplicate legacy blocks (ORIG_RUN_FACTORY, HYPER_BASE_RUN, GOD_BASE_RUN, CLEAN_BASE_RUN, ICON_BASE_RUN, RD_BASE_RUN, EDGE_BASE_RUN) and forbidden strings ('Jaibir', 'Kharak Gagar') from target files before saving. -> Implemented API priority switch to GEMINI_API_KE"
+  },
+  {
+    "ts": 1796574437,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Modify ONLY engine/factory_council.py: replace _brahmastra_offline_run and run_factory with a clean dynamic prompt title generator (2-3 words, zero hardcoded names), visible CameraX buttons (Scan Now, Close, Flash), rounded maxLines=2 search field, HTML tag stripper, and 3D Voxel survival game support. -> Implemented dynamic title generator, CameraX buttons, rounded search field, HTML tag stripper, and 3D Voxel survival game support in engine/factory_council.py."
   }
 ]
