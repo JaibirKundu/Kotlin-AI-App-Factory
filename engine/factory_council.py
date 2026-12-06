@@ -242,3 +242,6 @@ class MainActivity : ComponentActivity() {{
 
     override fun onDestroy() {{
         tts?.shutdown()
+    }}
+}}
+"""
