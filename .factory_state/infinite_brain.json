@@ -1,5 +1,5 @@
 {
-  "iq_level": 325,
+  "iq_level": 350,
   "master_gems": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git",
     "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Stu",
@@ -9,7 +9,8 @@
     "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and",
     "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Dee",
     "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py",
-    "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index."
+    "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.",
+    "[UPGRADE] Hyper-Speed Instant Math & Lens Solver: Upgrade engine/factory_council.py and docs/index.h"
   ],
   "latest_tech": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
@@ -20,7 +21,8 @@
     "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code.",
     "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Deep Thinking & Logic Verification) reasoning layer inside engine/factory_council.py and engine/cosmic_guru_2526.py so the AI Swarm solves complex algorithms, physics, and logic step-by-step before generating code, without deleting existing code.",
     "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py to add (1) Real-time Live Web Search & Grounding via DuckDuckGo/Wikipedia APIs, (2) Instant Live In-Browser HTML5/Canvas App & Game Sandbox Preview before APK compilation, (3) Continuous Live Camera Stream & Voice Assistant mode, and (4) Persistent LocalStorage Multi-Turn Chat & Project Memory without deleting any existing code.",
-    "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.html so that if all paid/free API keys (Gemini, OpenRouter, Groq, Cohere) hit rate limits, the factory and generated apps automatically connect to keyless public online AI & web endpoints (Pollinations Text & Image AI, DuckDuckGo Live Search, Wikipedia API, and Open-Meteo) to stay 100% online before falling back to _brahmastra_offline_run, without deleting existing code."
+    "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.html so that if all paid/free API keys (Gemini, OpenRouter, Groq, Cohere) hit rate limits, the factory and generated apps automatically connect to keyless public online AI & web endpoints (Pollinations Text & Image AI, DuckDuckGo Live Search, Wikipedia API, and Open-Meteo) to stay 100% online before falling back to _brahmastra_offline_run, without deleting existing code.",
+    "[UPGRADE] Hyper-Speed Instant Math & Lens Solver: Upgrade engine/factory_council.py and docs/index.html to integrate an instant Step-by-Step Mathematical & Scientific Solver engine (handling arithmetic, algebra, trigonometry, calculus, fractions, word problems, and live Camera/Gallery Math OCR scan) with sub-second offline & online answers in Hindi and English, without deleting existing code."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",

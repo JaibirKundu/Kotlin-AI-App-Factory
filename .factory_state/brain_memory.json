@@ -43,5 +43,10 @@
     "ts": 1796545748,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.html so that if all paid/free API keys (Gemini, OpenRouter, Groq, Cohere) hit rate limits, the factory and generated apps automatically connect to keyless public online AI & web endpoints (Pollinations Text & Image AI, DuckDuckGo Live Search, Wikipedia API, and Open-Meteo) to stay 100% online before falling back to _brahmastra_offline_run, without deleting existing code. -> Added public\u2011API fallba"
+  },
+  {
+    "ts": 1796546238,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Hyper-Speed Instant Math & Lens Solver: Upgrade engine/factory_council.py and docs/index.html to integrate an instant Step-by-Step Mathematical & Scientific Solver engine (handling arithmetic, algebra, trigonometry, calculus, fractions, word problems, and live Camera/Gallery Math OCR scan) with sub-second offline & online answers in Hindi and English, without deleting existing code. -> Added an instant step-by-step math solver function and UI to engine/factory_council.py and docs/index"
   }
 ]
