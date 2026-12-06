@@ -447,9 +447,10 @@ fun LensScannerView(resultText: String, onDetected: (String) -> Unit, onSearchTh
 
 fun evalMath(expr: String): String? {{
     val clean = expr.replace(" ", "").replace("×", "*").replace("÷", "/")
-    if (!clean.matches(Regex("[0-9+\\-*/().]+")) || !clean.any {{ it in "+-*/" }}) return null
+    if (!clean.matches(Regex("[0-9+*/().-]+")) || !clean.any {{ it in "+-*/" }}) return null
     return try {{
-        val parts = clean.split(Regex("(?=[+\\-*/])|(?<=[+\\-*/])")).filter {{ it.isNotBlank() }}
+        val parts = clean.split(Regex("(?=[+*/-])|(?<=[+*/-])")).filter {{ it.isNotBlank() }}
+
         var acc = parts[0].toDouble()
         var i = 1
         while (i < parts.size - 1) {{
