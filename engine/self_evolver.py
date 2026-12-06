@@ -5,18 +5,12 @@ from engine.ai_router import QuantumAIRoot
 def evolve_factory(goal: str):
     print(f"🧬 [Self-Evolver 100x] Upgrading Factory with Exact Placement: {goal}")
     root = QuantumAIRoot()
-    targets = [
-        "engine/ai_router.py",
-        "engine/factory_council.py",
-        "engine/kalki_auto_healer.py",
-        "engine/auto_surgeon.py",
-        "engine/master_architect.py",
-        "engine/singularity_command.py",
-        "engine/cosmic_guru_2526.py",
-        "engine/self_evolver.py",
-        "app/build.gradle.kts",
-        "docs/index.html",
+        targets = [
+        str(p) for p in Path(".").rglob("*")
+        if p.is_file() and not any(part.startswith(".") and part != ".github" for part in p.parts)
+        and p.suffix in {".py", ".kt", ".kts", ".xml", ".html", ".yml", ".json", ".md"}
     ]
+
     summary = {}
     for path in targets:
         if os.path.exists(path):
