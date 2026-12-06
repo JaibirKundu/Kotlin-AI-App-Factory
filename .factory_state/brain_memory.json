@@ -38,5 +38,10 @@
     "ts": 1796545170,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py to add (1) Real-time Live Web Search & Grounding via DuckDuckGo/Wikipedia APIs, (2) Instant Live In-Browser HTML5/Canvas App & Game Sandbox Preview before APK compilation, (3) Continuous Live Camera Stream & Voice Assistant mode, and (4) Persistent LocalStorage Multi-Turn Chat & Project Memory without deleting any existing code. -> Added Google-Parity & Beyond Mega-Upgrade features to docs/index."
+  },
+  {
+    "ts": 1796545748,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.html so that if all paid/free API keys (Gemini, OpenRouter, Groq, Cohere) hit rate limits, the factory and generated apps automatically connect to keyless public online AI & web endpoints (Pollinations Text & Image AI, DuckDuckGo Live Search, Wikipedia API, and Open-Meteo) to stay 100% online before falling back to _brahmastra_offline_run, without deleting existing code. -> Added public\u2011API fallba"
   }
 ]
