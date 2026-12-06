@@ -190,12 +190,6 @@ import re as _re_omni, requests as _req_fc
 
 def _brahmastra_offline_run(user_prompt: str):
     council = FactoryCouncil()
-    title = "".join(c for c in user_prompt[:26] if c.isalnum() or c == " ").strip().title() or "QuantumApp"
-    plan = {"project_type": "APP", "app_name": title, "primary_hex": "#00F0FF", "secondary_hex": "#7B2CBF", "permissions": []}
-    council._reset_app_skeleton()
-    _generate_auto_icon_and_theme(council, plan)
-def _brahmastra_offline_run(user_prompt: str):
-    council = FactoryCouncil()
     title = "".join(c for c in user_prompt[:28] if c.isalnum() or c == " ").strip().title() or "Jaibir AI"
     plan = {"type": "APP", "app_name": title, "primary_hex": "#4285F4", "secondary_hex": "#34A853", "permissions": ["android.permission.INTERNET", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"]}
     council.prepare_app_skeleton()
