@@ -118,5 +118,20 @@
     "ts": 1796554799,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Omega Deep-Thinker & Autonomous Genius v6.0: Upgrade engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_healer.py, engine/singularity_command.py, and .github/workflows/factory-builder.yml into an Ultra-Advanced Deep-Reasoning Architecture: (1) Multi-AI Recursive Consensus & Self-Critique Loop across Gemini, OpenRouter, Groq, and Cohere that plans multi-screen state, 3D physics/rendering, and edge-cases before coding, (2) Built-in Procedural 3D Canvas/OpenGL & Real-Time Aud"
+  },
+  {
+    "ts": 1796555852,
+    "category": "build_success",
+    "lesson": "Built APP 'Daily Expense Tracker' with 5 files."
+  },
+  {
+    "ts": 1796556267,
+    "category": "build_fix",
+    "lesson": "Always verify Jetpack Compose imports and LiveData usage"
+  },
+  {
+    "ts": 1796556591,
+    "category": "build_fix",
+    "lesson": "Always verify Jetpack Compose imports and LiveData usage"
   }
 ]

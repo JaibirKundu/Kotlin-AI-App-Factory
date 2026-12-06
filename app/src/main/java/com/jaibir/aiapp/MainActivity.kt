@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 JaibirSuperApp(
-                    appTitle = "3D Solar Explorer",
+                    appTitle = "Jaibir Ai Studio",
                     onSpeak = { msg -> tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, null) },
                     onStopSpeak = { tts?.stop() }
                 )
