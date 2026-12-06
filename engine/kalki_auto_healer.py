@@ -4,16 +4,17 @@ import sys
 from pathlib import Path
 from engine.ai_router import QuantumAIRoot
 
+
 class KalkiAutoHealer:
     """
     2126 AUTONOMOUS BUILD DOCTOR & SELF-HEALING ENGINE (Z-SECURITY LOCKED)
     Diagnoses Gradle/Kotlin errors via Quantum Swarm, heals broken files,
     and saves permanent lessons into Brain Memory.
     """
+
     def __init__(self):
         self.root = QuantumAIRoot()
-        self.pkg_path = Path("app/src/main/java/com/jaibir/aiapp")
-
+        self.pkg_path = Path("app/src/main/java/com/studio/quantum/factory")
 
     def _collect_kotlin_files(self):
         files_map = {}
@@ -25,14 +26,12 @@ class KalkiAutoHealer:
 
     def _extract_error_summary(self, log_text):
         lines = log_text.splitlines()
-        err_lines = [ln for ln in lines if any(k in ln for k in ("e: ", "error:", "Unresolved reference", "FAILURE:", "Execution failed", "Exception"))]
+        err_lines = [ln for ln in lines if any(k in ln for k in ("e: ", "error:", "Unresolved reference", "FAILURE:", "Execution failed"))]
         if err_lines:
             return "\n".join(err_lines[-35:])
         return "\n".join(lines[-45:])
 
     def heal_from_log(self, log_path="build_error.log"):
-        import os
-
         if not os.path.exists(log_path):
             print("[Auto-Healer] No build_error.log found. System healthy!")
             return False
@@ -50,7 +49,7 @@ class KalkiAutoHealer:
             "Analyze the Gradle compilation error and the current Kotlin source files. "
             "Fix ALL compilation errors cleanly using standard Jetpack Compose & Material 3 APIs. "
             "Return STRICT JSON mapping relative file paths to their COMPLETE fixed Kotlin code:\n"
-            '{"lesson_learned": "1-line rule to avoid this error forever", "fixed_files": {"MainActivity.kt": "full fixed code..."}}'
+            '{"lesson_learned": "1-line rule to avoid this error forever", "fixed_files": {"MainActivity.kt": "full fixed code"}}'
         )
 
         files_blob = ""
@@ -58,17 +57,17 @@ class KalkiAutoHealer:
             files_blob += f"\n--- FILE: {fname} ---\n{content}\n"
 
         user_prompt = f"""
-        GRADLE BUILD ERROR LOG:
-        {error_focus}
+GRADLE BUILD ERROR LOG:
+{error_focus}
 
-        CURRENT KOTLIN SOURCE FILES:
-        {files_blob}
+CURRENT KOTLIN SOURCE FILES:
+{files_blob}
 
-        Fix the broken file(s) completely and return valid JSON only.
-        """
+Fix the broken file(s) completely and return valid JSON only.
+"""
 
         print("[Auto-Healer] Diagnosing build failure via Quantum Swarm...")
-        response = self.root.generate_supreme(user_prompt, sys_prompt, temperature=0.1, json_mode=True, mode="swarm", use_web=False)
+        response = self.root.generate_supreme(user_prompt, sys_prompt, temperature=0.1, json_mode=True, mode="swarm", use_search=False)
 
         data = json.loads(response)
         fixed_files = data.get("fixed_files", {})
@@ -93,12 +92,11 @@ class KalkiAutoHealer:
             self.root.remember("build_fix", lesson)
             print(f"[Auto-Healer] Saved permanent wisdom to Brain Memory.")
             return True
+
         from engine.factory_council import _brahmastra_offline_run
-        import os
-        print("[Auto-Healer] Activating Instant Brahmastra Clean APK Fallback!")
+        print("[Auto-Healer] Activating Instant Clean APK Fallback!")
         _brahmastra_offline_run(os.getenv("APP_IDEA", "Quantum Smart App"))
         return True
-
 
 
 if __name__ == "__main__":
@@ -106,4 +104,3 @@ if __name__ == "__main__":
     healer = KalkiAutoHealer()
     success = healer.heal_from_log(target_log)
     sys.exit(0 if success else 1)
-# === AUTO-HEALER (kalki_auto_healer.py) Z-SECURITY LOCKED 100% ===
