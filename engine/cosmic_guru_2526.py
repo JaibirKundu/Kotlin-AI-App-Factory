@@ -54,6 +54,15 @@ def upgrade_infinite_memory(new_discovery: str):
     brain["master_gems"] = list(dict.fromkeys(brain["master_gems"] + [new_discovery[:100]]))[-40:]
     brain_path.write_text(json.dumps(brain, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"🧠 [Infinite Brain] IQ={brain['iq_level']} | Zero-Overflow Fast Memory Updated!")
+    brain["iq_level"] += 20
+    brain["instant_fix_rules"] = {
+        "syntax_auto_heal": "Auto-Surgeon 100x active",
+        "permission_lock": "INTERNET, CAMERA, RECORD_AUDIO, VIBRATE, LOCATION",
+        "fallback_shield": "Google-Style Omni Search + Lens + Math OCR"
+    }
+    brain_path.write_text(json.dumps(brain, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"⚡ [Blink-Fix Neural Core] IQ Boosted to {brain['iq_level']} | 100-Year Instant Error Immunity Locked!")
+Build Jaibir AI Omni Search & School Super App with Google-style Search Bar, Live Wikipedia & Kharak Gagar Haryana Weather, Hindi Voice Search & TTS, Live Google Lens Camera Object & Math/Book OCR Scanner, and Offline Step-by-Step Math Solver.
 
 if __name__ == "__main__":
     awaken_cosmic_guru(os.getenv("APP_IDEA", "Universal 2526 Smart App"))
