@@ -194,9 +194,10 @@ def _brahmastra_offline_run(user_prompt: str):
     title = "".join(c for c in user_prompt[:28] if c.isalnum() or c == " ").strip().title() or "Jaibir AI"
     plan = {"type": "APP", "app_name": title, "primary_hex": "#4285F4", "secondary_hex": "#34A853", "permissions": ["android.permission.INTERNET", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"]}
 
-    council.prepare_app_skeleton()
-    council.write_icon_and_theme(council, plan)
-    council.write_manifest(council, plan)
+     council._reset_app_skeleton()
+    _generate_auto_icon_and_theme(council, plan)
+    _build_secure_manifest(council, plan)
+
     code = f"""package {council.pkg_name}
 
 import android.Manifest
