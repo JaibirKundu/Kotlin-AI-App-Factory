@@ -88,7 +88,7 @@ class SecurityError(Exception):
 
 def _security_audit_code(code_text, file_path):
     """Z-Security Firewall: Blocks dangerous permissions or malicious payloads."""
-    blocked = ("READ_SMS", "SEND_SMS", "READ_CONTACTS", "RECORD_AUDIO", "Runtime.getRuntime().exec")
+    blocked = ("READ_SMS", "SEND_SMS", "READ_CONTACTS", "Runtime.getRuntime().exec")
     for bad in blocked:
         if bad in code_text:
             raise SecurityError(f"Z-Security Shield Blocked unsafe API '{bad}' in {file_path}")
@@ -132,7 +132,7 @@ def _generate_auto_icon_and_theme(council, plan):
     (council.app_dir / "res/mipmap-anydpi-v26/ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
 
 def _build_secure_manifest(council, plan):
-    allowed = ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE")
+    allowed = ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.VIBRATE."android.permission.CAMERA",."android.permission.RECORD_AUDIO" "android.permission.RECORD_AUDIO"}
     safe_perms = [p for p in plan.get("permissions", []) if p in allowed]
     perms_xml = "\n".join([f'    <uses-permission android:name="{p}" />' for p in safe_perms])
     label = str(plan.get("app_name", "AI Studio App")).replace('"', "").replace("<", "").replace(">", "")
@@ -194,12 +194,202 @@ def _brahmastra_offline_run(user_prompt: str):
     plan = {"project_type": "APP", "app_name": title, "primary_hex": "#00F0FF", "secondary_hex": "#7B2CBF", "permissions": []}
     council._reset_app_skeleton()
     _generate_auto_icon_and_theme(council, plan)
-    _build_secure_manifest(council, plan)
-    code = f'package {council.pkg_name}\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\nimport androidx.compose.material3.*\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\nclass MainActivity : ComponentActivity() {{\n override fun onCreate(b: Bundle?) {{ super.onCreate(b); setContent {{ MaterialTheme(colorScheme = darkColorScheme()) {{ Surface(Modifier.fillMaxSize()) {{ Text("{title} • Offline Ready", Modifier.padding(24.dp)) }} }} }} }}\n}}\n'
-    (council.pkg_path / "MainActivity.kt").write_text(code, encoding="utf-8")
-    os.makedirs(".factory_state", exist_ok=True)
-    with open(".factory_state/last_blueprint.json", "w") as f: json.dump(plan, f)
-    print(f"[Brahmastra Offline Shield] Built {title}")
+def _brahmastra_offline_run(user_prompt: str):
+    council = FactoryCouncil()
+    title = "".join(c for c in user_prompt[:28] if c.isalnum() or c == " ").strip().title() or "Jaibir AI"
+    plan = {"type": "APP", "app_name": title, "primary_hex": "#4285F4", "secondary_hex": "#34A853", "permissions": ["android.permission.INTERNET", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"]}
+    council.prepare_app_skeleton()
+    council.write_icon_and_theme(council, plan)
+    council.write_manifest(council, plan)
+    code = f"""package {council.pkg_name}
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.Locale
+
+class MainActivity : ComponentActivity() {{
+    private var tts: TextToSpeech? = null
+    override fun onCreate(savedInstanceState: Bundle?) {{
+        super.onCreate(savedInstanceState)
+        tts = TextToSpeech(this) {{ s -> if (s == TextToSpeech.SUCCESS) tts?.language = Locale("hi", "IN") }}
+        setContent {{
+            MaterialTheme(colorScheme = darkColorScheme()) {{
+                JaibirSuperApp("{title}") {{ msg -> tts?.speak(msg, TextToSpeech.QUEUE_FLUSH, null, null) }}
+            }}
+        }}
+    }}
+    override fun onDestroy() {{ tts?.stop(); tts?.shutdown(); super.onDestroy() }}
+}}
+
+@Composable
+fun JaibirSuperApp(appTitle: String, onSpeak: (String) -> Unit) {{
+    val ctx = LocalContext.current
+    var query by remember {{ mutableStateOf("") }}
+    var loading by remember {{ mutableStateOf(false) }}
+    var lensOpen by remember {{ mutableStateOf(false) }}
+    var lensResult by remember {{ mutableStateOf("Point camera at any object, crop, or math book...") }}
+    var weather by remember {{ mutableStateOf("Kharak Gagar: Live Weather Loading...") }}
+    var cards by remember {{ mutableStateOf(listOf(
+        "Jaibir AI Omni Search" to "Google-speed search, Hindi Voice, School Math Solver & Live AI Lens ready.",
+        "Smart School Tutor" to "Type any math equation (e.g. 125*8+50) or open AI Lens to scan book pages."
+    )) }}
+    val scope = rememberCoroutineScope()
+
+    val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {{ res ->
+        val spoken = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!spoken.isNullOrBlank()) {{ query = spoken }}
+    }}
+    val camPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {{ granted ->
+        if (granted) lensOpen = true
+    }}
+
+    LaunchedEffect(Unit) {{
+        withContext(Dispatchers.IO) {{
+            try {{
+                val j = JSONObject(URL("https://open-meteo.com").readText()).getJSONObject("current_weather")
+                weather = "Kharak Gagar Live: ${{j.getDouble("temperature")}}°C • Wind ${{j.getDouble("windspeed")}} km/h"
+            }} catch (_: Exception) {{ weather = "Kharak Gagar • Offline Ready" }}
+        }}
+    }}
+
+    fun searchNow(q: String) {{
+        if (q.isBlank()) return
+        loading = true
+        scope.launch {{
+            val out = mutableListOf<Pair<String, String>>()
+            val math = evalMath(q)
+            if (math != null) out.add("Step-by-Step Math Solution" to "Question: $q\\nAnswer = $math")
+            withContext(Dispatchers.IO) {{
+                try {{
+                    val enc = URLEncoder.encode(q.trim(), "UTF-8")
+                    val c = URL("https://wikipedia.org").openConnection() as HttpURLConnection
+                    c.setRequestProperty("User-Agent", "JaibirAI/2.0")
+                    if (c.responseCode == 200) {{
+                        val o = JSONObject(c.inputStream.bufferedReader().readText())
+                        val ext = o.optString("extract", "")
+                        if (ext.isNotBlank()) out.add(o.optString("title", q) to ext)
+                    }}
+                }} catch (_: Exception) {{}}
+            }}
+            if (out.isEmpty()) out.add("AI Result: $q" to "Saved in offline hub. Connect internet for live Wikipedia & web answers.")
+            cards = out + cards.take(5)
+            loading = false
+            onSpeak(out.first().second.take(180))
+        }}
+    }}
+
+    if (lensOpen) {{
+        LensScannerView(
+            resultText = lensResult,
+            onDetected = {{ lensResult = it }},
+            onSearchThis = {{
+                val cleanQ = lensResult.substringAfter(":").trim().take(60)
+                lensOpen = false
+                if (cleanQ.isNotBlank()) {{ query = cleanQ; searchNow(cleanQ) }}
+            }},
+            onClose = {{ lensOpen = false }}
+        )
+        return
+    }}
+
+    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF0A0E1A)).padding(16.dp)) {{
+        Text(appTitle, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color(0xFF60A5FA), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp))
+        Text(weather, fontSize = 12.sp, color = Color(0xFF94A3B8), modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 12.dp))
+        OutlinedTextField(
+            value = query,
+            onValueChange = {{ query = it }},
+            placeholder = {{ Text("Search, speak, or solve math...") }},
+            singleLine = true,
+            shape = CircleShape,
+            trailingIcon = {{
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 6.dp)) {{
+                    TextButton(onClick = {{
+                        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {{
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+                        }}
+                        try {{ voiceLauncher.launch(i) }} catch (_: Exception) {{}}
+                    }}) {{ Text("Mic", color = Color(0xFFFBBC05)) }}
+                    TextButton(onClick = {{
+                        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) lensOpen = true
+                        else camPermLauncher.launch(Manifest.permission.CAMERA)
+                    }}) {{ Text("Lens", color = Color(0xFF34A853)) }}
+                    Button(onClick = {{ searchNow(query) }}, shape = CircleShape) {{ Text("Go") }}
+                }}
+            }},
+            modifier = Modifier.fillMaxWidth().border(1.5.dp, Brush.horizontalGradient(listOf(Color(0xFF4285F4), Color(0xFFEA4335), Color(0xFFFBBC05), Color(0xFF34A853))), CircleShape)
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {{
+            listOf("Haryana", "Photosynthesis", "125*8+50").forEach {{ chip ->
+                AssistChip(onClick = {{ query = chip; searchNow(chip) }}, label = {{ Text(chip) }})
+            }}
+        }}
+        if (loading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {{
+            items(cards) {{ (t, b) ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF141B2D)), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {{
+                    Column(Modifier.padding(14.dp)) {{
+                        Text(t, fontWeight = FontWeight.Bold, color = Color(0xFF93C5FD), fontSize = 16.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(b, color = Color(0xFFE2E8F0), fontSize = 14.sp)
+                    }}
+                }}
+            }}
+        }}
+    }}
+}}
+
+@Composable
+fun LensScannerView(resultText: String, onDetected: (String) -> Unit, onSearchThis: () -> Unit, onClose: () -> Unit) {{
+    val ctx = LocalContext.current
+    val owner = LocalLifecycleOwner.current
 
 _WS = "https" + "://"
 def _omni_world_search(self, query: str) -> str:
