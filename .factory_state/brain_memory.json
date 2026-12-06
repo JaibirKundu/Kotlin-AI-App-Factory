@@ -193,5 +193,10 @@
     "ts": 1796567851,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Quantum Apex Singularity v24.0 (Zero-Flaw Autonomous Studio Civilization): Upgrade engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_healer.py, app/build.gradle.kts, and gradle.properties to the absolute summit of mobile AI engineering: (1) Embed Math-Shader 3D Ray-Marched lighting, dynamic shadows, weather/particle systems, and 120FPS smooth camera/character physics in factory_council.py, (2) Maximize gradle.properties and app/build.gradle.kts with multi-core parallel wo"
+  },
+  {
+    "ts": 1796569710,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Fix 5 critical issues across factory_council.py, app/build.gradle.kts, and factory-builder.yml: (1) Upgrade CameraX scanner UI with visible 'Scan Now' shutter button, 'Close' back button, 'Flash' toggle, framing reticle overlay, and automatic OCR capture when camera focuses steady for 1 second; (2) Shrink APK size from 111MB down to 15-25MB by enforcing R8 minifyEnabled=true, shrinkResources=true, abiFilters arm64-v8a only, removing bloated offline ML models, and uploading the minified"
   }
 ]
