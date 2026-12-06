@@ -387,6 +387,73 @@ fun JaibirSuperApp(appTitle: String, onSpeak: (String) -> Unit, onStopSpeak: () 
                 FilledTonalButton(onClick = {{
                     cards = emptyList()
                     prefs.edit().remove("history_json").apply()
+                }}) {{ Text("Clear", fontSize = 12.sp) }}
+            }}
+        }}
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(value = query, onValueChange = {{ query = it }}, shape = CircleShape, modifier = Modifier.fillMaxWidth(), placeholder = {{ Text("Search anything...") }}, trailingIcon = {{
+            Row {{
+                TextButton(onClick = {{
+                    val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {{ putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN") }}
+                    try {{ voiceLauncher.launch(i) }} catch (_: Exception) {{}}
+                }}) {{ Text("Mic") }}
+                TextButton(onClick = {{
+                    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) lensOpen = true
+                    else camPermLauncher.launch(Manifest.permission.CAMERA)
+                }}) {{ Text("Lens") }}
+                Button(onClick = {{ searchNow(query) }}) {{ Text("Go") }}
+            }}
+        }})
+        Spacer(Modifier.height(10.dp))
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {{
+            items(cards) {{ (t, b) ->
+                Card(Modifier.fillMaxWidth()) {{
+                    Column(Modifier.padding(12.dp)) {{
+                        Text(t, fontWeight = FontWeight.Bold, color = Color(0xFF93C5FD))
+                        Text(b, color = Color.White)
+                    }}
+                }}
+            }}
+        }}
+    }}
+}}
+fun saveHistory(p: android.content.SharedPreferences, l: List<Pair<String, String>>) {{
+    val a = JSONArray(); l.forEach {{ (t, b) -> a.put(JSONObject().put("t", t).put("b", b)) }}; p.edit().putString("history_json", a.toString()).apply()
+}}
+fun loadHistory(p: android.content.SharedPreferences): List<Pair<String, String>> {{
+    val r = p.getString("history_json", null) ?: return listOf("Jaibir AI Ready" to "Ask anything, use Mic or Lens!")
+    return try {{ val a = JSONArray(r); (0 until a.length()).map {{ a.getJSONObject(it).let {{ o -> o.getString("t") to o.getString("b") }} }} }} catch (_: Exception) {{ emptyList() }}
+}}
+@Composable
+fun LensScannerView(resultText: String, onDetected: (String) -> Unit, onSearchThis: () -> Unit, onClose: () -> Unit) {{
+    val owner = LocalLifecycleOwner.current
+    val ocr = remember {{ TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }}
+    var last by remember {{ mutableLongStateOf(0L) }}
+    Box(Modifier.fillMaxSize().background(Color.Black)) {{
+        AndroidView(factory = {{ c -> PreviewView(c).also {{ pv ->
+            ProcessCameraProvider.getInstance(c).apply {{ addListener({{
+                val p = get(); val prev = Preview.Builder().build().also {{ it.surfaceProvider = pv.surfaceProvider }}
+                val ana = ImageAnalysis.Builder().build().also {{ it.setAnalyzer(ContextCompat.getMainExecutor(c)) {{ px ->
+                    val m = px.image; if (m != null && System.currentTimeMillis() - last > 900) {{
+                        last = System.currentTimeMillis()
+                        ocr.process(InputImage.fromMediaImage(m, px.imageInfo.rotationDegrees)).addOnSuccessListener {{ if (it.text.isNotBlank()) onDetected("Scanned: ${{it.text.take(80)}}") }}.addOnCompleteListener {{ px.close() }}
+                    }} else px.close()
+                }} }}
+                try {{ p.unbindAll(); p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, prev, ana) }} catch (_: Exception) {{}}
+            }}, ContextCompat.getMainExecutor(c)) }}
+        }} }}, modifier = Modifier.fillMaxSize())
+        Row(Modifier.align(Alignment.BottomCenter).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {{
+            Button(onClick = onSearchThis) {{ Text("Search: $resultText") }}
+            OutlinedButton(onClick = onClose) {{ Text("Close") }}
+        }}
+    }}
+}}
+fun evalAdvancedMath(e: String): String? = null
+"""
+    (council.pkg_path / "MainActivity.kt").write_text(code, encoding="utf-8")
+    Path(".factory_state").mkdir(exist_ok=True)
+    Path(".factory_state/last_blueprint.json").write_text(json.dumps(plan), encoding="utf-8")
+    print(f"[Brahmastra Shield] Built {title}")
 
 _WS = "https" + "://"
 def _omni_world_search(self, query: str) -> str:
