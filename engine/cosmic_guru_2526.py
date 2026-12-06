@@ -14,6 +14,9 @@ def awaken_cosmic_guru(prompt: str = "") -> str:
         palette, font_style, domain = ("Deep Nebula (#090D16 / #00F0FF / #A855F7)", "Futuristic Sci-Fi Display", "Astronomy & Cosmos")
     elif any(k in p for k in ("game", "3d", "arena", "race")):
         palette, font_style, domain = ("Cyber Crimson-Cyan (#EF4444 / #06B6D4)", "Heavy Arcade Kinetic", "3D Physics & Simulation")
+        elif any(k in p for k in ("google", "search", "lens", "school", "math", "jaibir", "omni")):
+        palette, font_style, domain = ("Google-Quantum Omni (#4285F4 / #34A853)", "Clean Expressive Sans", "Omni Search & School Lens")
+
     else:
         palette, font_style, domain = ("Royal Quantum (#0F172A / #38BDF8 / #F43F5E)", "Modern Material-3 Expressive", "Universal 2526 Intelligence")
 
