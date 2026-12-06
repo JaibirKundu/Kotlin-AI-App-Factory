@@ -33,7 +33,8 @@ def evolve_factory(goal: str):
         return
 
     Path(".factory_state/upgrade_backups").mkdir(parents=True, exist_ok=True)
-    for item in data.get("upgrades", []):
+    for item in (data if isinstance(data, list) else data.get("upgrades", [])):
+
         path = item.get("path", "")
         mode = item.get("mode", "APPEND")
         anchor = item.get("anchor", "").strip()
