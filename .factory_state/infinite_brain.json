@@ -1,5 +1,5 @@
 {
-  "iq_level": 275,
+  "iq_level": 300,
   "master_gems": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git",
     "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Stu",
@@ -7,7 +7,8 @@
     "[UPGRADE] Upgrade #3 Full-Stack Multi-Screen & 3D Game Engine: Upgrade engine/factory_council.py and",
     "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engin",
     "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and",
-    "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Dee"
+    "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Dee",
+    "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py"
   ],
   "latest_tech": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
@@ -16,7 +17,8 @@
     "[UPGRADE] Upgrade #3 Full-Stack Multi-Screen & 3D Game Engine: Upgrade engine/factory_council.py and engine/master_architect.py to generate complete multi-screen Jetpack Compose apps (with bottom navigation, local DataStore database, Material 3 animations) and smooth 60FPS 2D/3D OpenGL/Canvas games from a single prompt while preserving all existing offline super-app capabilities.",
     "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engine/factory_council.py, and .github/workflows/factory-builder.yml to lock persistent long-term user & Kharak Gagar Haryana local context memory, build both release-ready APK and Play Store AAB bundles, and add a clean optional AdMob monetization toggle while preserving 100% of existing working code.",
     "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code.",
-    "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Deep Thinking & Logic Verification) reasoning layer inside engine/factory_council.py and engine/cosmic_guru_2526.py so the AI Swarm solves complex algorithms, physics, and logic step-by-step before generating code, without deleting existing code."
+    "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Deep Thinking & Logic Verification) reasoning layer inside engine/factory_council.py and engine/cosmic_guru_2526.py so the AI Swarm solves complex algorithms, physics, and logic step-by-step before generating code, without deleting existing code.",
+    "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py to add (1) Real-time Live Web Search & Grounding via DuckDuckGo/Wikipedia APIs, (2) Instant Live In-Browser HTML5/Canvas App & Game Sandbox Preview before APK compilation, (3) Continuous Live Camera Stream & Voice Assistant mode, and (4) Persistent LocalStorage Multi-Turn Chat & Project Memory without deleting any existing code."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",
