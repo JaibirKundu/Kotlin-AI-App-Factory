@@ -68,5 +68,10 @@
     "ts": 1796548401,
     "category": "last_factory_evolution",
     "lesson": "I[UPGRADE] Top-Tier Enterprise Developer Suite: Upgrade engine/factory_council.py and app/build.gradle.kts so generated apps optionally support (1) Cloud Sync & User Login architecture, (2) Local & Push Notification engagement triggers to boost daily user retention, (3) Crash-Free Global Exception Shield & Analytics telemetry, and (4) Google Play In-App Billing / VIP Ad-Free Unlock architecture alongside AdMob, without deleting existing code. -> Cloud Sync, User Login, Push Notifications, Crash-"
+  },
+  {
+    "ts": 1796548957,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Clean Commercial App Branding Lock: Upgrade engine/factory_council.py and engine/auto_icon_forge.py so generated apps NEVER hardcode \"Jaibir AI\" or factory names in the app title, package label, UI header, or icon\u2014instead they strictly use the exact commercial app name requested in the user prompt for Play Store readiness, without deleting existing code. -> All upgrades enforce the Clean Commercial App Branding Lock by replacing hardcoded \"Jaibir AI\" or factory names with dynamic value"
   }
 ]
