@@ -13,16 +13,30 @@ def _auto_repair_python(py_file: Path) -> bool:
         line = re.sub(r'"\s+"(?=[A-Za-z0-9_])', '", "', line)
         fixed_lines.append(line)
     candidate = "\n".join(fixed_lines) + "\n"
-    try:
-        ast.parse(candidate)
-        py_file.write_text(candidate, encoding="utf-8")
-        return True
-    except SyntaxError:
-        bak = BACKUP_DIR / py_file.name
-        if bak.exists():
-            shutil.copy2(bak, py_file)
+        for _ in range(15):
+        try:
+            ast.parse(candidate)
+            py_file.write_text(candidate, encoding="utf-8")
             return True
+        except (IndentationError, SyntaxError) as err:
+            if err.lineno and 1 <= err.lineno <= len(fixed_lines):
+                idx = err.lineno - 1
+                bad = fixed_lines[idx]
+                if bad.startswith("        "):
+                    fixed_lines[idx] = bad[4:]
+                elif bad.startswith(" "):
+                    fixed_lines[idx] = bad.lstrip(" ")
+                else:
+                    break
+                candidate = "\n".join(fixed_lines) + "\n"
+            else:
+                break
+    bak = BACKUP_DIR / py_file.name
+    if bak.exists():
+        shutil.copy2(bak, py_file)
+        return True
     return False
+
 
 def heal_entire_factory():
     print("🩺 [Auto-Surgeon 100x] Scanning, Auto-Repairing & Locking All Engines...")
