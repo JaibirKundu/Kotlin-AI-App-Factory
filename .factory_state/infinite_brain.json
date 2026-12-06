@@ -1,10 +1,12 @@
 {
-  "iq_level": 125,
+  "iq_level": 150,
   "master_gems": [
-    "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git"
+    "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .git",
+    "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Stu"
   ],
   "latest_tech": [
-    "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons."
+    "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
+    "[UPGRADE] Upgrade #1 Google AI Studio Experience: Redesign docs/index.html into a true Google AI Studio & Google Search hybrid interface with a 4-color Jaibir AI logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, live interactive AI Chat & Code Preview panel, model selector (Gemini / GPT / Groq / Offline Brahmastra), and 1-tap GitHub Actions APK Build & Releases trigger while preserving all existing scripts and tokens."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",
