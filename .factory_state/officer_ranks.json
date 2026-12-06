@@ -1,8 +1,8 @@
 {
-  "xp": 600,
-  "rank_level": 2,
+  "xp": 850,
+  "rank_level": 3,
   "title": "Captain",
-  "last_promoted": "2026-12-06 07:16:02",
+  "last_promoted": "2026-12-06 07:20:37",
   "auto_permissions": [
     "INTERNET",
     "CAMERA",
