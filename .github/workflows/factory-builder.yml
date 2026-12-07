@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       app_idea:
-        description: 'Describe your App, 2D Game, or 3D Model idea'
+        description: ' Think idea'
         required: true
         default: ''
 
