@@ -1,10 +1,5 @@
 [
   {
-    "ts": 1796547324,
-    "category": "last_factory_evolution",
-    "lesson": "[UPGRADE] Permanent Play Store Commercial & AdMob Monetization Engine: Upgrade engine/factory_council.py, app/build.gradle.kts, and .github/workflows/factory-builder.yml so every future generated app or game automatically includes clean Google AdMob Banner & Rewarded Ad integration (with test IDs ready to swap with real AdMob IDs), an in-app Privacy Policy & About screen required by Google Play, and builds both installable APK and signed Play Store AAB files without deleting existing code. -> Pe"
-  },
-  {
     "ts": 1796548014,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] 100% Google Play Store 2026 Policy Compliance Engine: Upgrade engine/factory_council.py, app/build.gradle.kts, and docs/privacy.html so every generated app automatically satisfies all Google Play Store 2026 rules: (1) targetSdk 36 (Android 16) compliance, (2) mandatory in-app Report/Flag button on every AI output, (3) live hosted Privacy Policy page at docs/privacy.html plus in-app Privacy Policy & Clear User Data buttons, (4) safe content moderation guardrails, and (5) clean AdMob & s"
@@ -248,5 +243,10 @@
     "ts": 1796648769,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Separate \"Ask AI / Google Search\" vs \"Build APK\" Triggers in docs/index.html: Upgrade docs/index.html so pressing Enter or clicking \"Ask AI / Search\" in the \"Think Idea\" bar ONLY answers questions via AI & Google Search without triggering a GitHub Actions APK build\u2014and a GitHub Actions workflow build ONLY starts when the user explicitly clicks the dedicated \"Build APK\" button, without deleting existing code. -> Separated AI/Search and APK build triggers in the UI with dedicated buttons"
+  },
+  {
+    "ts": 1796650140,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Fix Instant 3-Layer Truth Search in docs/index.html: Repair the JavaScript behind the \"Instant Verified Search\" button and input field in docs/index.html so clicking it (or pressing Enter) immediately fetches and displays clean, verified live answers using free CORS-friendly APIs (Wikipedia REST API + Pollinations AI text endpoint + DuckDuckGo Instant Answer JSONP/proxy fallback) with a smooth loading indicator, Bilingual Hindi Devanagari & English TTS Speak button, and graceful offlin"
   }
 ]
