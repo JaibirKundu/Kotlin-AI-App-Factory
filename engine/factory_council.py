@@ -82,7 +82,7 @@ class FactoryCouncil:
         self.app_dir.mkdir(parents=True, exist_ok=True)
         label = plan.get("app_name", "Quantum App").replace('"', "")
         manifest = f"""<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
+<manifest xmlns:android="http://android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
