@@ -40,7 +40,7 @@ def _synthesize_palette(prompt: str) -> str:
 
 class FactoryCouncil:
     def __init__(self):
-        self.root = CosmicGuru2526()
+        self.root = awaken_cosmic_guru
         self.app_dir = Path("app/src/main")
         self.pkg_name = self._detect_pkg_name()
         self.pkg_path = self.app_dir / "java" / Path(*self.pkg_name.split("."))
