@@ -144,36 +144,57 @@ def _brahmastra_offline_run(user_prompt: str):
 
 
 def _build_clean_kotlin_app(pkg_name: str, user_prompt: str, plan: dict) -> str:
-    app_title = plan.get("app_name", "Quantum App").replace('"', '\\"')
-    tagline = plan.get("tagline", "Smart Autonomous Engine").replace('"', '\\"')
-    safe_prompt = user_prompt[:140].replace('"', '\\"').replace("\n", " ")
-
+    app_title = plan.get("app_name", "Quantum Factory Studio").replace('"', '\\"')
+    safe_prompt = user_prompt[:160].replace('"', '\\"').replace("\n", " ")
     return f"""package {pkg_name}
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.sin
 
 class MainActivity : ComponentActivity() {{
     private var tts: TextToSpeech? = null
@@ -187,19 +208,20 @@ class MainActivity : ComponentActivity() {{
         }}
         setContent {{
             MaterialTheme(colorScheme = darkColorScheme()) {{
-                GoogleOmniStudioApp(
+                QuantumFactoryStudioApp(
                     appTitle = "{app_title}",
-                    tagline = "{tagline}",
-                    promptSummary = "{safe_prompt}",
-                    onSpeak = {{ speakOut(it) }}
+                    initialPrompt = "{safe_prompt}",
+                    onSpeak = {{ text -> speakSmart(text) }}
                 )
             }}
         }}
     }}
 
-    private fun speakOut(text: String) {{
-        val clean = text.replace(Regex("[^\\\\p{{L}}\\\\p{{N}}\\\\s.,!?-]"), " ").take(350)
-        tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "tts_id")
+    private fun speakSmart(text: String) {{
+        val hasDevanagari = text.any {{ it in '\\u0900'..'\\u097F' }}
+        tts?.language = if (hasDevanagari) Locale("hi", "IN") else Locale.US
+        val clean = text.replace(Regex("[^\\\\p{{L}}\\\\p{{N}}\\\\s.,!?-]"), " ").take(450)
+        tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "q_tts")
     }}
 
     override fun onDestroy() {{
@@ -210,40 +232,63 @@ class MainActivity : ComponentActivity() {{
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GoogleOmniStudioApp(
-    appTitle: String,
-    tagline: String,
-    promptSummary: String,
-    onSpeak: (String) -> Unit
-) {{
+fun QuantumFactoryStudioApp(appTitle: String, initialPrompt: String, onSpeak: (String) -> Unit) {{
+    val context = LocalContext.current
+    val prefs = remember {{ context.getSharedPreferences("factory_vault", Context.MODE_PRIVATE) }}
+    val scope = rememberCoroutineScope()
+
     var selectedTab by remember {{ mutableIntStateOf(0) }}
-    var noteInput by remember {{ mutableStateOf("") }}
-    val notesList = remember {{
-        mutableStateListOf(
-            "System Ready: 120FPS Spatial Glassmorphism Active",
-            "Bilingual Hindi & English Voice Engine Online",
-            "Blueprint Locked: $promptSummary"
-        )
+    var ghToken by remember {{ mutableStateOf(prefs.getString("gh_token", "") ?: "") }}
+    var buildPrompt by remember {{ mutableStateOf("") }}
+    var autoPilot by remember {{ mutableStateOf(true) }}
+    var statusBanner by remember {{ mutableStateOf("System Optimal: 11 Engines Active | Level 66 | IQ 1800") }}
+    var reporterFeed by remember {{ mutableStateOf("Flying Drone Reporter Ready: Tap to scan live ideas & upgrade") }}
+
+    val infiniteTransition = rememberInfiniteTransition(label = "hud")
+    val engineAngle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(3600, easing = LinearEasing)),
+        label = "spin"
+    )
+    val droneFloat by infiniteTransition.animateFloat(
+        initialValue = -10f,
+        targetValue = 10f,
+        animationSpec = infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "fly"
+    )
+    val radarRadius by infiniteTransition.animateFloat(
+        initialValue = 10f,
+        targetValue = 42f,
+        animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing)),
+        label = "radar"
+    )
+
+    fun fireWorkflow(workflowFile: String, ideaText: String, label: String) {{
+        if (ghToken.isBlank()) {{
+            statusBanner = "पहले Builder टैब में अपना GitHub Token सेव करें!"
+            onSpeak("कृपया पहले बिल्डर टैब में अपना टोकन डालें।")
+            selectedTab = 2
+            return
+        }}
+        statusBanner = "Launching $label..."
+        onSpeak("$label चालू किया जा रहा है।")
+        scope.launch {{
+            val ok = dispatchGithubWorkflow(ghToken.trim(), workflowFile, ideaText)
+            statusBanner = if (ok) "✅ $label Started! ~90s में नया APK तैयार होगा।" else "❌ Token या नेटवर्क की जाँच करें।"
+        }}
     }}
 
     Scaffold(
         topBar = {{
             TopAppBar(
-                title = {{
-                    Text(
-                        text = appTitle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = FontWeight.Bold
-                    )
-                }},
+                title = {{ Text(appTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) }},
                 actions = {{
-                    FilledTonalButton(
-                        onClick = {{ onSpeak("$appTitle. $tagline") }},
+                    AssistChip(
+                        onClick = {{ onSpeak(statusBanner) }},
+                        label = {{ Text("IQ 1800", maxLines = 1) }},
                         modifier = Modifier.padding(end = 8.dp)
-                    ) {{
-                        Text("Speak", maxLines = 1, softWrap = false)
-                    }}
+                    )
                 }}
             )
         }},
@@ -252,129 +297,69 @@ fun GoogleOmniStudioApp(
                 NavigationBarItem(
                     selected = selectedTab == 0,
                     onClick = {{ selectedTab = 0 }},
-                    icon = {{ Icon(Icons.Default.Home, contentDescription = "Home") }},
-                    label = {{ Text("Home", maxLines = 1, softWrap = false) }}
+                    icon = {{ Icon(Icons.Default.Home, contentDescription = "Command") }},
+                    label = {{ Text("Command", maxLines = 1, softWrap = false) }}
                 )
                 NavigationBarItem(
                     selected = selectedTab == 1,
                     onClick = {{ selectedTab = 1 }},
-                    icon = {{ Icon(Icons.Default.List, contentDescription = "Notes") }},
-                    label = {{ Text("Notes", maxLines = 1, softWrap = false) }}
+                    icon = {{ Icon(Icons.Default.Search, contentDescription = "AI Search") }},
+                    label = {{ Text("AI Search", maxLines = 1, softWrap = false) }}
                 )
                 NavigationBarItem(
                     selected = selectedTab == 2,
                     onClick = {{ selectedTab = 2 }},
-                    icon = {{ Icon(Icons.Default.Star, contentDescription = "Theme") }},
-                    label = {{ Text("Theme", maxLines = 1, softWrap = false) }}
+                    icon = {{ Icon(Icons.Default.Build, contentDescription = "Builder") }},
+                    label = {{ Text("Builder", maxLines = 1, softWrap = false) }}
                 )
             }}
         }}
-    ) {{ innerPadding ->
+    ) {{ inner ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF0A0F1E), Color(0xFF111C35), Color(0xFF090D16))
-                    )
-                )
-                .padding(innerPadding)
-                .padding(16.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF060A12), Color(0xFF0F172A), Color(0xFF05080F))))
+                .padding(inner)
+                .padding(14.dp)
         ) {{
             when (selectedTab) {{
                 0 -> {{
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {{
-                        Card(
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF182644))
-                        ) {{
-                            Column(modifier = Modifier.padding(18.dp)) {{
-                                Text(
-                                    text = tagline,
-                                    color = Color(0xFF60A5FA),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = appTitle,
-                                    color = Color.White,
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = promptSummary,
-                                    color = Color(0xFFCBD5E1),
-                                    fontSize = 14.sp
-                                )
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {{
+                        item {{
+                            Card(
+                                shape = RoundedCornerShape(18.dp),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFF16223B))
+                            ) {{
+                                Column(modifier = Modifier.padding(14.dp)) {{
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {{
+                                        Text("24x7 Auto-Pilot Mode", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
+                                        Switch(checked = autoPilot, onCheckedChange = {{ autoPilot = it }})
+                                    }}
+                                    Text(statusBanner, color = Color.White, fontSize = 13.sp)
+                                }}
                             }}
                         }}
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {{
-                            AssistChip(
-                                onClick = {{ onSpeak("All systems optimal at 120 FPS.") }},
-                                label = {{ Text("Voice Check", maxLines = 1) }}
-                            )
-                            AssistChip(
-                                onClick = {{ selectedTab = 1 }},
-                                label = {{ Text("Open Notes", maxLines = 1) }}
-                            )
-                        }}
-                    }}
-                }}
-                1 -> {{
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {{
-                        OutlinedTextField(
-                            value = noteInput,
-                            onValueChange = {{ noteInput = it }},
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = {{ Text("Write quick note...") }},
-                            singleLine = true
-                        )
-                        Button(
-                            onClick = {{
-                                if (noteInput.isNotBlank()) {{
-                                    notesList.add(0, noteInput.trim())
-                                    noteInput = ""
-                                }}
-                            }},
-                            modifier = Modifier.fillMaxWidth()
-                        ) {{
-                            Text("Add Item", maxLines = 1, softWrap = false)
-                        }}
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {{
-                            items(notesList) {{ item ->
+                        item {{
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {{
                                 Card(
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B))
+                                    modifier = Modifier.weight(1f).clickable {{
+                                        fireWorkflow(
+                                            "factory-builder.yml",
+                                            "[UPGRADE] Autonomous Full-Factory Self-Optimization & 100x Intelligence Boost",
+                                            "Main Engine Upgrade"
+                                        )
+                                    }},
+                                    shape = RoundedCornerShape(18.dp),
+                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF13263E))
                                 ) {{
-                                    Text(
-                                        text = item,
-                                        color = Color.White,
-                                        modifier = Modifier.padding(14.dp)
-                                    )
-                                }}
-                            }}
-                        }}
-                    }}
-                }}
-                else -> {{
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {{
-                        Card(
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF132A2E))
-                        ) {{
-                            Column(modifier = Modifier.padding(18.dp)) {{
-                                Text("Google-Omni Theme Engine", color = Color(0xFF34D399), fontWeight = FontWeight.Bold)
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text("Palette: Royal Sapphire & Emerald Dark Glass", color = Color.White)
-                                Text("Performance: R8 Nano + 120FPS Ready", color = Color(0xFF94A3B8))
-                            }}
-                        }}
-                    }}
-                }}
-            }}
-        }}
-    }}
-}}
-"""
+                                    Column(
+                                        modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {{
