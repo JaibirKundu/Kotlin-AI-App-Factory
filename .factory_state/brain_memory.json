@@ -1,10 +1,5 @@
 [
   {
-    "ts": 1796541637,
-    "category": "last_factory_evolution",
-    "lesson": "I[UPGRADE] Upgrade #2 Multimodal Vision & Haryanvi/Hindi Voice Super-Power: Upgrade docs/index.html and engine/factory_council.py to support real-time Camera Lens photo capture, image upload & OCR analysis, hands-free Haryanvi/Hindi/English Voice Mic input with natural TTS voice reply, and instant multi-modal AI responses while preserving all existing code. -> Upgrades applied to docs/index.html and engine/factory_council.py without deleting any existing files or breaking current functionality."
-  },
-  {
     "ts": 1796543611,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Upgrade #3 Full-Stack Multi-Screen & 3D Game Engine: Upgrade engine/factory_council.py and engine/master_architect.py to generate complete multi-screen Jetpack Compose apps (with bottom navigation, local DataStore database, Material 3 animations) and smooth 60FPS 2D/3D OpenGL/Canvas games from a single prompt while preserving all existing offline super-app capabilities. -> Upgraded engine/factory_council.py and engine/master_architect.py to support full-stack multi-screen Jetpack Compo"
@@ -248,5 +243,10 @@
     "ts": 1796613400,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Google AI Studio Complete 15-Formula Master Architecture v32.0: Upgrade engine/factory_council.py and engine/auto_surgeon.py with all 15 flagship Google AI Studio engineering formulas: (1) 2-Pass JSON Blueprint & Modular Atomic Compose Components, (2) Strict 8dp-grid spacing, 3-layer Glass Elevation depth, and Progressive Disclosure (clean primary screen + expandable sheets), (3) Pre-populated Sample Cards, Quick-Start Preset Chips, Shimmer Loaders, and 1-tap Undo snackbars, (4) Micro-"
+  },
+  {
+    "ts": 1796614074,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Replace Broken Fallback Template in Factory Council & Kalki Healer: In engine/factory_council.py and engine/kalki_auto_healer.py, locate and completely replace any fallback Kotlin or Manifest template containing `VoxelSurvival3DScreen`, `SmartSearchScannerScreen`, or `Manifest merger failed` issues with a 100% self-contained, zero-external-screen-call Jetpack Compose Material 3 Google-Omni 3-Tab UI (Home Dashboard, Quick Notes, Theme Preview) and valid `android:name=\"android.intent.act"
   }
 ]
