@@ -1,10 +1,5 @@
 [
   {
-    "ts": 1796544468,
-    "category": "last_factory_evolution",
-    "lesson": "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code. -> Added Live AI Benchmark & Telemetry Scorer to engine/singularity_command.py, appending the function and its invocation at the end of the file so it runs in every GitHub Actions build log without affecting existing code."
-  },
-  {
     "ts": 1796544698,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Deep Thinking & Logic Verification) reasoning layer inside engine/factory_council.py and engine/cosmic_guru_2526.py so the AI Swarm solves complex algorithms, physics, and logic step-by-step before generating code, without deleting existing code. -> Added mandatory Multi\u2011Step Chain\u2011of\u2011Thought reasoning layer to engine/factory_council.py and engine/cosmic_guru_2526.py without modifying existing code."
@@ -248,5 +243,10 @@
     "ts": 1796620494,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Omni-Inspector Pre-Flight Auto-Fixer in Auto-Surgeon & Kalki Healer: Upgrade engine/auto_surgeon.py and engine/kalki_auto_healer.py so BEFORE Gradle runs, the doctor automatically inspects and repairs AndroidManifest.xml (enforcing valid xmlns:android=\"http://schemas.android.com/apk/res/android\" and proper android:name attributes), build.gradle.kts, and all Kotlin files, plus parses any Gradle build log errors to auto-patch XML/Kotlin/Gradle files without ever needing manual human edit"
+  },
+  {
+    "ts": 1796621283,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Lock Valid AndroidManifest.xml Across All Engines: Inspect engine/auto_surgeon.py, engine/kalki_auto_healer.py, and engine/factory_council.py and remove or fix any code that overwrites or strips `xmlns:android=\"http://schemas.android.com/apk/res/android\"` or `android:name` attributes in `app/src/main/AndroidManifest.xml`. Ensure every engine preserves exact `xmlns:android=\"http://schemas.android.com/apk/res/android\"` and `android:name=` tags so `:app:processReleaseMainManifest` passes "
   }
 ]
