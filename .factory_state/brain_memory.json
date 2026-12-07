@@ -1,10 +1,5 @@
 [
   {
-    "ts": 1796543936,
-    "category": "last_factory_evolution",
-    "lesson": "[UPGRADE] Upgrade #4 Supreme Memory & Play Store Ready Engine: Upgrade engine/self_evolver.py, engine/factory_council.py, and .github/workflows/factory-builder.yml to lock persistent long-term user & Kharak Gagar Haryana local context memory, build both release-ready APK and Play Store AAB bundles, and add a clean optional AdMob monetization toggle while preserving 100% of existing working code. -> Upgrade #4 adds persistent long\u2011term user & Kharak Gagar Haryana context memory to engine/self_evo"
-  },
-  {
     "ts": 1796544468,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and APK First-Attempt Compile Rate) inside engine/singularity_command.py and display it in every GitHub Actions build log without deleting existing code. -> Added Live AI Benchmark & Telemetry Scorer to engine/singularity_command.py, appending the function and its invocation at the end of the file so it runs in every GitHub Actions build log without affecting existing code."
@@ -248,5 +243,10 @@
     "ts": 1796616022,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] 100x Full-Synchronization, Deep Cleanup & Google AI Studio Master Engine: Using FULL_WRITE/DELETE/REPLACE modes in self_evolver.py, clean and upgrade engine/factory_council.py, engine/auto_surgeon.py, and engine/kalki_auto_healer.py: (1) Purge all broken fallback code (including VoxelSurvival3DScreen, SmartSearchScannerScreen, and bare `name=` AndroidManifest attributes) and replace with a clean, guaranteed-compilable Google AI Studio 2-Pass Blueprint & 3-Tab Material 3 Compose fallbac"
+  },
+  {
+    "ts": 1796620494,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Omni-Inspector Pre-Flight Auto-Fixer in Auto-Surgeon & Kalki Healer: Upgrade engine/auto_surgeon.py and engine/kalki_auto_healer.py so BEFORE Gradle runs, the doctor automatically inspects and repairs AndroidManifest.xml (enforcing valid xmlns:android=\"http://schemas.android.com/apk/res/android\" and proper android:name attributes), build.gradle.kts, and all Kotlin files, plus parses any Gradle build log errors to auto-patch XML/Kotlin/Gradle files without ever needing manual human edit"
   }
 ]
