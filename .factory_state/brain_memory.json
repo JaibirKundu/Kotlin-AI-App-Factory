@@ -1,10 +1,5 @@
 [
   {
-    "ts": 1796546587,
-    "category": "last_factory_evolution",
-    "lesson": "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and docs/index.html to integrate ML Kit Face Detection & Emotion/Sentiment Analysis (detecting happy, sad, angry, tired, stressed, or surprised states from live camera & voice/text tone) so generated apps respond with empathetic, mood-adaptive Hindi/Haryanvi/English guidance without deleting existing code. -> Integrated ML Kit Face Detection & Emotion/Sentiment Analysis into engine/factory_council.py and"
-  },
-  {
     "ts": 1796547324,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Permanent Play Store Commercial & AdMob Monetization Engine: Upgrade engine/factory_council.py, app/build.gradle.kts, and .github/workflows/factory-builder.yml so every future generated app or game automatically includes clean Google AdMob Banner & Rewarded Ad integration (with test IDs ready to swap with real AdMob IDs), an in-app Privacy Policy & About screen required by Google Play, and builds both installable APK and signed Play Store AAB files without deleting existing code. -> Pe"
@@ -248,5 +243,10 @@
     "ts": 1796647677,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Quantum Singularity Studio v8.0 (Auto Play Store Feature Graphic + Multi-Screen Navigation + Smart Data Sync): Upgrade engine/factory_council.py, engine/auto_icon_forge.py, and docs/index.html so every generated commercial app automatically includes: (1) Multi-Screen Bottom Navigation Bar (Home, Tools/Game, History/Vault, Settings/Privacy), (2) Auto-generated 1024x500 Google Play Store Feature Graphic banner alongside the 512x512 icon in Releases, (3) Smart Offline-First Cache + Live W"
+  },
+  {
+    "ts": 1796648769,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Separate \"Ask AI / Google Search\" vs \"Build APK\" Triggers in docs/index.html: Upgrade docs/index.html so pressing Enter or clicking \"Ask AI / Search\" in the \"Think Idea\" bar ONLY answers questions via AI & Google Search without triggering a GitHub Actions APK build\u2014and a GitHub Actions workflow build ONLY starts when the user explicitly clicks the dedicated \"Build APK\" button, without deleting existing code. -> Separated AI/Search and APK build triggers in the UI with dedicated buttons"
   }
 ]
