@@ -53,7 +53,11 @@ def evolve_factory(goal: str):
             Path(path).parent.mkdir(parents=True, exist_ok=True)
             orig = ""
 
-        if mode == "REPLACE" and anchor and anchor in orig:
+        if mode == "FULL_WRITE" and len(code) > 80:
+            updated = code
+        elif mode == "DELETE" and anchor and anchor in orig:
+            updated = orig.replace(anchor, "")
+        elif mode == "REPLACE" and anchor and anchor in orig:
             updated = orig.replace(anchor, code, 1)
         elif mode == "INSERT_BEFORE" and anchor and anchor in orig:
             if code in orig:
@@ -62,7 +66,7 @@ def evolve_factory(goal: str):
         else:
             if code in orig:
                 continue
-            updated = (orig + f"\n\n# === AUTO-EVOLVED 100x UPGRADE ===\n{code}\n").lstrip()
+            updated = (orig + f"\n\n# === AUTO-EVOLVED 100x UPGRADE ===\n{code}\n")
 
         if not is_explicit_upgrade and len(updated) < len(orig):
             print(f"🛡️ [Self-Evolver Guard] Blocked shrinking in {path} during normal mode")
