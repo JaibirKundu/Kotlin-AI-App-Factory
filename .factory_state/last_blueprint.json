@@ -1,1 +1,11 @@
-{"type": "APP", "app_name": "Build My Factory  A Unifi", "primary_hex": "#4285F4", "secondary_hex": "#34A853", "permissions": ["android.permission.INTERNET", "android.permission.CAMERA", "android.permission.RECORD_AUDIO"]}
+{
+  "type": "GAME_3D",
+  "app_name": "Upgrade Google Ai",
+  "tagline": "120FPS Procedural 3D Engine \u2022 Touch & Voice Ready",
+  "primary_hex": "#7C4DFF",
+  "files": [
+    {
+      "path": "MainActivity.kt"
+    }
+  ]
+}

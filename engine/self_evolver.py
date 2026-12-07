@@ -43,7 +43,7 @@ def evolve_factory(goal: str):
         anchor = item.get("anchor", "").strip()
         code = item.get("code", "").strip()
         if not path or os.path.isdir(path) or not code or "os.system" in code: continue
-            continue
+        continue
 
         if os.path.isfile(path):
             shutil.copy2(path, f".factory_state/upgrade_backups/{Path(path).name}.bak")

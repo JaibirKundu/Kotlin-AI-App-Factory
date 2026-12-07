@@ -1,13 +1,12 @@
 {
-  "xp": 11350,
-  "rank_level": 45,
+  "xp": 11600,
+  "rank_level": 46,
   "title": "100-Year Supreme Architect",
-  "last_promoted": "2026-12-06 16:27:41",
+  "last_promoted": "2026-12-07 02:20:58",
   "auto_permissions": [
     "INTERNET",
     "CAMERA",
     "RECORD_AUDIO",
-    "VIBRATE",
-    "ACCESS_FINE_LOCATION"
+    "VIBRATE"
   ]
 }
