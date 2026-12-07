@@ -5,7 +5,8 @@ import hashlib
 from pathlib import Path
 from typing import Dict, Any
 from engine.auto_icon_forge import forge_app_icon
-from engine.cosmic_guru_2526 import 'cosmic_guru_2526'?)!
+from engine.cosmic_guru_2526 import cosmic_guru_2526
+
 
 ANDROID_NS = "http://android.com"
 
