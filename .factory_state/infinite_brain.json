@@ -1,7 +1,6 @@
 {
-  "iq_level": 1275,
+  "iq_level": 1300,
   "master_gems": [
-    "[UPGRADE] Add Live AI Benchmark & Telemetry Scorer (SWE-bench Coding Accuracy, MMLU Swarm Score, and",
     "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Dee",
     "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py",
     "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.",
@@ -40,7 +39,8 @@
     "[UPGRADE] Modify ONLY engine/self_evolver.py: switch API priority to GEMINI_API_KEY (gemini-2.5-flas",
     "[UPGRADE] Modify ONLY engine/factory_council.py: replace _brahmastra_offline_run and run_factory wit",
     "Built GAME_3D: Upgrade Google Ai",
-    "[UPGRADE] Google AI Studio Pro-Core 100x Unified Architecture v30.0: Interconnect and upgrade engine"
+    "[UPGRADE] Google AI Studio Pro-Core 100x Unified Architecture v30.0: Interconnect and upgrade engine",
+    "[UPGRADE] Lifetime Project Memory Vault & Zero-Limit Multi-AI Failover v31.0: Upgrade engine/factory"
   ],
   "latest_tech": [
     "[UPGRADE] Full-Factory Deep Evolution + Google-Style Display: Upgrade engine/, app/, docs/, and .github/ with zero deletion, and redesign docs/index.html into a clean Google-style Search & Studio interface with 4-color logo, centered rounded search pill bar with Voice Mic & Camera Lens icons, and 1-tap APK build buttons.",
@@ -87,7 +87,8 @@
     "[UPGRADE] Modify ONLY engine/self_evolver.py: switch API priority to GEMINI_API_KEY (gemini-2.5-flash) first instead of Cohere, remove Zero-Deletion Guard when [UPGRADE] is used, and add a Python regex/AST cleaner function that strips duplicate legacy blocks (ORIG_RUN_FACTORY, HYPER_BASE_RUN, GOD_BASE_RUN, CLEAN_BASE_RUN, ICON_BASE_RUN, RD_BASE_RUN, EDGE_BASE_RUN) and forbidden strings ('Jaibir', 'Kharak Gagar') from target files before saving.",
     "[UPGRADE] Modify ONLY engine/factory_council.py: replace _brahmastra_offline_run and run_factory with a clean dynamic prompt title generator (2-3 words, zero hardcoded names), visible CameraX buttons (Scan Now, Close, Flash), rounded maxLines=2 search field, HTML tag stripper, and 3D Voxel survival game support.",
     "Built GAME_3D: Upgrade Google Ai",
-    "[UPGRADE] Google AI Studio Pro-Core 100x Unified Architecture v30.0: Interconnect and upgrade engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_auto_healer.py, engine/cosmic_guru_2526.py, engine/singularity_command.py, engine/auto_icon_forge.py, engine/self_evolver.py, and app/build.gradle.kts into a unified, top-1 flagship studio engine: (1) Wire all engines together in optimal execution order—Cosmic Guru theme/color harmony -> Singularity 5-Officer quality audit -> Multi-AI Swarm full-feature code synthesis -> Auto-Icon 3D 512x512 generation -> Auto-Surgeon & Kalki Healer pre-compile AST/Manifest/Compose verification -> R8 fast lightweight build, (2) Enforce Google AI Studio-grade UI/UX perfection with Spatial Glassmorphism, harmonious color palettes, strict serial-order component layout, single-line controls, 120FPS smooth rendering, procedural Foley audio, Bilingual Hindi/English TTS, and 100% working real logic with zero dummy buttons or crashes, (3) Guarantee proper `android:name` manifest attributes and auto-resolved Compose screen/import stubs for Attempt-#1 compilation without hardcoded personal names, and (4) Strictly preserve Zero-Deletion Guard across all files."
+    "[UPGRADE] Google AI Studio Pro-Core 100x Unified Architecture v30.0: Interconnect and upgrade engine/factory_council.py, engine/auto_surgeon.py, engine/kalki_auto_healer.py, engine/cosmic_guru_2526.py, engine/singularity_command.py, engine/auto_icon_forge.py, engine/self_evolver.py, and app/build.gradle.kts into a unified, top-1 flagship studio engine: (1) Wire all engines together in optimal execution order—Cosmic Guru theme/color harmony -> Singularity 5-Officer quality audit -> Multi-AI Swarm full-feature code synthesis -> Auto-Icon 3D 512x512 generation -> Auto-Surgeon & Kalki Healer pre-compile AST/Manifest/Compose verification -> R8 fast lightweight build, (2) Enforce Google AI Studio-grade UI/UX perfection with Spatial Glassmorphism, harmonious color palettes, strict serial-order component layout, single-line controls, 120FPS smooth rendering, procedural Foley audio, Bilingual Hindi/English TTS, and 100% working real logic with zero dummy buttons or crashes, (3) Guarantee proper `android:name` manifest attributes and auto-resolved Compose screen/import stubs for Attempt-#1 compilation without hardcoded personal names, and (4) Strictly preserve Zero-Deletion Guard across all files.",
+    "[UPGRADE] Lifetime Project Memory Vault & Zero-Limit Multi-AI Failover v31.0: Upgrade engine/factory_council.py, engine/cosmic_guru_2526.py, and docs/index.html to permanently solve chat-loss and daily API limit interruptions: (1) Automatically save and update every app's complete feature list (Completed vs Pending features, architecture notes, and next-step prompt) inside .factory_state/active_project_blueprint.json on every build, (2) Display a live \"Active Project Memory & 1-Click Master Context Copy\" card at the top of docs/index.html so the owner never loses track of features across browser tabs, and (3) Upgrade Multi-AI failover in factory_council.py to seamlessly rotate across Gemini, OpenRouter, Groq, Cohere, and unlimited Zero-Key Pollinations AI without ever halting when a single key hits its daily quota, while preserving Zero-Deletion Guard."
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",
