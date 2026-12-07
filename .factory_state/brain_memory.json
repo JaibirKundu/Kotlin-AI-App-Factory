@@ -1,10 +1,5 @@
 [
   {
-    "ts": 1796544698,
-    "category": "last_factory_evolution",
-    "lesson": "[UPGRADE] Boost Deep Reasoning & GPQA Intelligence: Add a mandatory Multi-Step Chain-of-Thought (Deep Thinking & Logic Verification) reasoning layer inside engine/factory_council.py and engine/cosmic_guru_2526.py so the AI Swarm solves complex algorithms, physics, and logic step-by-step before generating code, without deleting existing code. -> Added mandatory Multi\u2011Step Chain\u2011of\u2011Thought reasoning layer to engine/factory_council.py and engine/cosmic_guru_2526.py without modifying existing code."
-  },
-  {
     "ts": 1796545170,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Google-Parity & Beyond Mega-Upgrade: Upgrade docs/index.html and engine/factory_council.py to add (1) Real-time Live Web Search & Grounding via DuckDuckGo/Wikipedia APIs, (2) Instant Live In-Browser HTML5/Canvas App & Game Sandbox Preview before APK compilation, (3) Continuous Live Camera Stream & Voice Assistant mode, and (4) Persistent LocalStorage Multi-Turn Chat & Project Memory without deleting any existing code. -> Added Google-Parity & Beyond Mega-Upgrade features to docs/index."
@@ -248,5 +243,10 @@
     "ts": 1796621283,
     "category": "last_factory_evolution",
     "lesson": "[UPGRADE] Lock Valid AndroidManifest.xml Across All Engines: Inspect engine/auto_surgeon.py, engine/kalki_auto_healer.py, and engine/factory_council.py and remove or fix any code that overwrites or strips `xmlns:android=\"http://schemas.android.com/apk/res/android\"` or `android:name` attributes in `app/src/main/AndroidManifest.xml`. Ensure every engine preserves exact `xmlns:android=\"http://schemas.android.com/apk/res/android\"` and `android:name=` tags so `:app:processReleaseMainManifest` passes "
+  },
+  {
+    "ts": 1796639343,
+    "category": "last_factory_evolution",
+    "lesson": "[UPGRADE] Dynamic Prompt-Based Adaptive Icon Forge + All-AI \"Think Idea\" Hub + Unique Package ID & Screen Fix: Upgrade engine/auto_icon_forge.py, engine/factory_council.py, engine/kalki_healer.py, docs/index.html, and .github/workflows/factory-builder.yml so that: (1) auto_icon_forge.py generates a completely unique, prompt-themed custom icon (distinct colors, symbols, and shapes matching games, math, weather, or AI) and overwrites BOTH mipmap-anydpi-v26 adaptive XMLs and all mipmap-* PNG densit"
   }
 ]
