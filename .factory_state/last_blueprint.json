@@ -1,8 +1,8 @@
 {
-  "type": "GAME_3D",
-  "app_name": "Upgrade Google Ai",
-  "tagline": "120FPS Procedural 3D Engine \u2022 Touch & Voice Ready",
-  "primary_hex": "#7C4DFF",
+  "type": "APP",
+  "app_name": "Quantum Studio",
+  "tagline": "Smart Autonomous Android Engine \u2022 Offline & Cloud Ready",
+  "primary_hex": "#FF6D00",
   "files": [
     {
       "path": "MainActivity.kt"
