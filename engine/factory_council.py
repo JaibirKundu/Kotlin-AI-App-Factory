@@ -135,7 +135,7 @@ def run_factory(user_prompt: str):
     os.makedirs(".factory_state", exist_ok=True)
     with open(".factory_state/last_blueprint.json", "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
-    council.root.remember("build_success", f"Built {plan.get('type')}: {plan.get('app_name')}")
+        upgrade_infinite_memory(f"Built {plan.get('type')}: {plan.get('app_name')}")
     print(f"[Factory Trunk] Z-SECURE BUILD READY: {plan.get('app_name')}")
 
 
