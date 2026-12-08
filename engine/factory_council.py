@@ -40,21 +40,18 @@ class FactoryCouncil:
         return "com.studio.quantum.factory"
 
     def create_master_plan(self, user_prompt: str) -> Dict[str, Any]:
-        sys_p = """You are a Senior Android Architect designing a clean, modular Jetpack Compose application like Google AI Studio.
-Analyze the user prompt and design 5 to 6 modular .kt files.
-Return ONLY a valid JSON object with this exact structure:
-{
-  "app_name": "Short 2-3 word app title",
-  "type": "APP",
-  "files": [
-    {"path": "Models.kt", "purpose": "All data classes, enums, and realistic sample items for the user prompt"},
-    {"path": "OfflineStorage.kt", "purpose": "SharedPreferences JSON persistence manager so user data survives restarts"},
-    {"path": "ThemeComponents.kt", "purpose": "Reusable Material3 cards, headers, stat badges, and glassmorphic containers"},
-    {"path": "DashboardScreen.kt", "purpose": "Main interactive screen tailored to the user prompt with live state updates"},
-    {"path": "DetailScreen.kt", "purpose": "Secondary screen for analytics, history, or adding new entries"},
-    {"path": "MainActivity.kt", "purpose": "Entry point ComponentActivity hosting MaterialTheme, Scaffold, TopAppBar, and NavigationBar"}
-  ]
-}"""
+        sys_p = (
+            "You are a Senior Android Architect designing a clean, modular Jetpack Compose application like Google AI Studio.\n"
+            "Analyze the user prompt and design 5 to 6 modular .kt files.\n"
+            "Return ONLY a valid JSON object with this exact structure:\n"
+            '{"app_name": "Short 2-3 word app title", "type": "APP", "files": ['
+            '{"path": "Models.kt", "purpose": "All data classes, enums, and realistic sample items"},'
+            '{"path": "OfflineStorage.kt", "purpose": "SharedPreferences JSON persistence manager"},'
+            '{"path": "ThemeComponents.kt", "purpose": "Reusable Material3 cards, headers, and stat badges"},'
+            '{"path": "DashboardScreen.kt", "purpose": "Main interactive screen tailored to the user prompt"},'
+            '{"path": "DetailScreen.kt", "purpose": "Secondary screen for analytics, history, or adding entries"},'
+            '{"path": "MainActivity.kt", "purpose": "ComponentActivity hosting MaterialTheme, Scaffold, and NavigationBar"}]}'
+        )
         try:
             raw = ai_engine.generate(f"User App Idea: {user_prompt}", system_prompt=sys_p, temperature=0.25, json_mode=True)
             data = json.loads(raw)
@@ -96,51 +93,51 @@ Return ONLY a valid JSON object with this exact structure:
     def build_secure_manifest(self, plan: Dict[str, Any]):
         self.app_dir.mkdir(parents=True, exist_ok=True)
         label = plan.get("app_name", "Custom App").replace('"', "")
-        manifest = f"""<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <application
-        android:allowBackup="false"
-        android:usesCleartextTraffic="true"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="{label}"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-    </application>
-</manifest>
-"""
-        (self.app_dir / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
+        lines = [
+            '<?xml version="1.0" encoding="utf-8"?>',
+            '<manifest xmlns:android="http://android.com">',
+            '    <uses-permission android:name="android.permission.INTERNET" />',
+            '    <uses-permission android:name="android.permission.CAMERA" />',
+            '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+            '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
+            '    <application',
+            '        android:allowBackup="false"',
+            '        android:usesCleartextTraffic="true"',
+            '        android:icon="@mipmap/ic_launcher"',
+            '        android:roundIcon="@mipmap/ic_launcher_round"',
+            f'        android:label="{label}"',
+            '        android:supportsRtl="true"',
+            '        android:theme="@android:style/Theme.Material.NoActionBar">',
+            '        <activity android:name=".MainActivity" android:exported="true">',
+            '            <intent-filter>',
+            '                <action android:name="android.intent.action.MAIN" />',
+            '                <category android:name="android.intent.category.LAUNCHER" />',
+            '            </intent-filter>',
+            '        </activity>',
+            '    </application>',
+            '</manifest>',
+        ]
+        (self.app_dir / "AndroidManifest.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def generate_all_files(self, user_prompt: str, plan: Dict[str, Any]) -> Dict[str, str]:
         app_title = plan.get("app_name", "AI App")
         file_specs = plan.get("files", [])
         file_list_str = "\n".join([f"- {f['path']}: {f.get('purpose', '')}" for f in file_specs])
 
-        sys_prompt = f"""You are a Senior Android Jetpack Compose Developer (Google AI Studio Standard).
-Generate a COMPLETE, 100% COMPILABLE multi-file Android app in package `{self.pkg_name}`.
-
-You MUST generate ALL of these files in the SAME package `{self.pkg_name}`:
-{file_list_str}
-
-STRICT COMPILATION RULES (MUST OBEY):
-1. Output ONLY a valid JSON object mapping each filename to its complete Kotlin source code:
-   {{"Models.kt": "package {self.pkg_name}\\n...", "MainActivity.kt": "package {self.pkg_name}\\n..."}}
-2. Every file MUST start with `package {self.pkg_name}` (flat package, no subpackages).
-3. Use ONLY standard AndroidX Compose Material3 APIs (`androidx.compose.material3.*`, `androidx.compose.foundation.*`, `androidx.compose.runtime.*`, `androidx.compose.ui.*`).
-4. Do NOT use external third-party libraries (NO Coil, NO Retrofit, NO Room, NO Navigation-Compose, NO Gson/Moshi—use `org.json.JSONArray` & `org.json.JSONObject` for storage).
-5. Use ONLY safe standard icons from `Icons.Default` (`Home`, `Add`, `Delete`, `Check`, `Star`, `Search`, `Info`, `Settings`, `List`, `Edit`, `Refresh`, `Send`, `Favorite`, `PlayArrow`).
-6. Annotate Composables using experimental Material3 APIs (like `TopAppBar`, `FilterChip`, `ExposedDropdownMenuBox`) with `@OptIn(ExperimentalMaterial3Api::class)`.
-7. Ensure every function, data class, and composable referenced in `MainActivity.kt` is cleanly defined and matches exact parameter types."""
+        sys_prompt = (
+            f"You are a Senior Android Jetpack Compose Developer (Google AI Studio Standard).\n"
+            f"Generate a COMPLETE, 100% COMPILABLE multi-file Android app in package `{self.pkg_name}`.\n\n"
+            f"You MUST generate ALL of these files in the SAME package `{self.pkg_name}`:\n"
+            f"{file_list_str}\n\n"
+            "STRICT COMPILATION RULES (MUST OBEY):\n"
+            "1. Output ONLY a valid JSON object mapping each filename to its complete Kotlin source code.\n"
+            f"2. Every file MUST start with `package {self.pkg_name}` (flat package, no subpackages).\n"
+            "3. Use ONLY standard AndroidX Compose Material3 APIs (androidx.compose.material3.*, androidx.compose.foundation.*, androidx.compose.runtime.*, androidx.compose.ui.*).\n"
+            "4. Do NOT use external third-party libraries (NO Coil, NO Retrofit, NO Room, NO Navigation-Compose, NO Gson/Moshi - use org.json.JSONArray and org.json.JSONObject).\n"
+            "5. Use ONLY safe standard icons from Icons.Default (Home, Add, Delete, Check, Star, Search, Info, Settings, List, Edit, Refresh, Send, Favorite, PlayArrow).\n"
+            "6. Annotate Composables using experimental Material3 APIs (like TopAppBar, FilterChip, ExposedDropdownMenuBox) with @OptIn(ExperimentalMaterial3Api::class).\n"
+            "7. Ensure every function, data class, and composable referenced in MainActivity.kt is cleanly defined."
+        )
 
         user_msg = f"Generate the complete multi-file JSON codebase for App '{app_title}'.\nUser Prompt: {user_prompt}"
 
@@ -172,30 +169,19 @@ STRICT COMPILATION RULES (MUST OBEY):
 def _build_dynamic_fallback_files(pkg_name: str, app_title: str, user_prompt: str) -> Dict[str, str]:
     safe_title = app_title.replace('"', "'")
     safe_prompt = user_prompt.replace('"', "'")[:180]
-    models_kt = f"""package {pkg_name}
 
-data class StudioRecord(
-    val id: Long,
-    val title: String,
-    val category: String,
-    val amountOrValue: String,
-    val completed: Boolean = false
-)
-"""
-    storage_kt = f"""package {pkg_name}
+    models_kt = "\n".join([
+        f"package {pkg_name}",
+        "",
+        "data class StudioRecord(",
+        "    val id: Long,",
+        "    val title: String,",
+        "    val category: String,",
+        "    val amountOrValue: String,",
+        "    val completed: Boolean = false",
+        ")",
+    ])
 
-import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
-
-class OfflineStorage(context: Context) {{
-    private val prefs = context.getSharedPreferences("ai_studio_store", Context.MODE_PRIVATE)
-
-    fun saveRecords(items: List<StudioRecord>) {{
-        val arr = JSONArray()
-        items.forEach {{ item ->
-            val obj = JSONObject()
-            obj.put("id", item.id)
-            obj.put("title", item.title)
-            obj.put("category", item.category)
-            obj.put("val", item.amountOrValue)
+    storage_kt = "\n".join([
+        f"package {pkg_name}",
+        "",
