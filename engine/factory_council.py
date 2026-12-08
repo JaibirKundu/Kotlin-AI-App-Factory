@@ -173,3 +173,12 @@ def run_factory(user_prompt: str):
     for k, v in files.items():
         (c.pkg_path / k).write_text(v, encoding="utf-8")
         print(f" -> Wrote {k} ({len(v)} chars)")
+    pl["generated_files"] = list(files.keys())
+    for d in [".factory_state", "factory_state"]:
+        Path(d).mkdir(exist_ok=True)
+        Path(f"{d}/last_blueprint.json").write_text(json.dumps(pl, indent=2), encoding="utf-8")
+    upgrade_infinite_memory(f"Built {pl['app_name']}: {up}")
+
+
+if __name__ == "__main__":
+    run_factory(os.getenv("APP_IDEA", "Smart AI Utility App"))
