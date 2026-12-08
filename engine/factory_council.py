@@ -3,8 +3,7 @@ from pathlib import Path
 from typing import Dict, Any
 from engine.auto_icon_forge import forge_app_icon
 from engine.ai_router import QuantumAIRoot
-from engine.cosmic_guru_2526 import upgrade_infinite_memory, run_cosmic_guru
-
+from engine.cosmic_guru_2526 import upgrade_infinite_memory
 ai_engine = QuantumAIRoot()
 
 
