@@ -119,6 +119,8 @@ class FactoryCouncil:
             "Include realistic preloaded sample items so the app looks immediately rich on first launch, plus full add/edit/delete/filter interactivity, custom Canvas visual progress/charts, and Dark/Light theme toggle. "
             "Use ONLY standard AndroidX Compose Material3 and Icons.Default (Home, Add, Delete, Check, Star, Search, Info, Settings, List, Edit, Refresh, Send, Favorite, PlayArrow). "
             "No third-party libraries (use org.json.JSONArray/JSONObject). Add @OptIn(ExperimentalMaterial3Api::class) where needed."
+            "Avoid ExposedDropdownMenuBox and never use readOnly parameter; use FilterChip or clickable Row for category selection."
+
         )
         try:
             fmap = json.loads(ai_engine.generate(f"Build App '{pl['app_name']}': {prompt}", system_prompt=sys_p, temperature=0.25, json_mode=True))
