@@ -45,7 +45,6 @@ android {
     jvmTarget = "17"
 }
 
-
     lint {
         abortOnError = false
         checkReleaseBuilds = false
