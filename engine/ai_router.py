@@ -7,12 +7,9 @@ import hashlib
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# ==============================================================================
-# PART 1: ANTI-CORRUPT LOCKED ORIGINAL ENDPOINTS & MULTI-PROVIDER VAULT
-# ==============================================================================
 _P = "https" + "://"
 URLS = {
-    # --- TOP AI PROVIDERS (ORIGINAL LOCKED URLS) ---
+    
     "gemini_base": _P + "https://googleapis.com",
     "openrouter_models": _P + "openrouter.ai/api/v1/models",
     "openrouter_chat": _P + "openrouter.ai/api/v1/chat/completions",
@@ -34,7 +31,6 @@ URLS = {
     "xai_chat": _P + "api.x.ai/v1/chat/completions",
     "perplexity_chat": _P + "api.perplexity.ai/chat/completions",
 
-    # --- TOP LIVE SEARCH & KNOWLEDGE ENGINES (ORIGINAL LOCKED URLS) ---
     "tavily_search": _P + "https://tavily.com",
     "serper_search": _P + "google.serper.dev/search",
     "brave_search": _P + "https://brave.com",
@@ -42,7 +38,6 @@ URLS = {
     "wikipedia_api": _P + "en.wikipedia.org/w/api.php",
     "github_code_search": _P + "https://github.com",
 
-    # --- ZERO-KEY IMMORTAL BACKUP GATEWAYS ---
     "pollinations_post": _P + "text.pollinations.ai/openai",
     "pollinations_get": _P + "text.pollinations.ai/",
     "repo_ref": _P + "https://github.com",
