@@ -1,4 +1,4 @@
-import ast
+ import ast
 import re
 from pathlib import Path
 
@@ -105,34 +105,33 @@ def heal_manifest():
         m = re.search(r'android:label="([^"]+)"', mf.read_text(errors="ignore"))
         if m:
             lbl = m.group(1)
-    xml_lines = [
-        '<?xml version="1.0" encoding="utf-8"?>',
-        '<manifest xmlns:android="http://android.com" xmlns:tools="http://android.com">',
-        '    <uses-permission android:name="android.permission.INTERNET" />',
-        '    <uses-permission android:name="android.permission.CAMERA" />',
-        '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
-        '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
-        '    <uses-permission android:name="android.permission.VIBRATE" />',
-        '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
-        '    <application',
-        '        tools:replace="android:allowBackup,android:label,android:theme,android:usesCleartextTraffic"',
-        '        android:allowBackup="false"',
-        '        android:usesCleartextTraffic="true"',
-        '        android:icon="@mipmap/ic_launcher"',
-        '        android:roundIcon="@mipmap/ic_launcher_round"',
-        f'        android:label="{lbl}"',
-        '        android:theme="@android:style/Theme.Material.NoActionBar">',
-        '        <activity android:name=".MainActivity" android:exported="true">',
-        '            <intent-filter>',
-        '                <action android:name="android.intent.action.MAIN" />',
-        '                <category android:name="android.intent.category.LAUNCHER" />',
-        '            </intent-filter>',
-        '        </activity>',
-        '    </application>',
-        '</manifest>',
-    ]
+    xml_data = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<manifest xmlns:android="http://android.com">\n'
+        '    <uses-permission android:name="android.permission.INTERNET" />\n'
+        '    <uses-permission android:name="android.permission.CAMERA" />\n'
+        '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+        '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+        '    <uses-permission android:name="android.permission.VIBRATE" />\n'
+        '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
+        '    <application\n'
+        '        android:allowBackup="false"\n'
+        '        android:usesCleartextTraffic="true"\n'
+        '        android:icon="@mipmap/ic_launcher"\n'
+        '        android:roundIcon="@mipmap/ic_launcher_round"\n'
+        f'        android:label="{lbl}"\n'
+        '        android:theme="@android:style/Theme.Material.NoActionBar">\n'
+        '        <activity android:name=".MainActivity" android:exported="true">\n'
+        '            <intent-filter>\n'
+        '                <action android:name="android.intent.action.MAIN" />\n'
+        '                <category android:name="android.intent.category.LAUNCHER" />\n'
+        '            </intent-filter>\n'
+        '        </activity>\n'
+        '    </application>\n'
+        '</manifest>\n'
+    )
     mf.parent.mkdir(parents=True, exist_ok=True)
-    mf.write_text("\n".join(xml_lines) + "\n", encoding="utf-8")
+    mf.write_text(xml_data, encoding="utf-8")
     print("[AutoSurgeon] Manifest 100% healed & locked.")
 
 
