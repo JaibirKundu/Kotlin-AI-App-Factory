@@ -1,9 +1,9 @@
 import json, os, re, hashlib
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any
 from engine.auto_icon_forge import forge_app_icon
 from engine.ai_router import QuantumAIRoot
-from engine.cosmic_guru_2526 import upgrade_infinite_memory
+from engine.cosmic_guru_2526 import upgrade_infinite_memory, run_cosmic_guru
 
 ai_engine = QuantumAIRoot()
 
@@ -50,6 +50,13 @@ class FactoryCouncil:
 
     def plan(self, prompt: str) -> Dict[str, Any]:
         caps = _detect_capabilities(prompt)
+        guru_theme = {}
+        try:
+            guru_theme = run_cosmic_guru(prompt) or {}
+        except Exception:
+            pass
+        primary_color = guru_theme.get("primary_hex") or _hex(prompt)
+
         sys_p = (
             "You are Google AI Studio App Architect. Analyze user prompt for UI, theme, colors, display widgets, and hardware features. "
             'Return ONLY JSON: {"app_name":"Title","theme_style":"Modern Dark/Accent","files":['
@@ -61,7 +68,7 @@ class FactoryCouncil:
             '{"path":"MainActivity.kt","purpose":"ComponentActivity with dynamic MaterialTheme, TopAppBar, and NavigationBar"}]}'
         )
         try:
-            d = json.loads(ai_engine.generate(f"Prompt: {prompt}\nDetected Tech: {caps['tech_stack']}", system_prompt=sys_p, temperature=0.2, json_mode=True))
+            d = json.loads(ai_engine.generate(f"Prompt: {prompt}\nDetected Tech: {caps['tech_stack']}\nTheme: {guru_theme}", system_prompt=sys_p, temperature=0.2, json_mode=True))
             name = d.get("app_name") or _title(prompt)
             files = d.get("files", [])
             if not any(f.get("path", "").endswith("MainActivity.kt") for f in files):
@@ -76,7 +83,7 @@ class FactoryCouncil:
                 {"path": "DetailScreen.kt", "purpose": "Analytics & summary screen"},
                 {"path": "MainActivity.kt", "purpose": "Scaffold & NavigationBar"},
             ]
-        return {"type": "APP", "app_name": name, "primary_hex": _hex(prompt), "prompt": prompt, "caps": caps, "files": files}
+        return {"type": "APP", "app_name": name, "primary_hex": primary_color, "guru": guru_theme, "prompt": prompt, "caps": caps, "files": files}
 
     def prep(self, pl: Dict[str, Any]):
         self.pkg_path.mkdir(parents=True, exist_ok=True)
@@ -108,7 +115,7 @@ class FactoryCouncil:
         tech = ", ".join(pl.get("caps", {}).get("tech_stack", []))
         sys_p = (
             f"You are Google AI Studio Principal Android Engineer. Generate a complete, rich, 100% compilable multi-file Jetpack Compose app in package `{self.pkg}`.\n"
-            f"Files to generate: {flist}.\nRequired features & tech: {tech}.\n"
+            f"Files to generate: {flist}.\nRequired features & tech: {tech}.\nTheme Accent: {pl.get('primary_hex')}.\n"
             f"Strict Rules: Output ONLY valid JSON mapping filename to Kotlin source. Every file starts with `package {self.pkg}` (no subpackages). "
             "Include realistic preloaded sample items so the app looks immediately rich on first launch, plus full add/edit/delete/filter interactivity, custom Canvas visual progress/charts, and Dark/Light theme toggle. "
             "Use ONLY standard AndroidX Compose Material3 and Icons.Default (Home, Add, Delete, Check, Star, Search, Info, Settings, List, Edit, Refresh, Send, Favorite, PlayArrow). "
@@ -122,7 +129,7 @@ class FactoryCouncil:
                     c = re.sub(r"^```(?:kotlin|kt)?\s*|\s*```$", "", v.strip(), flags=re.IGNORECASE).strip()
                     out[Path(k).name] = c if f"package {self.pkg}" in c else f"package {self.pkg}\n\n{c}"
             if "MainActivity.kt" in out:
-                print(f"[GoogleAIStudio] Generated {len(out)} modular Kotlin files!")
+                print(f"[GoogleAIStudio] Generated {len(out)} connected modular Kotlin files!")
                 return out
         except Exception as e:
             print(f"[GoogleAIStudio] Fallback: {e}")
@@ -164,8 +171,3 @@ def run_factory(user_prompt: str):
     c.prep(pl)
     files = c.codegen(up, pl)
     for k, v in files.items():
-        (c.pkg_path / k).write_text(v, encoding="utf-8")
-        print(f" -> Wrote {k} ({len(v)} chars)")
-    pl["generated_files"] = list(files.keys())
-    for d in [".factory_state", "factory_state"]:
-        Path(d).mkdir(exist_ok=True)
