@@ -78,15 +78,16 @@ jobs:
           GRADLE_OPTS: "-Xmx4096m -Dorg.gradle.parallel=true -Dorg.gradle.caching=false"
         run: |
           rm -rf app/build
-          python3 -c "import pathlib, re; p=pathlib.Path('app/build.gradle.kts'); s=p.read_text(); s=re.sub(r'id\(\"org\.jetbrains\.kotlin\.android\"\)\s*', '', s); s=re.sub(r'kotlinOptions\s*\{[^}]*\}', '', s); p.write_text(s)"
+          python3 -c "import pathlib; [f.write_text(f.read_text().replace('package com.studio.quantum.factory', 'package com.studio.quantum.factory\nimport androidx.compose.foundation.clickable', 1)) for f in pathlib.Path('app/src/main/java').rglob('*.kt') if '.clickable' in f.read_text() and 'foundation.clickable' not in f.read_text()]"
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="http://android.com" xmlns:tools="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.CAMERA" />
               <uses-permission android:name="android.permission.RECORD_AUDIO" />
               <uses-feature android:name="android.hardware.camera" android:required="false" />
               <application
+                  tools:replace="android:allowBackup,android:label,android:theme,android:usesCleartextTraffic"
                   android:allowBackup="false"
                   android:usesCleartextTraffic="true"
                   android:icon="@mipmap/ic_launcher"
@@ -102,6 +103,7 @@ jobs:
               </application>
           </manifest>
           EOF
+    
                   
                    for attempt in 1 2; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
