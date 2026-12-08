@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 40
 
     steps:
-      - name: Quantum Zero-Version Setup & Safe Gradle Check
+      - name: Setup Environment & Pre-Installed Gradle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GRADLE_OPTS: "-Xmx4096m -Dfile.encoding=UTF-8"
@@ -31,24 +31,12 @@ jobs:
           git fetch --depth=1 origin "$GITHUB_REF"
           git checkout -f FETCH_HEAD
           python3 -m pip install --upgrade --quiet pip -r requirements.txt
-
-          # Safe Gradle Setup (Uses local wrapper or pre-installed gradle if gradle.org is down)
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
             echo "GRADLE_CMD=./gradlew" >> "$GITHUB_ENV"
-          elif command -v gradle >/dev/null 2>&1; then
-            echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
           else
-            G_DL=$(python3 -c "import requests; print(requests.get('https://gradle.org', timeout=15).json().get('downloadUrl', ''))" 2>/dev/null || echo "")
-            if [ -n "$G_DL" ]; then
-              curl -sL "$G_DL" -o /tmp/gradle.zip
-              sudo unzip -q -o /tmp/gradle.zip -d /opt/gradle_latest
-              G_BIN=$(find /opt/gradle_latest -maxdepth 2 -name gradle -type f | head -n 1)
-              echo "$(dirname "$G_BIN")" >> "$GITHUB_PATH"
-            fi
             echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
           fi
-
           SDK_MGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDK_MGR" ]; then
             yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
@@ -67,9 +55,9 @@ jobs:
           rm -rf app/src/main/kotlin/*
           rm -rf app/src/main/res/layout/*
           rm -rf app/build .gradle
-          echo "Workspace 100% cleaned for fresh prompt!"
+          echo "Workspace cleaned!"
 
-      - name: Run Quantum Council (Swarm AI Code + Auto-Icon)
+      - name: Run Quantum Council (Multi-File AI Code)
         env:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
           FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
@@ -82,7 +70,7 @@ jobs:
           fi
           python3 -m engine.singularity_command
 
-      - name: Fresh Release APK Build & Auto-Healer (No Old Cache)
+      - name: Build Fresh Release APK
         if: ${{ !startsWith(github.event.inputs.app_idea, '[UPGRADE]') }}
         env:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
@@ -94,18 +82,16 @@ jobs:
           for attempt in 1 2; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
             if $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
-              echo "Release APK Compiled Successfully on Attempt #$attempt!"
+              echo "Release APK Compiled Successfully!"
               exit 0
             fi
-            echo "Attempt #$attempt needs healing -> Activating Kalki Auto-Healer..."
             cat build_error.log | tail -n 30
             python3 -m engine.kalki_auto_healer || true
           done
-          echo "Activating Guaranteed Clean Fallback..."
           python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'App'))"
           $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon
 
-      - name: Publish Release APK & Auto-Delete All Temporary App Files
+      - name: Publish Release & Auto-Delete Temp Files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IDEA_TEXT: ${{ github.event.inputs.app_idea }}
@@ -118,21 +104,13 @@ jobs:
             git add engine/ .factory_state/ app/
             git commit -m "Self-Evolved Factory: $IDEA_TEXT" || true
             git push origin HEAD:main || true
-            echo "## Factory Self-Evolution Complete!" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           APK_SIZE=$(du -h "$APK_FILE" | cut -f1)
-          APK_SHA=$(sha256sum "$APK_FILE" | cut -d' ' -f1)
           APP_TITLE=$(python3 -c "import json; print(json.load(open('.factory_state/last_blueprint.json')).get('app_name', 'AIApp'))" 2>/dev/null || echo "AIApp")
           ICON_FILE=$(find . -maxdepth 4 -name "ic_launcher*.png" | head -n 1)
-
-          echo "## AI App Factory - Build Summary" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **App Name:** $APP_TITLE" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Prompt:** $IDEA_TEXT" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Release APK Size:** $APK_SIZE" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **SHA-256:** \`$APK_SHA\`" >> "$GITHUB_STEP_SUMMARY"
 
           if [[ "$IDEA_TEXT" != "[AUTO]"* ]]; then
             gh release create "build-${{ github.run_number }}" "$APK_FILE" ${ICON_FILE:+"$ICON_FILE"} \
@@ -141,13 +119,11 @@ jobs:
               --notes "Prompt: $IDEA_TEXT | Size: $APK_SIZE"
           fi
 
-          # AUTO-DELETE ALL GENERATED APP FILES AFTER RELEASE
           rm -rf .factory_state/* factory_state/*
           rm -rf app/src/main/java/*
           rm -rf app/src/main/kotlin/*
           rm -rf app/src/main/res/layout/*
           rm -rf app/build
           git add -A
-          git commit -m "Auto-Cleanup after Release: $APP_TITLE (v${{ github.run_number }})" || true
+          git commit -m "Auto-Cleanup after Release: $APP_TITLE" || true
           git push origin HEAD:main || true
-          echo "All temporary files deleted & repo cleaned for next prompt!"
