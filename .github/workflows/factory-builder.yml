@@ -78,34 +78,8 @@ jobs:
           GRADLE_OPTS: "-Xmx4096m -Dorg.gradle.parallel=true -Dorg.gradle.caching=false"
         run: |
           rm -rf app/build
-          python3 -c "import pathlib; [f.write_text(f.read_text().replace('package com.studio.quantum.factory', 'package com.studio.quantum.factory\nimport androidx.compose.foundation.clickable', 1)) for f in pathlib.Path('app/src/main/java').rglob('*.kt') if '.clickable' in f.read_text() and 'foundation.clickable' not in f.read_text()]"
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com" xmlns:tools="http://android.com">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-feature android:name="android.hardware.camera" android:required="false" />
-              <application
-                  tools:replace="android:allowBackup,android:label,android:theme,android:usesCleartextTraffic"
-                  android:allowBackup="false"
-                  android:usesCleartextTraffic="true"
-                  android:icon="@mipmap/ic_launcher"
-                  android:roundIcon="@mipmap/ic_launcher_round"
-                  android:label="AI Studio App"
-                  android:theme="@android:style/Theme.Material.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-    
-                  
-                   for attempt in 1 2; do
+          python3 -m engine.auto_surgeon
+          for attempt in 1 2; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
             if $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
               echo "Release APK Compiled Successfully on Attempt #$attempt!"
@@ -114,33 +88,11 @@ jobs:
             echo "Attempt #$attempt needs healing -> Activating Kalki Auto-Healer..."
             tail -n 35 build_error.log
             python3 -m engine.kalki_auto_healer || true
+            python3 -m engine.auto_surgeon
           done
-                  echo "Activating Dynamic Prompt Fallback..."
-                  python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'Custom AI App'))"
-                  cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com" xmlns:tools="http://android.com">
-                  <uses-permission android:name="android.permission.INTERNET" />
-          <uses-permission android:name="android.permission.CAMERA" />
-          <uses-permission android:name="android.permission.RECORD_AUDIO" />
-          <uses-feature android:name="android.hardware.camera" android:required="false" />
-          <application
-          tools:replace="android:allowBackup,android:label,android:theme,android:usesCleartextTraffic"
-          android:allowBackup="false"
-          android:usesCleartextTraffic="true"
-          android:icon="@mipmap/ic_launcher"
-          android:roundIcon="@mipmap/ic_launcher_round"
-          android:label="AI Studio App"
-          android:theme="@android:style/Theme.Material.NoActionBar">
-          <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-          </intent-filter>
-          </activity>
-          </application>
-          </manifest>
-          EOF
+          echo "Activating Dynamic Prompt Fallback..."
+          python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'Custom AI App'))"
+          python3 -m engine.auto_surgeon
           $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon
 
       - name: Publish Release APK & Auto-Delete Temp Files
