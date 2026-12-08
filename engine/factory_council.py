@@ -61,7 +61,7 @@ class FactoryCouncil:
             '{"path":"MainActivity.kt","purpose":"ComponentActivity with dynamic MaterialTheme, TopAppBar, and NavigationBar"}]}'
         )
         try:
-            d = json.loads(ai_engine.generate(f"Prompt: {prompt}\nDetected Tech: {caps['tech_stack']}", system_prompt=sys_p, temperature=0.2, json_mode=True, fast_mode=True))
+            d = json.loads(ai_engine.generate(f"Prompt: {prompt}\nDetected Tech: {caps['tech_stack']}", system_prompt=sys_p, temperature=0.2, json_mode=True))
             name = d.get("app_name") or _title(prompt)
             files = d.get("files", [])
             if not any(f.get("path", "").endswith("MainActivity.kt") for f in files):
@@ -115,7 +115,7 @@ class FactoryCouncil:
             "No third-party libraries (use org.json.JSONArray/JSONObject). Add @OptIn(ExperimentalMaterial3Api::class) where needed."
         )
         try:
-            fmap = json.loads(ai_engine.generate(f"Build App '{pl['app_name']}': {prompt}", system_prompt=sys_p, temperature=0.25, json_mode=True, fast_mode=True))
+            fmap = json.loads(ai_engine.generate(f"Build App '{pl['app_name']}': {prompt}", system_prompt=sys_p, temperature=0.25, json_mode=True))
             out = {}
             for k, v in fmap.items():
                 if k.endswith(".kt") and isinstance(v, str):
