@@ -1,7 +1,5 @@
-import hashlib
-import math
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 
 def _hex_to_rgb(hex_color: str):
@@ -12,66 +10,54 @@ def _hex_to_rgb(hex_color: str):
 
 
 def forge_app_icon(app_name: str, primary_hex: str = "#00E5FF"):
-    seed = int(hashlib.sha256(app_name.encode("utf-8")).hexdigest(), 16)
-    r, g, b = _hex_to_rgb(primary_hex)
-    r2 = (r + (seed % 90) + 40) % 256
-    g2 = (g + ((seed >> 8) % 90) + 40) % 256
-    b2 = (b + ((seed >> 16) % 90) + 60) % 256
-
-    size = 512
-    img = Image.new("RGBA", (size, size), (11, 15, 25, 255))
-    draw = ImageDraw.Draw(img)
-
-    # Dynamic multi-stop radial glow background
-    for i in range(size // 2, 0, -4):
-        ratio = 1.0 - (i / (size / 2))
-        cr = int(11 + (r * 0.45 + r2 * 0.25) * ratio)
-        cg = int(15 + (g * 0.45 + g2 * 0.25) * ratio)
-        cb = int(25 + (b * 0.45 + b2 * 0.25) * ratio)
-        draw.ellipse([256 - i, 256 - i, 256 + i, 256 + i], fill=(cr, cg, cb, 255))
-
-    # 3D Glassmorphic Rounded Frame
-    draw.rounded_rectangle([36, 36, 476, 476], radius=110, outline=(r, g, b, 230), width=8)
-    draw.rounded_rectangle([54, 54, 458, 458], radius=96, fill=(255, 255, 255, 22))
-
-    # Prompt-seeded unique 3D geometric core (Hexagon / Cube / Prism)
-    sides = 6 if any(k in app_name.lower() for k in ["3d", "voxel", "game", "craft", "frontier"]) else (
-        4 if any(k in app_name.lower() for k in ["lens", "scan", "search", "ai"]) else 8
-    )
-    cx, cy = 256, 240
-    for layer, radius, alpha in [(0, 145, 70), (1, 110, 140), (2, 75, 230)]:
-        pts = []
-        rot = ((seed >> (layer * 4)) % 60) * math.pi / 180.0
-        for s in range(sides):
-            ang = rot + (2 * math.pi * s / sides)
-            pts.append((cx + radius * math.cos(ang), cy + radius * math.sin(ang)))
-        draw.polygon(pts, fill=(r if layer % 2 == 0 else r2, g, b2 if layer % 2 == 0 else b, alpha), outline=(255, 255, 255, 200))
-
-    # Monogram initials at center
-    initials = "".join([w[0].upper() for w in app_name.split()[:2] if w]) or "Q"
-    font = ImageFont.load_default()
-    bbox = draw.textbbox((0, 0), initials, font=font)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    draw.text((cx - tw / 2, cy - th / 2), initials, fill=(255, 255, 255, 255), font=font)
-
-    # Export 512x512 Store Icon & Android mipmap launcher icons
-    out_dir = Path(".factory_state")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    img.save(out_dir / "icon_512.png", "PNG")
-
+    """Har naye app ke liye HD Gradient + Adaptive Launcher Icon banata hai"""
     res_dir = Path("app/src/main/res")
-    mipmaps = {
+    r, g, b = _hex_to_rgb(primary_hex)
+
+    sizes = {
         "mipmap-mdpi": 48,
         "mipmap-hdpi": 72,
         "mipmap-xhdpi": 96,
         "mipmap-xxhdpi": 144,
         "mipmap-xxxhdpi": 192,
     }
-    for folder, px in mipmaps.items():
-        mdir = res_dir / folder
-        mdir.mkdir(parents=True, exist_ok=True)
-        resized = img.resize((px, px), Image.Resampling.LANCZOS)
-        resized.save(mdir / "ic_launcher.png", "PNG")
-        resized.save(mdir / "ic_launcher_round.png", "PNG")
 
-    print(f"[IconForge] Generated unique 3D icon for '{app_name}' ({primary_hex})")
+    for folder, sz in sizes.items():
+        out_dir = res_dir / folder
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        img = Image.new("RGBA", (sz, sz), (11, 15, 25, 255))
+        draw = ImageDraw.Draw(img)
+
+        # Smooth Gradient Background
+        for y in range(sz):
+            ratio = y / max(1, sz - 1)
+            cr = int(12 + (r - 12) * ratio * 0.85)
+            cg = int(16 + (g - 16) * ratio * 0.85)
+            cb = int(28 + (b - 28) * ratio * 0.85)
+            draw.line([(0, y), (sz, y)], fill=(cr, cg, cb, 255))
+
+        # Outer Neon Ring & Inner Emblem
+        pad = int(sz * 0.14)
+        draw.ellipse([pad, pad, sz - pad, sz - pad], outline=(r, g, b, 255), width=max(2, sz // 24))
+
+        inner = int(sz * 0.30)
+        draw.rounded_rectangle(
+            [inner, inner, sz - inner, sz - inner],
+            radius=max(4, sz // 8),
+            fill=(255, 255, 255, 235),
+        )
+
+        # Center Accent Diamond
+        mid = sz // 2
+        d = int(sz * 0.12)
+        draw.polygon([(mid, mid - d), (mid + d, mid), (mid, mid + d), (mid - d, mid)], fill=(r, g, b, 255))
+
+        img.save(out_dir / "ic_launcher.png", "PNG")
+        img.save(out_dir / "ic_launcher_round.png", "PNG")
+
+    print(f"[IconForge] Forged HD Adaptive Icons for '{app_name}' ({primary_hex})!")
+
+
+if __name__ == "__main__":
+    forge_app_icon("Omni AI Studio", "#00E5FF")
