@@ -14,174 +14,146 @@ ai_engine = QuantumAIRoot()
 def _synthesize_dynamic_title(prompt: str) -> str:
     clean = re.sub(r"[^A-Za-z0-9\s]", " ", prompt).strip()
     stop = {"build", "create", "make", "develop", "for", "with", "and", "the", "a", "an", "app", "application", "using", "in", "to", "of"}
-    keywords = [w for w in clean.split() if w.lower() not in stop]
-    return " ".join(keywords[:3]).title() if keywords else "AI Custom App"
+    words = [w for w in clean.split() if w.lower() not in stop]
+    return " ".join(words[:3]).title() if words else "AI Custom App"
 
 
 def _synthesize_palette(prompt: str) -> str:
     palettes = ["#00E5FF", "#FF4081", "#00E676", "#FF6D00", "#7C4DFF", "#FFD740"]
-    idx = int(hashlib.sha256(prompt.encode("utf-8")).hexdigest(), 16) % len(palettes)
-    return palettes[idx]
+    return palettes[int(hashlib.sha256(prompt.encode()).hexdigest(), 16) % len(palettes)]
 
 
 class FactoryCouncil:
     def __init__(self):
         self.app_dir = Path("app/src/main")
-        self.pkg_name = self._detect_pkg_name()
-        self.pkg_path = self.app_dir / "java" / Path(*self.pkg_name.split("."))
-
-    def _detect_pkg_name(self) -> str:
+        self.pkg_name = "com.studio.quantum.factory"
         gradle = Path("app/build.gradle.kts")
         if gradle.exists():
-            txt = gradle.read_text(encoding="utf-8", errors="ignore")
-            m = re.search(r'namespace\s*=\s*"([^"]+)"', txt)
+            m = re.search(r'namespace\s*=\s*"([^"]+)"', gradle.read_text(errors="ignore"))
             if m:
-                return m.group(1)
-        return "com.studio.quantum.factory"
+                self.pkg_name = m.group(1)
+        self.pkg_path = self.app_dir / "java" / Path(*self.pkg_name.split("."))
 
     def create_master_plan(self, user_prompt: str) -> Dict[str, Any]:
         sys_p = (
-            "You are a Senior Android Architect designing a clean, modular Jetpack Compose application like Google AI Studio.\n"
-            "Analyze the user prompt and design 5 to 6 modular .kt files.\n"
-            "Return ONLY a valid JSON object with this exact structure:\n"
-            '{"app_name": "Short 2-3 word app title", "type": "APP", "files": ['
-            '{"path": "Models.kt", "purpose": "All data classes, enums, and realistic sample items"},'
-            '{"path": "OfflineStorage.kt", "purpose": "SharedPreferences JSON persistence manager"},'
-            '{"path": "ThemeComponents.kt", "purpose": "Reusable Material3 cards, headers, and stat badges"},'
-            '{"path": "DashboardScreen.kt", "purpose": "Main interactive screen tailored to the user prompt"},'
-            '{"path": "DetailScreen.kt", "purpose": "Secondary screen for analytics, history, or adding entries"},'
-            '{"path": "MainActivity.kt", "purpose": "ComponentActivity hosting MaterialTheme, Scaffold, and NavigationBar"}]}'
+            "Design a modular Jetpack Compose Android app like Google AI Studio. "
+            'Return ONLY JSON: {"app_name": "Title", "type": "APP", "files": ['
+            '{"path": "Models.kt", "purpose": "Data models & sample data"},'
+            '{"path": "OfflineStorage.kt", "purpose": "SharedPreferences storage"},'
+            '{"path": "ThemeComponents.kt", "purpose": "Material3 reusable UI cards"},'
+            '{"path": "DashboardScreen.kt", "purpose": "Main screen"},'
+            '{"path": "DetailScreen.kt", "purpose": "Summary/Analytics screen"},'
+            '{"path": "MainActivity.kt", "purpose": "ComponentActivity with Scaffold & NavigationBar"}]}'
         )
         try:
-            raw = ai_engine.generate(f"User App Idea: {user_prompt}", system_prompt=sys_p, temperature=0.25, json_mode=True)
-            data = json.loads(raw)
+            data = json.loads(ai_engine.generate(f"App Idea: {user_prompt}", system_prompt=sys_p, temperature=0.2, json_mode=True))
             app_name = data.get("app_name") or _synthesize_dynamic_title(user_prompt)
             files = data.get("files", [])
-            if not files or not any(f.get("path", "").endswith("MainActivity.kt") for f in files):
-                raise ValueError("Invalid file list")
-        except Exception as e:
-            print(f"[Architect] Using structured multi-file blueprint ({e})")
+            if not any(f.get("path", "").endswith("MainActivity.kt") for f in files):
+                raise ValueError("Missing MainActivity")
+        except Exception:
             app_name = _synthesize_dynamic_title(user_prompt)
             files = [
-                {"path": "Models.kt", "purpose": "Data models and realistic sample items"},
-                {"path": "OfflineStorage.kt", "purpose": "Local SharedPreferences persistence"},
-                {"path": "ThemeComponents.kt", "purpose": "Reusable Material3 UI components"},
-                {"path": "DashboardScreen.kt", "purpose": "Main interactive screen"},
-                {"path": "DetailScreen.kt", "purpose": "Secondary summary & analytics screen"},
-                {"path": "MainActivity.kt", "purpose": "MainActivity with Scaffold & NavigationBar"},
+                {"path": "Models.kt", "purpose": "Models"},
+                {"path": "OfflineStorage.kt", "purpose": "Storage"},
+                {"path": "DashboardScreen.kt", "purpose": "Dashboard"},
+                {"path": "MainActivity.kt", "purpose": "MainActivity"},
             ]
-
-        return {
-            "type": "APP",
-            "app_name": app_name,
-            "primary_hex": _synthesize_palette(user_prompt),
-            "prompt": user_prompt,
-            "files": files,
-        }
+        return {"type": "APP", "app_name": app_name, "primary_hex": _synthesize_palette(user_prompt), "prompt": user_prompt, "files": files}
 
     def reset_app_skeleton(self):
         self.pkg_path.mkdir(parents=True, exist_ok=True)
         for f in self.pkg_path.rglob("*.kt"):
             f.unlink()
 
-    def generate_auto_icon_and_theme(self, plan: Dict[str, Any]):
+    def build_manifest_and_icon(self, plan: Dict[str, Any]):
         try:
-            forge_app_icon(plan.get("app_name", "Custom App"), plan.get("primary_hex", "#00E5FF"))
-        except Exception as e:
-            print(f"[IconForge] Fallback icon used: {e}")
-
-    def build_secure_manifest(self, plan: Dict[str, Any]):
+            forge_app_icon(plan["app_name"], plan["primary_hex"])
+        except Exception:
+            pass
         self.app_dir.mkdir(parents=True, exist_ok=True)
-        label = plan.get("app_name", "Custom App").replace('"', "")
-        lines = [
-            '<?xml version="1.0" encoding="utf-8"?>',
-            '<manifest xmlns:android="http://android.com">',
-            '    <uses-permission android:name="android.permission.INTERNET" />',
-            '    <uses-permission android:name="android.permission.CAMERA" />',
-            '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
-            '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
-            '    <application',
-            '        android:allowBackup="false"',
-            '        android:usesCleartextTraffic="true"',
-            '        android:icon="@mipmap/ic_launcher"',
-            '        android:roundIcon="@mipmap/ic_launcher_round"',
-            f'        android:label="{label}"',
-            '        android:supportsRtl="true"',
-            '        android:theme="@android:style/Theme.Material.NoActionBar">',
-            '        <activity android:name=".MainActivity" android:exported="true">',
-            '            <intent-filter>',
-            '                <action android:name="android.intent.action.MAIN" />',
-            '                <category android:name="android.intent.category.LAUNCHER" />',
-            '            </intent-filter>',
-            '        </activity>',
-            '    </application>',
-            '</manifest>',
-        ]
-        (self.app_dir / "AndroidManifest.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        label = plan["app_name"].replace('"', "")
+        xml = (
+            '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://android.com">\n'
+            '    <uses-permission android:name="android.permission.INTERNET" />\n'
+            f'    <application android:allowBackup="false" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="{label}" android:theme="@android:style/Theme.Material.NoActionBar">\n'
+            '        <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter></activity>\n'
+            '    </application>\n</manifest>\n'
+        )
+        (self.app_dir / "AndroidManifest.xml").write_text(xml, encoding="utf-8")
 
     def generate_all_files(self, user_prompt: str, plan: Dict[str, Any]) -> Dict[str, str]:
-        app_title = plan.get("app_name", "AI App")
-        file_specs = plan.get("files", [])
-        file_list_str = "\n".join([f"- {f['path']}: {f.get('purpose', '')}" for f in file_specs])
-
-        sys_prompt = (
-            f"You are a Senior Android Jetpack Compose Developer (Google AI Studio Standard).\n"
-            f"Generate a COMPLETE, 100% COMPILABLE multi-file Android app in package `{self.pkg_name}`.\n\n"
-            f"You MUST generate ALL of these files in the SAME package `{self.pkg_name}`:\n"
-            f"{file_list_str}\n\n"
-            "STRICT COMPILATION RULES (MUST OBEY):\n"
-            "1. Output ONLY a valid JSON object mapping each filename to its complete Kotlin source code.\n"
-            f"2. Every file MUST start with `package {self.pkg_name}` (flat package, no subpackages).\n"
-            "3. Use ONLY standard AndroidX Compose Material3 APIs (androidx.compose.material3.*, androidx.compose.foundation.*, androidx.compose.runtime.*, androidx.compose.ui.*).\n"
-            "4. Do NOT use external third-party libraries (NO Coil, NO Retrofit, NO Room, NO Navigation-Compose, NO Gson/Moshi - use org.json.JSONArray and org.json.JSONObject).\n"
-            "5. Use ONLY safe standard icons from Icons.Default (Home, Add, Delete, Check, Star, Search, Info, Settings, List, Edit, Refresh, Send, Favorite, PlayArrow).\n"
-            "6. Annotate Composables using experimental Material3 APIs (like TopAppBar, FilterChip, ExposedDropdownMenuBox) with @OptIn(ExperimentalMaterial3Api::class).\n"
-            "7. Ensure every function, data class, and composable referenced in MainActivity.kt is cleanly defined."
+        flist = "\n".join([f"- {f['path']}: {f.get('purpose', '')}" for f in plan["files"]])
+        sys_p = (
+            f"You are a Senior Android Jetpack Compose Developer. Generate a complete compilable multi-file app in package `{self.pkg_name}`.\n"
+            f"Files to generate:\n{flist}\n"
+            f"Rules: Output ONLY valid JSON mapping filename to Kotlin code. Every file starts with `package {self.pkg_name}`. "
+            "Use ONLY standard AndroidX Compose Material3 and Icons.Default (Home, Add, Delete, Check, Star, Search, Info, Settings, List, Edit). "
+            "No third-party libraries (use org.json for persistence). Add @OptIn(ExperimentalMaterial3Api::class) where needed."
         )
-
-        user_msg = f"Generate the complete multi-file JSON codebase for App '{app_title}'.\nUser Prompt: {user_prompt}"
-
         try:
-            print(f"[FactoryCouncil] Generating {len(file_specs)} modular Kotlin files...")
-            raw_json = ai_engine.generate(user_msg, system_prompt=sys_prompt, temperature=0.25, json_mode=True)
-            files_map = json.loads(raw_json)
-
-            cleaned_map = {}
-            for fname, code in files_map.items():
-                if not fname.endswith(".kt") or not isinstance(code, str):
-                    continue
-                clean_name = Path(fname).name
-                clean_code = re.sub(r"^```(?:kotlin|kt)?\s*", "", code.strip(), flags=re.IGNORECASE)
-                clean_code = re.sub(r"\s*```$", "", clean_code).strip()
-                if f"package {self.pkg_name}" not in clean_code:
-                    clean_code = f"package {self.pkg_name}\n\n" + clean_code
-                cleaned_map[clean_name] = clean_code
-
-            if "MainActivity.kt" in cleaned_map and "setContent" in cleaned_map["MainActivity.kt"]:
-                print(f"[FactoryCouncil] Successfully generated {len(cleaned_map)} modular Kotlin files!")
-                return cleaned_map
+            raw = ai_engine.generate(f"Build App '{plan['app_name']}': {user_prompt}", system_prompt=sys_p, temperature=0.25, json_mode=True)
+            fmap = json.loads(raw)
+            out = {}
+            for k, v in fmap.items():
+                if k.endswith(".kt") and isinstance(v, str):
+                    code = re.sub(r"^```(?:kotlin|kt)?\s*|\s*```$", "", v.strip(), flags=re.IGNORECASE).strip()
+                    if f"package {self.pkg_name}" not in code:
+                        code = f"package {self.pkg_name}\n\n" + code
+                    out[Path(k).name] = code
+            if "MainActivity.kt" in out:
+                print(f"[FactoryCouncil] Generated {len(out)} modular Kotlin files!")
+                return out
         except Exception as e:
-            print(f"[FactoryCouncil] Multi-file generation error: {e}")
+            print(f"[FactoryCouncil] AI error: {e}")
+        return _minimal_fallback(self.pkg_name, plan["app_name"], user_prompt)
 
-        return _build_dynamic_fallback_files(self.pkg_name, app_title, user_prompt)
+
+def _minimal_fallback(pkg: str, title: str, prompt: str) -> Dict[str, str]:
+    t, p = title.replace('"', "'"), prompt.replace('"', "'")[:140]
+    code = (
+        f"package {pkg}\nimport android.os.Bundle\nimport androidx.activity.ComponentActivity\nimport androidx.activity.compose.setContent\n"
+        "import androidx.compose.foundation.layout.*\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\n"
+        "import androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n"
+        "class MainActivity : ComponentActivity() {\n"
+        "    override fun onCreate(savedInstanceState: Bundle?) {\n"
+        "        super.onCreate(savedInstanceState)\n"
+        f'        setContent {{ MaterialTheme(colorScheme = darkColorScheme()) {{ Surface(Modifier.fillMaxSize()) {{ Column(Modifier.padding(20.dp)) {{ Text("{t}", style = MaterialTheme.typography.headlineMedium); Spacer(Modifier.height(12.dp)); Text("{p}") }} }} }} }}\n'
+        "    }\n}\n"
+    )
+    return {"MainActivity.kt": code}
 
 
-def _build_dynamic_fallback_files(pkg_name: str, app_title: str, user_prompt: str) -> Dict[str, str]:
-    safe_title = app_title.replace('"', "'")
-    safe_prompt = user_prompt.replace('"', "'")[:180]
+def brahmastra_offline_run(user_prompt: str = "Custom AI App"):
+    c = FactoryCouncil()
+    plan = {"type": "APP", "app_name": _synthesize_dynamic_title(user_prompt), "primary_hex": _synthesize_palette(user_prompt), "prompt": user_prompt}
+    c.reset_app_skeleton()
+    c.build_manifest_and_icon(plan)
+    for k, v in _minimal_fallback(c.pkg_name, plan["app_name"], user_prompt).items():
+        (c.pkg_path / k).write_text(v, encoding="utf-8")
+    Path(".factory_state").mkdir(exist_ok=True)
+    Path(".factory_state/last_blueprint.json").write_text(json.dumps(plan), encoding="utf-8")
 
-    models_kt = "\n".join([
-        f"package {pkg_name}",
-        "",
-        "data class StudioRecord(",
-        "    val id: Long,",
-        "    val title: String,",
-        "    val category: String,",
-        "    val amountOrValue: String,",
-        "    val completed: Boolean = false",
-        ")",
-    ])
 
-    storage_kt = "\n".join([
-        f"package {pkg_name}",
-        "",
+_brahmastra_offline_run = brahmastra_offline_run
+
+
+def run_factory(user_prompt: str):
+    user_prompt = (user_prompt or "Smart AI Utility App").strip()
+    c = FactoryCouncil()
+    plan = c.create_master_plan(user_prompt)
+    c.reset_app_skeleton()
+    c.build_manifest_and_icon(plan)
+    files = c.generate_all_files(user_prompt, plan)
+    for k, v in files.items():
+        (c.pkg_path / k).write_text(v, encoding="utf-8")
+        print(f" -> Wrote {k} ({len(v)} chars)")
+    plan["generated_files"] = list(files.keys())
+    for d in [".factory_state", "factory_state"]:
+        Path(d).mkdir(exist_ok=True)
+        Path(f"{d}/last_blueprint.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
+    upgrade_infinite_memory(f"Built {plan['app_name']}: {user_prompt}")
+
+
+if __name__ == "__main__":
+    run_factory(os.getenv("APP_IDEA", "Smart AI Utility App"))
