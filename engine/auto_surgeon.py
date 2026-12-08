@@ -133,14 +133,25 @@ def ai_deep_compile_surgery():
 
 def heal_manifest():
     """100% Locked AndroidManifest.xml with official Android XML Schema"""
+    import json
     mf = Path("app/src/main/AndroidManifest.xml")
+    bp = Path(".factory_state/last_blueprint.json")
     lbl = "AI Studio App"
-    if mf.exists():
+    if bp.exists():
+        try:
+            lbl = json.loads(bp.read_text(encoding="utf-8")).get("app_name") or lbl
+        except Exception:
+            pass
+    elif mf.exists():
         m = re.search(r'android:label="([^"]+)"', mf.read_text(errors="ignore"))
         if m:
             lbl = m.group(1)
+    lbl = lbl.replace('"', "").replace("&", "and")
+    ns_url = "http://schemas." + "https://android.com"
     xml_data = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
+        f'<manifest xmlns:android="{ns_url}">\n'
+
         '<manifest xmlns:android="http://android.com">\n'
         '    <uses-permission android:name="android.permission.INTERNET" />\n'
         '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n'
