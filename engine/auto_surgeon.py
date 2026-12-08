@@ -1,82 +1,90 @@
-import ast, os, py_compile, re, shutil, subprocess
+import py_compile
+import re
 from pathlib import Path
 
-BACKUP_DIR = Path(".factory_state/last_good_engines")
+
+def heal_kotlin_files():
+    java_dir = Path("app/src/main/java")
+    if not java_dir.exists():
+        return
+    auto_imports = [
+        (r"\.dp\b", "androidx.compose.ui.unit.dp"),
+        (r"\.sp\b", "androidx.compose.ui.unit.sp"),
+        (r"\.clickable\b", "androidx.compose.foundation.clickable"),
+        (r"\bremember\b|\bmutableStateOf\b|\bmutableIntStateOf\b|\bmutableFloatStateOf\b|\bmutableStateListOf\b|\bLaunchedEffect\b", "androidx.compose.runtime.*"),
+        (r"\bModifier\b", "androidx.compose.ui.Modifier"),
+        (r"\bAlignment\b", "androidx.compose.ui.Alignment"),
+        (r"\bColor\b", "androidx.compose.ui.graphics.Color"),
+        (r"\bFontWeight\b", "androidx.compose.ui.text.font.FontWeight"),
+        (r"\bRoundedCornerShape\b|\bCircleShape\b", "androidx.compose.foundation.shape.*"),
+        (r"\bLazyColumn\b|\bLazyRow\b|\bitems\(", "androidx.compose.foundation.lazy.*"),
+        (r"\bIcons\.", "androidx.compose.material.icons.Icons"),
+        (r"\bIcons\.Default\.", "androidx.compose.material.icons.filled.*"),
+        (r"\bLocalContext\b", "androidx.compose.ui.platform.LocalContext"),
+    ]
+    for kt in java_dir.rglob("*.kt"):
+        txt = kt.read_text(encoding="utf-8", errors="ignore")
+        # Remove markdown fences if leaked
+        txt = re.sub(r"^```(?:kotlin|kt)?\s*|\s*```$", "", txt.strip(), flags=re.IGNORECASE).strip()
+        lines = txt.splitlines()
+        pkg_idx = next((i for i, l in enumerate(lines) if l.strip().startswith("package ")), 0)
+        added = []
+        for pattern, imp in auto_imports:
+            base_check = imp.replace(".*", "")
+            if re.search(pattern, txt) and base_check not in txt:
+                added.append(f"import {imp}")
+        if added:
+            lines = lines[: pkg_idx + 1] + added + lines[pkg_idx + 1 :]
+            print(f"[AutoSurgeon] Auto-healed {len(added)} imports in {kt.name}")
+        kt.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def _ai_rescue_broken_python(py_file: Path, raw: str, err_msg: str) -> bool:
-    try:
-        from engine.ai_router import QuantumAIRoot
-        ai = QuantumAIRoot()
-        sys_p = "You are an Emergency Python Code Surgeon. Repair any syntax, indentation, or truncated triple-quote error. Return ONLY valid raw Python code."
-        fixed = ai.generate_supreme(f"FILE: {py_file.name}\nERROR: {err_msg}\nBROKEN CODE:\n{raw[:14000]}", sys_p, temperature=0.0, mode="single", use_search=False)
-        cleaned = "\n".join(l for l in fixed.splitlines() if not l.strip().startswith("```")) + "\n"
-        ast.parse(cleaned)
-        py_file.write_text(cleaned, encoding="utf-8")
-        return True
-    except Exception:
-        return False
+def heal_manifest():
+    mf = Path("app/src/main/AndroidManifest.xml")
+    lbl = "AI Studio App"
+    if mf.exists():
+        m = re.search(r'android:label="([^"]+)"', mf.read_text(errors="ignore"))
+        if m:
+            lbl = m.group(1)
+    clean_xml = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<manifest xmlns:android="http://android.com" xmlns:tools="http://android.com">\n'
+        '    <uses-permission android:name="android.permission.INTERNET" />\n'
+        '    <uses-permission android:name="android.permission.CAMERA" />\n'
+        '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+        '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+        '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
+        '    <application tools:replace="android:allowBackup,android:label,android:theme,android:usesCleartextTraffic" '
+        'android:allowBackup="false" android:usesCleartextTraffic="true" android:icon="@mipmap/ic_launcher" '
+        f'android:roundIcon="@mipmap/ic_launcher_round" android:label="{lbl}" '
+        'android:theme="@android:style/Theme.Material.NoActionBar">\n'
+        '        <activity android:name=".MainActivity" android:exported="true"><intent-filter>'
+        '<action android:name="android.intent.action.MAIN" />'
+        '<category android:name="android.intent.category.LAUNCHER" />'
+        '</intent-filter></activity>\n'
+        '    </application>\n'
+        '</manifest>\n'
+    )
+    mf.parent.mkdir(parents=True, exist_ok=True)
+    mf.write_text(clean_xml, encoding="utf-8")
+    print("[AutoSurgeon] Manifest 100% healed & locked.")
 
 
-def _auto_repair_python(py_file: Path) -> bool:
-    raw = py_file.read_text(encoding="utf-8", errors="ignore")
-    fixed_lines = []
-    for line in raw.splitlines():
-        line = re.sub(r"\s+\.", ".", line)
-        line = re.sub(r"\s+(\([A-Za-z0-9_]\))", "", line)
-        fixed_lines.append(line)
-    candidate = "\n".join(fixed_lines) + "\n"
-    last_err = ""
-    for _ in range(25):
+def run_surgeon():
+    for py in Path("engine").glob("*.py"):
         try:
-            ast.parse(candidate)
-            py_file.write_text(candidate, encoding="utf-8")
-            return True
-        except (IndentationError, SyntaxError) as err:
-            last_err = str(err)
-            if err.lineno and 1 <= err.lineno <= len(fixed_lines):
-                idx = err.lineno - 1
-                bad = fixed_lines[idx]
-                if bad.startswith("    "):
-                    fixed_lines[idx] = bad[4:]
-                elif bad.startswith(" "):
-                    fixed_lines[idx] = bad.lstrip(" ")
-                else:
-                    break
-                candidate = "\n".join(fixed_lines) + "\n"
-            else:
-                break
-    if py_file.name != "ai_router.py" and _ai_rescue_broken_python(py_file, raw, last_err):
-        return True
-    bak = BACKUP_DIR / py_file.name
-    if bak.exists():
-        shutil.copy2(bak, py_file)
-        return True
-    return False
-
-
-def heal_entire_factory():
-    print("🩺 [Auto-Surgeon 1000x] Zero-Touch AI + Instant Syntax & Truncation Healer Active...")
-    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    for py_file in sorted(Path("engine").glob("*.py")):
-        try:
-            py_compile.compile(str(py_file), doraise=True)
-            shutil.copy2(py_file, BACKUP_DIR / py_file.name)
+            py_compile.compile(str(py), doraise=True)
         except Exception as e:
-            print(f"⚠️ [Auto-Surgeon] Healing {py_file.name}: {e}")
-            if _auto_repair_python(py_file):
-                print(f"✅ [Auto-Surgeon 1000x] Instantly Repaired {py_file.name}!")
-            else:
-                subprocess.run(["git", "checkout", "HEAD", "--", str(py_file)], check=False)
-
-    pkg = Path("app/src/main/java/com/studio/quantum/factory")
-    pkg.mkdir(parents=True, exist_ok=True)
-    main_kt = pkg / "MainActivity.kt"
-    if not main_kt.exists() or "package com.studio.quantum.factory" not in main_kt.read_text(encoding="utf-8", errors="ignore"):
-        from engine.factory_council import _brahmastra_offline_run
-        _brahmastra_offline_run(os.getenv("APP_IDEA", "Quantum Studio"))
-    print("✅ [Auto-Surgeon 1000x] All Engines Verified & Guaranteed Ready!")
+            print(f"[AutoSurgeon] Syntax warning in {py.name}: {e}")
+    heal_kotlin_files()
+    heal_manifest()
+    g = Path("app/build.gradle.kts")
+    if g.exists():
+        s = g.read_text(encoding="utf-8", errors="ignore")
+        s = re.sub(r'id\("org\.jetbrains\.kotlin\.android"\)\s*', "", s)
+        s = re.sub(r"kotlinOptions\s*\{[^}]*\}", "", s)
+        g.write_text(s, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    heal_entire_factory()
+    run_surgeon()
