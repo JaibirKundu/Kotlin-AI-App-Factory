@@ -1,7 +1,6 @@
 {
-  "iq_level": 1850,
+  "iq_level": 1875,
   "master_gems": [
-    "[UPGRADE] Infinity Core Omega-Unlimited (v∞.0 Self-Transcending AI Software Civilization): Upgrade t",
     "[UPGRADE] Eradicate Legacy \"Jaibir AI Studio\" Fallback Template & Lock True Dynamic App/Game Compila",
     "[UPGRADE] Surgical Text Replacement of Legacy Strings: In engine/factory_council.py, engine/auto_sur",
     "[UPGRADE] Self-Researching Immortal Doctor v16.0: Upgrade engine/auto_surgeon.py and engine/kalki_he",
@@ -40,10 +39,10 @@
     "Build \"Quantum Factory Studio\" — an Owner-Only 120FPS Dark Glassmorphic Command Center Android App b",
     "[UPGRADE] Remove Static Quantum Studio Notes Fallback & Lock Dynamic GeneratedScreen: In engine/fact",
     "Build \"Quantum Factory Studio\" — a 120FPS Dark Glassmorphic Command Center Android App with 3 custom",
-    "build"
+    "build",
+    "build my factory android apk"
   ],
   "latest_tech": [
-    "[UPGRADE] Unbreakable Zero-Key Online AI Fallback: Upgrade engine/factory_council.py and docs/index.html so that if all paid/free API keys (Gemini, OpenRouter, Groq, Cohere) hit rate limits, the factory and generated apps automatically connect to keyless public online AI & web endpoints (Pollinations Text & Image AI, DuckDuckGo Live Search, Wikipedia API, and Open-Meteo) to stay 100% online before falling back to _brahmastra_offline_run, without deleting existing code.",
     "[UPGRADE] Hyper-Speed Instant Math & Lens Solver: Upgrade engine/factory_council.py and docs/index.html to integrate an instant Step-by-Step Mathematical & Scientific Solver engine (handling arithmetic, algebra, trigonometry, calculus, fractions, word problems, and live Camera/Gallery Math OCR scan) with sub-second offline & online answers in Hindi and English, without deleting existing code.",
     "[UPGRADE] Human Emotion, Face Expression & Mood Reader AI: Upgrade engine/factory_council.py and docs/index.html to integrate ML Kit Face Detection & Emotion/Sentiment Analysis (detecting happy, sad, angry, tired, stressed, or surprised states from live camera & voice/text tone) so generated apps respond with empathetic, mood-adaptive Hindi/Haryanvi/English guidance without deleting existing code.",
     "[UPGRADE] Permanent Play Store Commercial & AdMob Monetization Engine: Upgrade engine/factory_council.py, app/build.gradle.kts, and .github/workflows/factory-builder.yml so every future generated app or game automatically includes clean Google AdMob Banner & Rewarded Ad integration (with test IDs ready to swap with real AdMob IDs), an in-app Privacy Policy & About screen required by Google Play, and builds both installable APK and signed Play Store AAB files without deleting existing code.",
@@ -102,7 +101,8 @@
     "Build \"Quantum Factory Studio\" — an Owner-Only 120FPS Dark Glassmorphic Command Center Android App built with a rock-solid MainActivity and GeneratedScreen architecture using core Material icons and custom Canvas graphics: (1) Command Center Tab featuring: top live Factory Level 50 / IQ 1375 badge + 24x7 Auto-Pilot switch, 3 clickable animated Canvas widgets—(a) a continuously spinning glowing Wheel \"Main Engine\" (tap to trigger full factory `[UPGRADE]`), (b) a smoothly flying/hovering Drone \"Reporter\" auto-fetching live tech & app ideas (tap to upgrade & trigger `autopilot-radar.yml`), and (c) a pulsing concentric-circle Radar \"Watchtower\" showing 11-engine health (tap to upgrade Watchtower)—plus an Active Project Memory Vault card and Live Build Status banner, (2) Live AI Search & Bilingual Hindi Devanagari (`hi-IN`) / English (`en-US`) Voice Mic & auto-matching Speaker TTS tab powered by Pollinations AI that understands short or broken queries, with a 1-tap \"Build This Idea\" button that sends the searched topic straight to the Builder tab, and (3) App/Game Prompt Builder (with `[UPGRADE]` toggle) & Direct `.apk` Releases Downloader for `JaibirKundu/Kotlin-AI-App-Factory` using a saved GitHub token.",
     "[UPGRADE] Remove Static Quantum Studio Notes Fallback & Lock Dynamic GeneratedScreen: In engine/factory_council.py and engine/auto_surgeon.py, completely replace the static 3-tab Notes/Theme fallback template with a dynamic 2-file Jetpack Compose architecture (`MainActivity.kt` shell + `GeneratedScreen.kt` prompt-driven UI/game) and a pre-compile Auto-Icon & Import Sanitizer so every new prompt compiles its own unique screen or 3D game on Attempt #1 instead of showing the old Quantum Studio Notes screen.",
     "Build \"Quantum Factory Studio\" — a 120FPS Dark Glassmorphic Command Center Android App with 3 custom Canvas animated widgets (a rotating Gear Wheel \"Main Engine\", a flying Drone \"Reporter\", and a radar-pulsing \"Watchtower\"), Bilingual Hindi Devanagari & English Voice Mic/Speaker, Live AI Search, and 1-tap APK Releases Hub with zero personal names.",
-    "build"
+    "build",
+    "build my factory android apk"
   ],
   "instant_fix_rules": {
     "syntax_auto_heal": "Auto-Surgeon 100x active",
