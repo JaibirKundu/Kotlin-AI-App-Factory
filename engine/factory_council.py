@@ -144,12 +144,13 @@ def _fallback(pkg: str, title: str, prompt: str) -> Dict[str, str]:
         "import androidx.activity.compose.setContent\nimport androidx.compose.foundation.layout.*\n"
         "import androidx.compose.material3.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n"
         "class MainActivity : ComponentActivity() {\n  override fun onCreate(savedInstanceState: Bundle?) {\n"
-        f'    super.onCreate(savedInstanceState)\n    setContent {{ MaterialTheme(colorScheme = darkColorScheme()) {{ '
+        "    super.onCreate(savedInstanceState)\n    setContent { MaterialTheme(colorScheme = darkColorScheme()) { "
         f'Surface(Modifier.fillMaxSize()) {{ Column(Modifier.padding(20.dp)) {{ '
         f'Text("{t}", style = MaterialTheme.typography.headlineMedium); Spacer(Modifier.height(12.dp)); Text("{p}") '
-        "}} }} }} }\n  }\n}\n"
+        "} } } }\n  }\n}\n"
     )
     return {"MainActivity.kt": code}
+
 
 
 def brahmastra_offline_run(user_prompt: str = "Custom AI App"):
