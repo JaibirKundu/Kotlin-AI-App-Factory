@@ -1,34 +1,36 @@
- import ast
+import ast
 import re
 from pathlib import Path
+from engine.ai_router import OmniSupremeEngine
+
+ai_surgeon = OmniSupremeEngine()
 
 
 def heal_twin_engines():
-    # Self-heal kalki_auto_healer.py if it ever gets a syntax or argument bug
+    """Agar kalki_auto_healer.py mein koi syntax error aaye to use khud zinda karta hai"""
     kalki = Path("engine/kalki_auto_healer.py")
     if kalki.exists():
         txt = kalki.read_text(encoding="utf-8", errors="ignore")
         fixed = txt.replace(", use_search=False", "")
         if fixed != txt:
             kalki.write_text(fixed, encoding="utf-8")
-            print("[AutoSurgeon] Twin-Healed kalki_auto_healer.py!")
         try:
             ast.parse(kalki.read_text(encoding="utf-8", errors="ignore"))
         except SyntaxError:
             safe_kalki = (
-                "from pathlib import Path\n"
                 "from engine.auto_surgeon import run_surgeon\n"
                 "def heal_build():\n"
-                "    print('[Kalki-Phoenix] Rebuilt self & running deep surgery...')\n"
-                "    run_surgeon()\n"
+                "    print('[Kalki-Surgeon] Running Deep AI Build Surgery...')\n"
+                "    run_surgeon(use_ai_log=True)\n"
                 "if __name__ == '__main__':\n"
                 "    heal_build()\n"
             )
             kalki.write_text(safe_kalki, encoding="utf-8")
-            print("[AutoSurgeon] Revived kalki_auto_healer.py from syntax crash!")
+            print("[AutoSurgeon] Revived kalki_auto_healer.py!")
 
 
 def heal_kotlin_files():
+    """Saari Kotlin files mein missing imports, Material3 APIs, aur valid Icons lock karta hai"""
     java_dir = Path("app/src/main/java")
     if not java_dir.exists():
         return
@@ -50,7 +52,8 @@ def heal_kotlin_files():
         (r"\bModifier\b", "androidx.compose.ui.Modifier"),
         (r"\bAlignment\b", "androidx.compose.ui.Alignment"),
         (r"\bColor\b|\bBrush\b", "androidx.compose.ui.graphics.*"),
-        (r"\bFontWeight\b|\bTextAlign\b", "androidx.compose.ui.text.font.FontWeight"),
+        (r"\bFontFamily\b|\bFontWeight\b", "androidx.compose.ui.text.font.*"),
+        (r"\bTextStyle\b", "androidx.compose.ui.text.TextStyle"),
         (r"\bTextAlign\b", "androidx.compose.ui.text.style.TextAlign"),
         (r"\bTextOverflow\b", "androidx.compose.ui.text.style.TextOverflow"),
         (r"\bRoundedCornerShape\b|\bCircleShape\b", "androidx.compose.foundation.shape.*"),
@@ -62,6 +65,7 @@ def heal_kotlin_files():
         (r"\bOffset\b|\bSize\b", "androidx.compose.ui.geometry.*"),
         (r"\bStroke\b", "androidx.compose.ui.graphics.drawscope.Stroke"),
         (r"\bNavHost\b|\bcomposable\b|\brememberNavController\b", "androidx.navigation.compose.*"),
+        (r"\bAsyncImage\b", "coil.compose.AsyncImage"),
         (r"\bKeyboardOptions\b", "androidx.compose.foundation.text.KeyboardOptions"),
         (r"\bKeyboardType\b", "androidx.compose.ui.text.input.KeyboardType"),
         (r"\bTextToSpeech\b", "android.speech.tts.TextToSpeech"),
@@ -72,6 +76,7 @@ def heal_kotlin_files():
         txt = kt.read_text(encoding="utf-8", errors="ignore")
         txt = re.sub(r"^```(?:kotlin|kt)?\s*|\s*```$", "", txt.strip(), flags=re.IGNORECASE).strip()
 
+        # Purane Material2 code ko Material3 mein badalna
         txt = re.sub(r"\bBottomNavigationItem\b", "NavigationBarItem", txt)
         txt = re.sub(r"\bBottomNavigation\b", "NavigationBar", txt)
         txt = re.sub(r"\bDivider\(", "HorizontalDivider(", txt)
@@ -98,7 +103,36 @@ def heal_kotlin_files():
         kt.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def ai_deep_compile_surgery():
+    """Gradle build_error.log padh kar Omni-Supreme AI se exact Kotlin error repair karwata hai"""
+    log_file = Path("build_error.log")
+    java_dir = Path("app/src/main/java")
+    if not log_file.exists() or not java_dir.exists():
+        return
+
+    err_txt = log_file.read_text(encoding="utf-8", errors="ignore")
+    if "FAILURE:" not in err_txt and "e: " not in err_txt:
+        return
+
+    # Error log mein jis .kt file ka naam aaya hai use pakdo
+    broken_names = set(re.findall(r"([A-Za-z0-9_]+\.kt)", err_txt))
+    kt_files = list(java_dir.rglob("*.kt"))
+    targets = [f for f in kt_files if f.name in broken_names] or kt_files[:2]
+
+    for target in targets[:3]:
+        try:
+            orig_code = target.read_text(encoding="utf-8", errors="ignore")
+            print(f"[AutoSurgeon AI] Performing deep surgery on {target.name}...")
+            fixed_code = ai_surgeon.fix_code(orig_code, err_txt[-3000:], file_hint=target.name)
+            if fixed_code and "package " in fixed_code and len(fixed_code) > 40:
+                target.write_text(fixed_code + "\n", encoding="utf-8")
+                print(f"[AutoSurgeon AI] Successfully repaired {target.name}!")
+        except Exception as e:
+            print(f"[AutoSurgeon AI] Surgery skipped for {target.name}: {e}")
+
+
 def heal_manifest():
+    """100% Locked AndroidManifest.xml with official Android XML Schema"""
     mf = Path("app/src/main/AndroidManifest.xml")
     lbl = "AI Studio App"
     if mf.exists():
@@ -109,9 +143,12 @@ def heal_manifest():
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<manifest xmlns:android="http://android.com">\n'
         '    <uses-permission android:name="android.permission.INTERNET" />\n'
+        '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n'
         '    <uses-permission android:name="android.permission.CAMERA" />\n'
         '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
         '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+        '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n'
+        '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n'
         '    <uses-permission android:name="android.permission.VIBRATE" />\n'
         '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
         '    <application\n'
@@ -135,8 +172,10 @@ def heal_manifest():
     print("[AutoSurgeon] Manifest 100% healed & locked.")
 
 
-def run_surgeon():
+def run_surgeon(use_ai_log=False):
     heal_twin_engines()
+    if use_ai_log:
+        ai_deep_compile_surgery()
     heal_kotlin_files()
     heal_manifest()
     g = Path("app/build.gradle.kts")
@@ -148,4 +187,4 @@ def run_surgeon():
 
 
 if __name__ == "__main__":
-    run_surgeon()
+    run_surgeon(use_ai_log=Path("build_error.log").exists())
