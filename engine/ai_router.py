@@ -567,3 +567,5 @@ class QuantumAIRoot:
                 text = re.sub(r"<[^>]+>", " ", text)
                 return re.sub(r"\s+", " ", text).strip()[:max_chars]
         except Exception:
+UniversalAIRouter = QuantumAIRoot
+OmniSupremeEngine = QuantumAIRoot
