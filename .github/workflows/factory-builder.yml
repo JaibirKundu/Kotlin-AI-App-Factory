@@ -79,6 +79,8 @@ jobs:
         run: |
           rm -rf app/build
           python3 -c "import pathlib, re; p=pathlib.Path('app/build.gradle.kts'); s=p.read_text(); s=re.sub(r'id\(\"org\.jetbrains\.kotlin\.android\"\)\s*', '', s); s=re.sub(r'kotlinOptions\s*\{[^}]*\}', '', s); p.write_text(s)"
+          python3 -c "import json, pathlib; bp=json.loads(pathlib.Path('.factory_state/last_blueprint.json').read_text()); lbl=bp.get('app_name','AI Studio App').replace('\"',''); perms='\n'.join(bp.get('caps',{}).get('permissions',['<uses-permission android:name=\"android.permission.INTERNET\" />'])); pathlib.Path('app/src/main/AndroidManifest.xml').write_text(f'<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://android.com\">\n{perms}\n<application android:allowBackup=\"false\" android:usesCleartextTraffic=\"true\" android:icon=\"@mipmap/ic_launcher\" android:roundIcon=\"@mipmap/ic_launcher_round\" android:label=\"{lbl}\" android:theme=\"@android:style/Theme.Material.NoActionBar\">\n<activity android:name=\".MainActivity\" android:exported=\"true\"><intent-filter><action android:name=\"android.intent.action.MAIN\"/><category android:name=\"android.intent.category.LAUNCHER\"/></intent-filter></activity>\n</application>\n</manifest>\n')"
+
           for attempt in 1 2; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
             if $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
