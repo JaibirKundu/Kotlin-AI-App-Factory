@@ -171,3 +171,5 @@ def run_factory(user_prompt: str):
     c.prep(pl)
     files = c.codegen(up, pl)
     for k, v in files.items():
+        (c.pkg_path / k).write_text(v, encoding="utf-8")
+        print(f" -> Wrote {k} ({len(v)} chars)")
