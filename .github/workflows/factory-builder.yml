@@ -38,24 +38,12 @@ jobs:
           elif command -v gradle >/dev/null 2>&1; then
             echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
           else
-            echo "Installing Gradle via official mirrors..."
             G_VER="8.12.1"
             curl -fsSL "https://gradle.org{G_VER}-bin.zip" -o /tmp/gradle.zip || \
             curl -fsSL "https://gradle-dn.com{G_VER}-bin.zip" -o /tmp/gradle.zip
             sudo unzip -q -o /tmp/gradle.zip -d /opt/gradle_latest
             echo "/opt/gradle_latest/gradle-${G_VER}/bin" >> "$GITHUB_PATH"
             echo "GRADLE_CMD=/opt/gradle_latest/gradle-${G_VER}/bin/gradle" >> "$GITHUB_ENV"
-          fi
-
-          SDK_MGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ -x "$SDK_MGR" ]; then
-            yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
-            MAX_SDK=$("$SDK_MGR" --list 2>/dev/null | grep -oE 'platforms;android-[0-9]+' | cut -d'-' -f2 | sort -rn | head -n 1)
-            T_SDK=${MAX_SDK:-36}
-            if [ "$T_SDK" -lt 36 ]; then T_SDK=36; fi
-            MAX_BT=$("$SDK_MGR" --list 2>/dev/null | grep -oE 'build-tools;[0-9]+\.[0-9]+\.[0-9]+' | cut -d';' -f2 | sort -Vr | head -n 1)
-            "$SDK_MGR" "platforms;android-$T_SDK" "build-tools;${MAX_BT:-36.0.0}" >/dev/null 2>&1 || true
-            echo "ANDROID_COMPILE_SDK=$T_SDK" >> "$GITHUB_ENV"
           fi
 
       - name: Clean Workspace Before New Prompt
@@ -68,7 +56,7 @@ jobs:
           mkdir -p .factory_state factory_state
           echo "Workspace 100% cleaned for fresh prompt!"
 
-      - name: Run Quantum Council (Multi-File AI Studio Engine)
+      - name: Run Google AI Studio Engine (Multi-File Architect)
         env:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
           FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
@@ -90,6 +78,7 @@ jobs:
           GRADLE_OPTS: "-Xmx4096m -Dorg.gradle.parallel=true -Dorg.gradle.caching=false"
         run: |
           rm -rf app/build
+          python3 -c "import pathlib, re; p=pathlib.Path('app/build.gradle.kts'); s=p.read_text(); s=re.sub(r'id\(\"org\.jetbrains\.kotlin\.android\"\)\s*', '', s); s=re.sub(r'kotlinOptions\s*\{[^}]*\}', '', s); p.write_text(s)"
           for attempt in 1 2; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
             if $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
