@@ -115,8 +115,32 @@ jobs:
             tail -n 35 build_error.log
             python3 -m engine.kalki_auto_healer || true
           done
-          echo "Activating Dynamic Prompt Fallback..."
-          python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'Custom AI App'))"
+                  echo "Activating Dynamic Prompt Fallback..."
+                  python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'Custom AI App'))"
+                  cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com" xmlns:tools="http://android.com">
+                  <uses-permission android:name="android.permission.INTERNET" />
+          <uses-permission android:name="android.permission.CAMERA" />
+          <uses-permission android:name="android.permission.RECORD_AUDIO" />
+          <uses-feature android:name="android.hardware.camera" android:required="false" />
+          <application
+          tools:replace="android:allowBackup,android:label,android:theme,android:usesCleartextTraffic"
+          android:allowBackup="false"
+          android:usesCleartextTraffic="true"
+          android:icon="@mipmap/ic_launcher"
+          android:roundIcon="@mipmap/ic_launcher_round"
+          android:label="AI Studio App"
+          android:theme="@android:style/Theme.Material.NoActionBar">
+          <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+          </intent-filter>
+          </activity>
+          </application>
+          </manifest>
+          EOF
           $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon
 
       - name: Publish Release APK & Auto-Delete Temp Files
