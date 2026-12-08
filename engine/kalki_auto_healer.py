@@ -67,7 +67,7 @@ Fix the broken file(s) completely and return valid JSON only.
 """
 
         print("[Auto-Healer] Diagnosing build failure via Quantum Swarm...")
-        response = self.root.generate_supreme(user_prompt, sys_prompt, temperature=0.1, json_mode=True, mode="swarm"
+        response = self.root.generate_supreme(user_prompt, sys_prompt, temperature=0.1, json_mode=True, mode="swarm")
 
         data = json.loads(response)
         fixed_files = data.get("fixed_files", {})
