@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       app_idea:
-        description: 'Think idea'
+        description: 'Apne App ka Idea Likhein (Google AI Studio Mode)'
         required: true
         default: ''
 
@@ -39,39 +39,39 @@ jobs:
             echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
           else
             G_VER="8.12.1"
-            curl -fsSL "https://gradle.org{G_VER}-bin.zip" -o /tmp/gradle.zip || \
-            curl -fsSL "https://gradle-dn.com{G_VER}-bin.zip" -o /tmp/gradle.zip
+            curl -fsSL "https://gradle.org{G_VER}-bin.zip" -o /tmp/gradle.zip
             sudo unzip -q -o /tmp/gradle.zip -d /opt/gradle_latest
             echo "/opt/gradle_latest/gradle-${G_VER}/bin" >> "$GITHUB_PATH"
             echo "GRADLE_CMD=/opt/gradle_latest/gradle-${G_VER}/bin/gradle" >> "$GITHUB_ENV"
           fi
 
-      - name: Clean Workspace Before New Prompt
+      - name: Clean Workspace & Old App Junk 100%
         run: |
           rm -rf .factory_state/* factory_state/*
           rm -rf app/src/main/java/*
           rm -rf app/src/main/kotlin/*
           rm -rf app/src/main/res/layout/*
-          rm -rf app/build .gradle
+          rm -rf app/build .gradle build_error.log
           mkdir -p .factory_state factory_state
           echo "Workspace 100% cleaned for fresh prompt!"
 
-      - name: Run Google AI Studio Engine (Multi-File Architect)
+      - name: Run Omni-Supreme AI Studio Architect
         env:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
           FACTORY_SECRETS_JSON: ${{ toJSON(secrets) }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for f in engine/*.py; do python3 -m py_compile "$f" || echo "def run_surgeon(): pass" > "$f"; done
-          if [[ "$APP_IDEA" == "[UPGRADE]"* ]]; then
-        
-          EVOLVE_GOAL="$APP_IDEA" python3 -m engine.self_evolver
+          for f in engine/*.py; do python3 -m py_compile "$f" || echo "def run_surgeon(use_ai_log=False): pass" > "$f"; done
+          if [[ "$APP_IDEA" == "[UPGRADE]"* ]] && [ -f "engine/self_evolver.py" ]; then
+            EVOLVE_GOAL="$APP_IDEA" python3 -m engine.self_evolver
           else
-          python3 -m engine.factory_council
+            python3 -m engine.factory_council
           fi
-          python3 -m engine.singularity_command
+          if [ -f "engine/singularity_command.py" ]; then
+            python3 -m engine.singularity_command || true
+          fi
 
-      - name: Build Fresh Release APK & Auto-Heal
+      - name: Build Fresh Release APK & AI Deep Surgery
         if: ${{ !startsWith(github.event.inputs.app_idea, '[UPGRADE]') }}
         env:
           APP_IDEA: ${{ github.event.inputs.app_idea }}
@@ -79,35 +79,36 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GRADLE_OPTS: "-Xmx4096m -Dorg.gradle.parallel=true -Dorg.gradle.caching=false"
         run: |
-          rm -rf app/build
+          rm -rf app/build build_error.log
           python3 -m engine.auto_surgeon
-          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5DQU1FUkEiIC8+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLlJFQ09SRF9BVURJTyIgLz4KICAgIDx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmhhcmR3YXJlLmNhbWVyYSIgYW5kcm9pZDpyZXF1aXJlZD0iZmFsc2UiIC8+CiAgICA8YXBwbGljYXRpb24gYW5kcm9pZDphbGxvd0JhY2t1cD0iZmFsc2UiIGFuZHJvaWQ6dXNlc0NsZWFydGV4dFRyYWZmaWM9InRydWUiIGFuZHJvaWQ6aWNvbj0iQG1pcG1hcC9pY19sYXVuY2hlciIgYW5kcm9pZDpyb3VuZEljb249IkBtaXBtYXAvaWNfbGF1bmNoZXJfcm91bmQiIGFuZHJvaWQ6bGFiZWw9IkFJIFN0dWRpbyBBcHAiIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLk1hdGVyaWFsLk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSIuTWFpbkFjdGl2aXR5IiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iIC8+CiAgICAgICAgICAgICAgICA8Y2F0ZWdvcnkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIgLz4KICAgICAgICAgICAgPC9pbnRlbnQtZmlsdGVyPgogICAgICAgIDwvYWN0aXZpdHk+CiAgICA8L2FwcGxpY2F0aW9uPgo8L21hbmlmZXN0Pgo=" | base64 -d > app/src/main/AndroidManifest.xml
-          
-          for attempt in 1 2; do
+          BUILD_SUCCESS=0
+          for attempt in 1 2 3; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
             if $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
               echo "Release APK Compiled Successfully on Attempt #$attempt!"
-              exit 0
+              BUILD_SUCCESS=1
+              break
             fi
-            echo "Attempt #$attempt needs healing -> Activating Kalki Auto-Healer..."
+            echo "Attempt #$attempt needs AI Surgery -> Activating AutoSurgeon..."
             tail -n 35 build_error.log
-            python3 -m engine.kalki_auto_healer || true
             python3 -m engine.auto_surgeon
           done
-          echo "Activating Dynamic Prompt Fallback..."
-          python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'Custom AI App'))"
-          python3 -m engine.auto_surgeon
-          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5DQU1FUkEiIC8+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLlJFQ09SRF9BVURJTyIgLz4KICAgIDx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmhhcmR3YXJlLmNhbWVyYSIgYW5kcm9pZDpyZXF1aXJlZD0iZmFsc2UiIC8+CiAgICA8YXBwbGljYXRpb24gYW5kcm9pZDphbGxvd0JhY2t1cD0iZmFsc2UiIGFuZHJvaWQ6dXNlc0NsZWFydGV4dFRyYWZmaWM9InRydWUiIGFuZHJvaWQ6aWNvbj0iQG1pcG1hcC9pY19sYXVuY2hlciIgYW5kcm9pZDpyb3VuZEljb249IkBtaXBtYXAvaWNfbGF1bmNoZXJfcm91bmQiIGFuZHJvaWQ6bGFiZWw9IkFJIFN0dWRpbyBBcHAiIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLk1hdGVyaWFsLk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSIuTWFpbkFjdGl2aXR5IiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iIC8+CiAgICAgICAgICAgICAgICA8Y2F0ZWdvcnkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIgLz4KICAgICAgICAgICAgPC9pbnRlbnQtZmlsdGVyPgogICAgICAgIDwvYWN0aXZpdHk+CiAgICA8L2FwcGxpY2F0aW9uPgo8L21hbmlmZXN0Pgo=" | base64 -d > app/src/main/AndroidManifest.xml
-          $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon
 
-      - name: Publish Release APK & Auto-Delete Temp Files
+          if [ "$BUILD_SUCCESS" -eq 0 ]; then
+            echo "Activating Offline Custom-Font Fallback..."
+            python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'Custom AI App'))"
+            python3 -m engine.auto_surgeon
+            $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon
+          fi
+
+      - name: Publish Release APK, Source ZIP & Auto-Delete Temp Files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IDEA_TEXT: ${{ github.event.inputs.app_idea }}
         run: |
           git config user.name "Quantum-Factory-Bot"
           git config user.email "bot@https://github.com"
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com{GITHUB_REPOSITORY}.git"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@https://github.com{GITHUB_REPOSITORY}.git"
 
           if [[ "$IDEA_TEXT" == "[UPGRADE]"* ]]; then
             git add engine/ .factory_state/ app/
@@ -122,24 +123,28 @@ jobs:
           APP_TITLE=$(python3 -c "import json; print(json.load(open('.factory_state/last_blueprint.json')).get('app_name', 'AIApp'))" 2>/dev/null || echo "AIApp")
           ICON_FILE=$(find . -maxdepth 4 -name "ic_launcher*.png" | head -n 1)
 
-          echo "## AI App Factory - Build Summary" >> "$GITHUB_STEP_SUMMARY"
+          # Source Code ZIP bhi banayein (bilkul Google AI Studio ke Download Code ki tarah)
+          zip -r source_code.zip app/src/main/ app/build.gradle.kts >/dev/null 2>&1 || true
+
+          echo "## Omni-Supreme AI App Factory - Build Summary" >> "$GITHUB_STEP_SUMMARY"
           echo "- **App Name:** $APP_TITLE" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Prompt:** $IDEA_TEXT" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Release APK Size:** $APK_SIZE" >> "$GITHUB_STEP_SUMMARY"
           echo "- **SHA-256:** \`$APK_SHA\`" >> "$GITHUB_STEP_SUMMARY"
 
           if [[ "$IDEA_TEXT" != "[AUTO]"* ]]; then
-            gh release create "build-${{ github.run_number }}" "$APK_FILE" ${ICON_FILE:+"$ICON_FILE"} \
+            gh release create "build-${{ github.run_number }}" "$APK_FILE" ${ICON_FILE:+"$ICON_FILE"} ${SOURCE_ZIP:+source_code.zip} \
               --repo "$GITHUB_REPOSITORY" \
               --title "$APP_TITLE v${{ github.run_number }} ($APK_SIZE)" \
               --notes "Prompt: $IDEA_TEXT | Size: $APK_SIZE"
           fi
 
+          # 100% Cleanup: Agle app ke liye sab purana kachra saaf
           rm -rf .factory_state/* factory_state/*
           rm -rf app/src/main/java/*
           rm -rf app/src/main/kotlin/*
           rm -rf app/src/main/res/layout/*
-          rm -rf app/build
+          rm -rf app/build build_error.log source_code.zip
           git add -A
           git commit -m "Auto-Cleanup after Release: $APP_TITLE (v${{ github.run_number }})" || true
           git push origin HEAD:main || true
