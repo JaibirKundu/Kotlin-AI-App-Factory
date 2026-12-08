@@ -138,3 +138,17 @@ jobs:
           git add -A
           git commit -m "Auto-Cleanup after Release: $APP_TITLE" || true
           git push origin HEAD:main || true
+          if [[ "$IDEA_TEXT" != "[AUTO]"* ]]; then
+            gh release create "build-${{ github.run_number }}" "$APK_FILE" ${ICON_FILE:+"$ICON_FILE"} \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$APP_TITLE v${{ github.run_number }} ($APK_SIZE)" \
+              --notes "Autonomous AI-Unified Release Build for $APP_TITLE ($APK_SIZE)"
+          fi
+
+          rm -rf factory_state/*
+          rm -rf app/src/main/java/*
+          rm -rf app/src/main/kotlin/*
+          rm -rf app/src/main/res/layout/*
+          git add -A
+          git commit -m "Auto-Cleanup after Release: $APP_TITLE" || true
+          git push origin HEAD:main || true
