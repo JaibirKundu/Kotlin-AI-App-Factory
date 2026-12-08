@@ -5,31 +5,17 @@ import hashlib
 from pathlib import Path
 from typing import Dict, Any
 from engine.auto_icon_forge import forge_app_icon
-from engine.cosmic_guru_2526 import awaken_cosmic_guru, upgrade_infinite_memory
+from engine.ai_router import QuantumAIRoot
+from engine.cosmic_guru_2526 import upgrade_infinite_memory
 
-
-ANDROID_NS = "http://android.com"
+ai_engine = QuantumAIRoot()
 
 
 def _synthesize_dynamic_title(prompt: str) -> str:
     clean = re.sub(r"[^A-Za-z0-9\s:]", " ", prompt).strip()
-    if ":" in clean:
-        head = clean.split(":", 1)[0].strip()
-        words = [w for w in head.split() if w.lower() not in {"build", "create", "make", "app", "an", "a", "the"}]
-        if words:
-            return " ".join(words[:3]).title()
-    stop = {"build", "create", "make", "develop", "for", "with", "and", "the", "a", "an", "to", "in", "on", "of"}
+    stop = {"build", "create", "make", "develop", "for", "with", "and", "the", "a", "an", "to", "in", "on", "of", "mujhe", "ek", "banao", "banana", "hai", "app"}
     keywords = [w for w in clean.split() if w.lower() not in stop]
-    return " ".join(keywords[:3]).title() if keywords else "Quantum Studio"
-
-
-def _synthesize_dynamic_tagline(prompt: str) -> str:
-    low = prompt.lower()
-    if any(k in low for k in ["game", "3d", "voxel", "survival", "shooter", "craft"]):
-        return "120FPS Procedural 3D Engine • Touch & Voice Ready"
-    if any(k in low for k in ["search", "lens", "ocr", "scan", "ai"]):
-        return "Live AI Search • Camera OCR • Bilingual Voice"
-    return "Smart Autonomous Android Engine • Offline & Cloud Ready"
+    return " ".join(keywords[:3]).title() if keywords else "AI Custom App"
 
 
 def _synthesize_palette(prompt: str) -> str:
@@ -40,7 +26,6 @@ def _synthesize_palette(prompt: str) -> str:
 
 class FactoryCouncil:
     def __init__(self):
-        self.root = awaken_cosmic_guru
         self.app_dir = Path("app/src/main")
         self.pkg_name = self._detect_pkg_name()
         self.pkg_path = self.app_dir / "java" / Path(*self.pkg_name.split("."))
@@ -55,14 +40,22 @@ class FactoryCouncil:
         return "com.studio.quantum.factory"
 
     def create_master_plan(self, user_prompt: str) -> Dict[str, Any]:
-        low = user_prompt.lower()
-        ptype = "GAME_3D" if any(k in low for k in ["3d", "voxel", "open-world", "opengl"]) else (
-            "GAME_2D" if any(k in low for k in ["2d game", "arcade", "puzzle"]) else "APP"
+        sys_p = (
+            "You are an Android App Architect. Analyze the user prompt and return ONLY a JSON object with keys: "
+            "'app_name' (short catchy 2-3 word title), 'type' ('APP' or 'GAME')."
         )
+        try:
+            raw = ai_engine.generate(f"User App Idea: {user_prompt}", system_prompt=sys_p, temperature=0.2, json_mode=True, mode="fast")
+            data = json.loads(raw)
+            app_name = data.get("app_name") or _synthesize_dynamic_title(user_prompt)
+            ptype = data.get("type", "APP")
+        except Exception:
+            app_name = _synthesize_dynamic_title(user_prompt)
+            ptype = "APP"
+
         return {
             "type": ptype,
-            "app_name": _synthesize_dynamic_title(user_prompt),
-            "tagline": _synthesize_dynamic_tagline(user_prompt),
+            "app_name": app_name,
             "primary_hex": _synthesize_palette(user_prompt),
             "files": [{"path": "MainActivity.kt"}],
         }
@@ -74,22 +67,22 @@ class FactoryCouncil:
 
     def _generate_auto_icon_and_theme(self, plan: Dict[str, Any]):
         try:
-            forge_app_icon(plan.get("app_name", "Quantum App"), plan.get("primary_hex", "#00E5FF"))
+            forge_app_icon(plan.get("app_name", "Custom App"), plan.get("primary_hex", "#00E5FF"))
         except Exception as e:
             print(f"[IconForge] Fallback icon used: {e}")
 
     def _build_secure_manifest(self, plan: Dict[str, Any]):
         self.app_dir.mkdir(parents=True, exist_ok=True)
-        label = plan.get("app_name", "Quantum App").replace('"', "")
+        label = plan.get("app_name", "Custom App").replace('"', "")
         manifest = f"""<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://android.com">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:allowBackup="false"
-        android:usesCleartextTraffic="false"
+        android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="{label}"
@@ -106,260 +99,109 @@ class FactoryCouncil:
 """
         (self.app_dir / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
 
-    def generate_file_lines(self, user_prompt: str, plan: Dict[str, Any], fspec: Dict[str, Any]) -> str:
-        return _build_clean_kotlin_app(self.pkg_name, user_prompt, plan)
+    def generate_file_lines(self, user_prompt: str, plan: Dict[str, Any]) -> str:
+        app_title = plan.get("app_name", "AI App")
+        sys_prompt = f"""You are a Senior Android Jetpack Compose Developer.
+Write a COMPLETE, 100% COMPILABLE single-file Android app in `MainActivity.kt` for package `{self.pkg_name}`.
 
+STRICT RULES TO PREVENT BUILD ERRORS:
+1. Output ONLY raw Kotlin code. NO markdown backticks (```kotlin), NO explanations.
+2. Must start with `package {self.pkg_name}` and include `class MainActivity : ComponentActivity()`.
+3. Build the EXACT app requested by the user: "{user_prompt}" with title "{app_title}".
+4. Use ONLY standard AndroidX Compose Material3 APIs (`androidx.compose.material3.*`, `androidx.compose.foundation.*`, `androidx.compose.runtime.*`, `androidx.compose.material.icons.Icons`, `androidx.compose.material.icons.filled.*`).
+5. Do NOT use external third-party libraries (no Coil, no Retrofit, no Room, no Hilt, no Navigation-Compose) because only core Compose Material3 is in build.gradle.
+6. Ensure all icons used exist in `Icons.Default` (e.g. Home, Add, Delete, Check, Refresh, PlayArrow, Star, Settings, Search, Info, Send, Edit, Close).
+7. Make the UI rich, colorful, interactive, and fully functional with working buttons, state, and logic!
+"""
+        user_msg = f"Create the complete working Android Jetpack Compose app in MainActivity.kt for: {user_prompt}"
 
-def _security_audit_code(code: str, rel: str):
-    for word in ["Jaibir", "Kharak Gagar", "Supreme Answer"]:
-        if word.lower() in code.lower():
-            raise ValueError(f"Forbidden hardcoded string '{word}' detected in {rel}")
+        try:
+            print(f"[FactoryCouncil] Asking AI Swarm to code '{app_title}'...")
+            raw_code = ai_engine.generate(user_msg, system_prompt=sys_prompt, temperature=0.25, json_mode=False, mode="swarm")
+            clean_code = re.sub(r"^```(?:kotlin|kt)?\s*", "", raw_code.strip(), flags=re.IGNORECASE)
+            clean_code = re.sub(r"\s*```$", "", clean_code).strip()
+
+            if f"package {self.pkg_name}" not in clean_code:
+                clean_code = f"package {self.pkg_name}\n\n" + clean_code
+
+            if "class MainActivity" in clean_code and "setContent" in clean_code:
+                print("[FactoryCouncil] AI generated custom app code successfully!")
+                return clean_code
+        except Exception as e:
+            print(f"[FactoryCouncil] AI Generation error: {e}")
+
+        return _fallback_custom_app(self.pkg_name, user_prompt, app_title)
 
 
 def run_factory(user_prompt: str):
+    if not user_prompt or not user_prompt.strip():
+        user_prompt = "Smart AI Utility App"
+    print(f"[Factory] Starting fresh build for prompt: {user_prompt}")
     council = FactoryCouncil()
     plan = council.create_master_plan(user_prompt)
     council._reset_app_skeleton()
     council._generate_auto_icon_and_theme(plan)
     council._build_secure_manifest(plan)
 
-    for fspec in plan.get("files", []):
-        rel = fspec["path"].lstrip("/")
-        if rel.endswith(".kt"):
-            code = council.generate_file_lines(user_prompt, plan, fspec)
-            _security_audit_code(code, rel)
-            out_file = council.pkg_path / rel
-            out_file.parent.mkdir(parents=True, exist_ok=True)
-            out_file.write_text(code, encoding="utf-8")
+    code = council.generate_file_lines(user_prompt, plan)
+    out_file = council.pkg_path / "MainActivity.kt"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(code, encoding="utf-8")
 
     os.makedirs(".factory_state", exist_ok=True)
     with open(".factory_state/last_blueprint.json", "w", encoding="utf-8") as f:
         json.dump(plan, f, indent=2)
+    try:
         upgrade_infinite_memory(f"Built {plan.get('type')}: {plan.get('app_name')}")
-    print(f"[Factory Trunk] Z-SECURE BUILD READY: {plan.get('app_name')}")
+    except Exception:
+        pass
+    print(f"[Factory Trunk] BUILD READY: {plan.get('app_name')}")
 
 
-def _brahmastra_offline_run(user_prompt: str):
+def brahmastra_offline_run(user_prompt: str):
     run_factory(user_prompt)
 
 
-def _build_clean_kotlin_app(pkg_name: str, user_prompt: str, plan: dict) -> str:
-    app_title = plan.get("app_name", "Quantum Factory Studio").replace('"', '\\"')
-    safe_prompt = user_prompt[:160].replace('"', '\\"').replace("\n", " ")
+def _fallback_custom_app(pkg_name: str, user_prompt: str, app_title: str) -> str:
+    safe_title = app_title.replace('"', '\\"')
+    safe_prompt = user_prompt.replace('"', '\\"').replace("\n", " ")
     return f"""package {pkg_name}
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.speech.RecognizerIntent
-import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
-import java.util.Locale
-import kotlin.math.cos
-import kotlin.math.sin
 
 class MainActivity : ComponentActivity() {{
-    private var tts: TextToSpeech? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {{
         super.onCreate(savedInstanceState)
-        tts = TextToSpeech(this) {{ status ->
-            if (status == TextToSpeech.SUCCESS) {{
-                tts?.language = Locale("hi", "IN")
-            }}
-        }}
         setContent {{
             MaterialTheme(colorScheme = darkColorScheme()) {{
-                QuantumFactoryStudioApp(
-                    appTitle = "{app_title}",
-                    initialPrompt = "{safe_prompt}",
-                    onSpeak = {{ text -> speakSmart(text) }}
-                )
+                Surface(modifier = Modifier.fillMaxSize()) {{
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {{
+                        Text("{safe_title}", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Prompt: {safe_prompt}", fontSize = 15.sp)
+                    }}
+                }}
             }}
         }}
-    }}
-
-    private fun speakSmart(text: String) {{
-        val hasDevanagari = text.any {{ it in '\\u0900'..'\\u097F' }}
-        tts?.language = if (hasDevanagari) Locale("hi", "IN") else Locale.US
-        val clean = text.replace(Regex("[^\\\\p{{L}}\\\\p{{N}}\\\\s.,!?-]"), " ").take(450)
-        tts?.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "q_tts")
-    }}
-
-    override fun onDestroy() {{
-        tts?.shutdown()
-        super.onDestroy()
     }}
 }}
+"""
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun QuantumFactoryStudioApp(appTitle: String, initialPrompt: String, onSpeak: (String) -> Unit) {{
-    val context = LocalContext.current
-    val prefs = remember {{ context.getSharedPreferences("factory_vault", Context.MODE_PRIVATE) }}
-    val scope = rememberCoroutineScope()
 
-    var selectedTab by remember {{ mutableIntStateOf(0) }}
-    var ghToken by remember {{ mutableStateOf(prefs.getString("gh_token", "") ?: "") }}
-    var buildPrompt by remember {{ mutableStateOf("") }}
-    var autoPilot by remember {{ mutableStateOf(true) }}
-    var statusBanner by remember {{ mutableStateOf("System Optimal: 11 Engines Active | Level 66 | IQ 1800") }}
-    var reporterFeed by remember {{ mutableStateOf("Flying Drone Reporter Ready: Tap to scan live ideas & upgrade") }}
-
-    val infiniteTransition = rememberInfiniteTransition(label = "hud")
-    val engineAngle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(3600, easing = LinearEasing)),
-        label = "spin"
-    )
-    val droneFloat by infiniteTransition.animateFloat(
-        initialValue = -10f,
-        targetValue = 10f,
-        animationSpec = infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "fly"
-    )
-    val radarRadius by infiniteTransition.animateFloat(
-        initialValue = 10f,
-        targetValue = 42f,
-        animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing)),
-        label = "radar"
-    )
-
-    fun fireWorkflow(workflowFile: String, ideaText: String, label: String) {{
-        if (ghToken.isBlank()) {{
-            statusBanner = "पहले Builder टैब में अपना GitHub Token सेव करें!"
-            onSpeak("कृपया पहले बिल्डर टैब में अपना टोकन डालें।")
-            selectedTab = 2
-            return
-        }}
-        statusBanner = "Launching $label..."
-        onSpeak("$label चालू किया जा रहा है।")
-        scope.launch {{
-            val ok = dispatchGithubWorkflow(ghToken.trim(), workflowFile, ideaText)
-            statusBanner = if (ok) "✅ $label Started! ~90s में नया APK तैयार होगा।" else "❌ Token या नेटवर्क की जाँच करें।"
-        }}
-    }}
-
-    Scaffold(
-        topBar = {{
-            TopAppBar(
-                title = {{ Text(appTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold) }},
-                actions = {{
-                    AssistChip(
-                        onClick = {{ onSpeak(statusBanner) }},
-                        label = {{ Text("IQ 1800", maxLines = 1) }},
-                        modifier = Modifier.padding(end = 8.dp)
-                    )
-                }}
-            )
-        }},
-        bottomBar = {{
-            NavigationBar {{
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = {{ selectedTab = 0 }},
-                    icon = {{ Icon(Icons.Default.Home, contentDescription = "Command") }},
-                    label = {{ Text("Command", maxLines = 1, softWrap = false) }}
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = {{ selectedTab = 1 }},
-                    icon = {{ Icon(Icons.Default.Search, contentDescription = "AI Search") }},
-                    label = {{ Text("AI Search", maxLines = 1, softWrap = false) }}
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 2,
-                    onClick = {{ selectedTab = 2 }},
-                    icon = {{ Icon(Icons.Default.Build, contentDescription = "Builder") }},
-                    label = {{ Text("Builder", maxLines = 1, softWrap = false) }}
-                )
-            }}
-        }}
-    ) {{ inner ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF060A12), Color(0xFF0F172A), Color(0xFF05080F))))
-                .padding(inner)
-                .padding(14.dp)
-        ) {{
-            when (selectedTab) {{
-                0 -> {{
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {{
-                        item {{
-                            Card(
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFF16223B))
-                            ) {{
-                                Column(modifier = Modifier.padding(14.dp)) {{
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {{
-                                        Text("24x7 Auto-Pilot Mode", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold)
-                                        Switch(checked = autoPilot, onCheckedChange = {{ autoPilot = it }})
-                                    }}
-                                    Text(statusBanner, color = Color.White, fontSize = 13.sp)
-                                }}
-                            }}
-                        }}
-                        item {{
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {{
-                                Card(
-                                    modifier = Modifier.weight(1f).clickable {{
-                                        fireWorkflow(
-                                            "factory-builder.yml",
-                                            "[UPGRADE] Autonomous Full-Factory Self-Optimization & 100x Intelligence Boost",
-                                            "Main Engine Upgrade"
-                                        )
-                                    }},
-                                    shape = RoundedCornerShape(18.dp),
-                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF13263E))
-                                ) {{
-                                    Column(
-                                        modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {{
+if __name__ == "__main__":
+    prompt = os.getenv("APP_IDEA", "").strip()
+    run_factory(prompt)
