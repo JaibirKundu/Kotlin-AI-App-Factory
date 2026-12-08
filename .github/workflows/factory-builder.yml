@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 40
 
     steps:
-      - name: Quantum Zero-Version Setup, Auto-Latest Gradle & Future SDK
+      - name: Quantum Zero-Version Setup & Safe Gradle Check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GRADLE_OPTS: "-Xmx4096m -Dfile.encoding=UTF-8"
@@ -31,12 +31,24 @@ jobs:
           git fetch --depth=1 origin "$GITHUB_REF"
           git checkout -f FETCH_HEAD
           python3 -m pip install --upgrade --quiet pip -r requirements.txt
-          G_URL="https://gradle.org"
-          G_DL=$(python3 -c "import requests; print(requests.get('$G_URL', timeout=15).json()['downloadUrl'])")
-          curl -sL "$G_DL" -o /tmp/gradle.zip
-          sudo unzip -q -o /tmp/gradle.zip -d /opt/gradle_latest
-          G_BIN=$(find /opt/gradle_latest -maxdepth 2 -name gradle -type f | head -n 1)
-          echo "$(dirname "$G_BIN")" >> "$GITHUB_PATH"
+
+          # Safe Gradle Setup (Uses local wrapper or pre-installed gradle if gradle.org is down)
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            echo "GRADLE_CMD=./gradlew" >> "$GITHUB_ENV"
+          elif command -v gradle >/dev/null 2>&1; then
+            echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
+          else
+            G_DL=$(python3 -c "import requests; print(requests.get('https://gradle.org', timeout=15).json().get('downloadUrl', ''))" 2>/dev/null || echo "")
+            if [ -n "$G_DL" ]; then
+              curl -sL "$G_DL" -o /tmp/gradle.zip
+              sudo unzip -q -o /tmp/gradle.zip -d /opt/gradle_latest
+              G_BIN=$(find /opt/gradle_latest -maxdepth 2 -name gradle -type f | head -n 1)
+              echo "$(dirname "$G_BIN")" >> "$GITHUB_PATH"
+            fi
+            echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
+          fi
+
           SDK_MGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ -x "$SDK_MGR" ]; then
             yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
@@ -81,16 +93,17 @@ jobs:
           rm -rf app/build
           for attempt in 1 2; do
             echo "=== Fresh Release Build Attempt #$attempt ==="
-            if gradle clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
+            if $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon > build_error.log 2>&1; then
               echo "Release APK Compiled Successfully on Attempt #$attempt!"
               exit 0
             fi
             echo "Attempt #$attempt needs healing -> Activating Kalki Auto-Healer..."
+            cat build_error.log | tail -n 30
             python3 -m engine.kalki_auto_healer || true
           done
           echo "Activating Guaranteed Clean Fallback..."
           python3 -c "import os; from engine.factory_council import brahmastra_offline_run; brahmastra_offline_run(os.environ.get('APP_IDEA', 'App'))"
-          gradle clean assembleRelease --no-build-cache --no-daemon
+          $GRADLE_CMD clean assembleRelease --no-build-cache --no-daemon
 
       - name: Publish Release APK & Auto-Delete All Temporary App Files
         env:
