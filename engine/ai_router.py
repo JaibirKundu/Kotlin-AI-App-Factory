@@ -369,6 +369,20 @@ class QuantumAIRoot:
             "perplexity": lambda p, s, tm, jm: self._openai_compat(URLS["perplexity_chat"], self.key_pools["perplexity"], ["sonar-reasoning-pro", "sonar-pro"], p, s, tm, jm),
             "cohere": lambda p, s, tm, jm: self._run_cohere(p, s, tm, jm),
             "github": lambda p, s, tm, jm: self._openai_compat(URLS["github_chat"], self.key_pools["github"], self._discover_live("github"), p, s, tm, jm),
+            "hf": lambda p, s, tm, jm: self._openai_compat(URLS["hf_chat"], self.key_pools["hf"], ["Qwen/Qwen2.5-Coder-32B-Instruct", "deepseek-ai/DeepSeek-R1"], p, s, tm, jm),
+        }
+        try:
+            fn = runners[name]
+            raw = fn(prompt, sys_p, temp, json_mode)
+            completed = self._auto_complete_if_cut(raw, prompt, sys_p, temp, json_mode, fn)
+            clean = self._repair_json(completed, json_mode)
+            if clean:
+                self._record_performance(name, int((time.time() - t0) * 1000), success=True)
+                return name, clean
+            raise RuntimeError("Invalid output")
+        except Exception:
+            self._record_performance(name, int((time.time() - t0) * 1000), success=False)
+            raise
 
 
     def _keyless_immortal_shield(self, prompt, system_prompt, temperature, json_mode):
