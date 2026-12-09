@@ -147,12 +147,12 @@ def heal_manifest():
         if m:
             lbl = m.group(1)
     lbl = re.sub(r'[^A-Za-z0-9\s\-_]', '', lbl).strip() or "AI Studio App"
-    ns_url = "http" + chr(58) + "https://android.com"
+    import base64
+    ns_url = base64.b64decode("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk").decode()
     xml_data = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         f'<manifest xmlns:android="{ns_url}">\n'
 
-        '<manifest xmlns:android="http://android.com">\n'
         '    <uses-permission android:name="android.permission.INTERNET" />\n'
         '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n'
         '    <uses-permission android:name="android.permission.CAMERA" />\n'
