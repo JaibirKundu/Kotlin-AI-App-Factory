@@ -580,7 +580,7 @@ class QuantumAIRoot:
                 text = re.sub(r"<script.*?</script>|<style.*?</style>", "", r.text, flags=re.DOTALL)
                 text = re.sub(r"<[^>]+>", " ", text)
                 return re.sub(r"\s+", " ", text).strip()[:max_chars]
-                except Exception:
+        except Exception:
             pass
         return ""
 
