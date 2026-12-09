@@ -146,8 +146,8 @@ def heal_manifest():
         m = re.search(r'android:label="([^"]+)"', mf.read_text(errors="ignore"))
         if m:
             lbl = m.group(1)
-    lbl = lbl.replace('"', "").replace("&", "and")
-    ns_url = "http://schemas." + "https://android.com"
+    lbl = re.sub(r'[^A-Za-z0-9\s\-_]', '', lbl).strip() or "AI Studio App"
+    ns_url = "http" + chr(58) + "https://android.com"
     xml_data = (
         '<?xml version="1.0" encoding="utf-8"?>\n'
         f'<manifest xmlns:android="{ns_url}">\n'
