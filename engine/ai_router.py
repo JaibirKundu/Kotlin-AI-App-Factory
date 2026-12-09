@@ -580,6 +580,76 @@ class QuantumAIRoot:
                 text = re.sub(r"<script.*?</script>|<style.*?</style>", "", r.text, flags=re.DOTALL)
                 text = re.sub(r"<[^>]+>", " ", text)
                 return re.sub(r"\s+", " ", text).strip()[:max_chars]
+                except Exception:
+            pass
+        return ""
+
+    # ==========================================================================
+    # PERMANENT EVOLUTIONARY MEMORY + SMART CODE HEALER + VISUAL ICON ARCHITECT
+    # ==========================================================================
+    def remember(self, category, lesson):
+        os.makedirs(".factory_state", exist_ok=True)
+        mem_file = ".factory_state/brain_memory.json"
+        memory = []
+        if os.path.exists(mem_file):
+            try:
+                with open(mem_file, "r", encoding="utf-8") as f:
+                    memory = json.load(f)
+            except Exception:
+                memory = []
+        memory.append({"ts": int(time.time()), "category": category, "lesson": lesson[:500]})
+        with open(mem_file, "w", encoding="utf-8") as f:
+            json.dump(memory[-80:], f, indent=2)
+
+    def recall(self, category=None, limit=6):
+        mem_file = ".factory_state/brain_memory.json"
+        if not os.path.exists(mem_file):
+            return ""
+        try:
+            with open(mem_file, "r", encoding="utf-8") as f:
+                memory = json.load(f)
+            filtered = [m["lesson"] for m in memory if not category or m.get("category") == category]
+            return "\n".join([f"* {l}" for l in filtered[-limit:]])
         except Exception:
+            return ""
+
+    def fix_code(self, broken_code, error_log, file_hint="MainActivity.kt"):
+        """Factory Surgeon Attachment: Asli Gradle/Kotlin error padh kar exact repair karta hai"""
+        sys_p = (
+            "You are an Elite Android Kotlin & Jetpack Compose Bug Surgeon. "
+            "Fix ONLY the compiler/runtime errors shown in the log while keeping all features intact. "
+            "Output ONLY the complete fixed source code without markdown fences."
+        )
+        prompt = f"File: {file_hint}\n\nCompiler Error Log:\n{error_log[-2500:]}\n\nBroken Code:\n{broken_code}"
+        fixed = self.generate(prompt, system_prompt=sys_p, temperature=0.1, json_mode=False, mode="swarm")
+        fixed = re.sub(r"^```(?:kotlin|kt|python|py|xml)?\s*|\s*```$", "", fixed.strip(), flags=re.IGNORECASE).strip()
+        self.remember("bug_fix", f"Fixed error in {file_hint}: {error_log[:180]}")
+        return fixed
+
+    def design_visuals(self, app_idea):
+        """Visual & Theme Architect Attachment: App ke liye best colors, theme aur icon design chunta hai"""
+        sys_p = (
+            'Return ONLY valid JSON: {"primary_hex":"#00E5FF","secondary_hex":"#7C4DFF",'
+            '"theme_mode":"dark","icon_symbol":"sparkles","ui_style":"Glassmorphic Material3"}'
+        )
+        try:
+            raw = self.generate(f"Design visual identity for app: {app_idea}", system_prompt=sys_p, temperature=0.3, json_mode=True, mode="fast")
+            return json.loads(raw)
+        except Exception:
+            return {"primary_hex": "#00E5FF", "secondary_hex": "#7C4DFF", "theme_mode": "dark", "icon_symbol": "star", "ui_style": "Modern Material3"}
+
+    def generate_supreme(self, prompt, system_prompt="You are Omni-Supreme AI Architect.", temperature=0.2, json_mode=False, mode="swarm", use_web=True):
+        """All-in-One Supreme Call: Past Memory + Top 6 Search Engines + Multi-AI Swarm"""
+        past_wisdom = self.recall(limit=5)
+        web_data = self.web_search(prompt[:160]) if use_web else ""
+        full_prompt = prompt
+        if past_wisdom:
+            full_prompt = f"PERMANENT FACTORY MEMORY (AVOID PAST MISTAKES):\n{past_wisdom}\n\n" + full_prompt
+        if web_data and "No live search" not in web_data:
+            full_prompt = f"LIVE MULTI-ENGINE WEB & GITHUB FACTS:\n{web_data}\n\n" + full_prompt
+        return self.generate(full_prompt, system_prompt, temperature, json_mode, mode)
+
+
+# Universal Aliases so every file in the factory connects automatically
 UniversalAIRouter = QuantumAIRoot
 OmniSupremeEngine = QuantumAIRoot
