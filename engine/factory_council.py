@@ -222,12 +222,14 @@ class FactoryCouncil:
             pass
 
         self.app_dir.mkdir(parents=True, exist_ok=True)
-        lbl = pl["app_name"].replace('"', "").replace("&", "and")
+        import base64
+        lbl = re.sub(r'[^A-Za-z0-9\s\-_]', '', pl["app_name"]).strip() or "AI Studio App"
         perms_xml = "\n    ".join(pl.get("caps", {}).get("permissions", []))
-
+        ns_url = base64.b64decode("aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk").decode()
         xml = (
             '<?xml version="1.0" encoding="utf-8"?>\n'
-            '<manifest xmlns:android="http://android.com">\n'
+            f'<manifest xmlns:android="{ns_url}">\n'
+
             f'    {perms_xml}\n'
             f'    <application\n'
             f'        android:allowBackup="false"\n'
@@ -322,3 +324,67 @@ def _fallback(pkg: str, title: str, prompt: str, font_prof: Dict[str, str] = Non
         "    override fun onCreate(savedInstanceState: Bundle?) {\n"
         "        super.onCreate(savedInstanceState)\n"
         "        setContent {\n"
+        "            MaterialTheme(colorScheme = darkColorScheme(), typography = CustomTypography) {\n"
+        "                var itemsList by remember { mutableStateOf(listOf(\"Sample Entry 1\", \"Sample Entry 2\")) }\n"
+        "                var input by remember { mutableStateOf(\"\") }\n"
+        "                Surface(Modifier.fillMaxSize()) {\n"
+        "                    Column(Modifier.padding(20.dp)) {\n"
+        f"                        Text(\"{t}\", style = MaterialTheme.typography.headlineMedium)\n"
+        "                        Spacer(Modifier.height(6.dp))\n"
+        f"                        Text(\"{p}\", style = MaterialTheme.typography.bodyMedium)\n"
+        "                        Spacer(Modifier.height(16.dp))\n"
+        "                        OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text(\"Add New Item\") }, modifier = Modifier.fillMaxWidth())\n"
+        "                        Spacer(Modifier.height(8.dp))\n"
+        "                        Button(onClick = { if (input.isNotBlank()) { itemsList = itemsList + input; input = \"\" } }, modifier = Modifier.fillMaxWidth()) {\n"
+        "                            Text(\"Add Record\")\n"
+        "                        }\n"
+        "                        Spacer(Modifier.height(16.dp))\n"
+        "                        LazyColumn {\n"
+        "                            items(itemsList) { item ->\n"
+        "                                Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {\n"
+        "                                    Text(item, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodyLarge)\n"
+        "                                }\n"
+        "                            }\n"
+        "                        }\n"
+        "                    }\n"
+        "                }\n"
+        "            }\n"
+        "        }\n"
+        "    }\n"
+        "}\n"
+    )
+    return {"MainActivity.kt": code}
+
+
+def brahmastra_offline_run(user_prompt: str = "Custom AI App"):
+    c = FactoryCouncil()
+    fp = c._pick_font_profile(user_prompt)
+    pl = {"type": "APP", "app_name": _title(user_prompt), "primary_hex": _hex(user_prompt), "prompt": user_prompt, "caps": _detect_capabilities(user_prompt)}
+    c.prep(pl)
+    for k, v in _fallback(c.pkg, pl["app_name"], user_prompt, fp).items():
+        (c.pkg_path / k).write_text(v, encoding="utf-8")
+    Path(".factory_state").mkdir(exist_ok=True)
+    Path(".factory_state/last_blueprint.json").write_text(json.dumps(pl), encoding="utf-8")
+
+
+_brahmastra_offline_run = brahmastra_offline_run
+
+
+def run_factory(user_prompt: str):
+    up = (user_prompt or "Smart AI Utility App").strip()
+    c = FactoryCouncil()
+    pl = c.plan(up)
+    c.prep(pl)
+    files = c.codegen(up, pl)
+    for k, v in files.items():
+        (c.pkg_path / k).write_text(v, encoding="utf-8")
+        print(f" -> Wrote Fresh File: {k} ({len(v)} chars)")
+    pl["generated_files"] = list(files.keys())
+    for d in [".factory_state", "factory_state"]:
+        Path(d).mkdir(exist_ok=True)
+        Path(f"{d}/last_blueprint.json").write_text(json.dumps(pl, indent=2), encoding="utf-8")
+    upgrade_infinite_memory(f"Built {pl['app_name']}: {up}")
+
+
+if __name__ == "__main__":
+    run_factory(os.getenv("APP_IDEA", "Smart AI Utility App"))
